@@ -28,7 +28,7 @@ import java.util.function.BiConsumer;
  */
 public final class OreSense {
 
-    public static final int RADIUS = 16;
+    public static final int RADIUS = 12;
     public static final int MAX_ORES = 200;
     public static final int REFRESH_TICKS = 20;
 
