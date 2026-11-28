@@ -16,10 +16,7 @@ import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.ExcavationXp;
 import com.camperscrub.skillcraft.skill.mining.*;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
-import com.camperscrub.skillcraft.skill.woodcutting.SweepHandler;
-import com.camperscrub.skillcraft.skill.woodcutting.SweepMessages;
-import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingTags;
-import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingXp;
+import com.camperscrub.skillcraft.skill.woodcutting.*;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.xp.*;
 import com.camperscrub.skillcraft.yield.LevelYield;
@@ -57,7 +54,8 @@ public class SkillCraft implements ModInitializer {
         actionBar.register();
         LevelUpFeedback levelUpFeedback = new LevelUpFeedback(pointRules, fireworks, actionBar, curve.maxLevel(), true);
         SuperBreaker superBreaker = new SuperBreaker();
-        List<SuperAbility> superAbilities = List.of(superBreaker);
+        LumberFrenzy lumberFrenzy = new LumberFrenzy();
+        List<SuperAbility> superAbilities = List.of(superBreaker, lumberFrenzy);
         XpService xpService = new XpService(new XpRules(curve), List.of(
                 levelUpFeedback, new LuckyStrikeMessages(actionBar), new SweepMessages(actionBar),
                 new AbilityMessages(superAbilities, actionBar)));
@@ -91,8 +89,10 @@ public class SkillCraft implements ModInitializer {
         new YieldDropHandler(List.of(
                 new LevelYield(Skill.MINING, MiningTags.MINING_YIELD, levels),        // Bountiful Veins
                 new LevelYield(Skill.WOODCUTTING, WoodcuttingTags.WOODCUTTING_YIELD, levels), // Timber Yield
-                new AbilityYield(superBreaker, MiningTags.MINING_YIELD, abilities, levels)
+                new AbilityYield(superBreaker, MiningTags.MINING_YIELD, abilities, levels),
+                new AbilityYield(lumberFrenzy, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels)
         ), new YieldRoller(procs), placedBlocks).register();
+        new LumberFrenzyOrbs(abilities, lumberFrenzy, placedBlocks, procs).register();
 
         new LuckyStrikeDropHandler(List.of(
                 LuckyStrikeList.of("stone"),

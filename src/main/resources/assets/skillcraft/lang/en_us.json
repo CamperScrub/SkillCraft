@@ -33,5 +33,6 @@
   "skillcraft.ability.improved": "✦ %s improved: %s",
   "skillcraft.ability.bonus_yield": "+%s Yield",
   "skillcraft.unlock.sweep": "✦ Sweep unlocked!",
-  "skillcraft.improved.sweep": "✦ Sweep improved: %s logs"
+  "skillcraft.improved.sweep": "✦ Sweep improved: %s logs",
+  "ability.skillcraft.lumber_frenzy": "Lumber Frenzy"
 }

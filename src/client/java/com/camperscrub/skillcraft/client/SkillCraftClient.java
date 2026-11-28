@@ -7,6 +7,7 @@ import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.network.ReadyAbilityPayload;
 import com.camperscrub.skillcraft.skill.mining.SuperBreaker;
+import com.camperscrub.skillcraft.skill.woodcutting.LumberFrenzy;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.xp.LinearTailSettings;
 import com.camperscrub.skillcraft.xp.LinearTailXpCurve;
@@ -42,7 +43,7 @@ public class SkillCraftClient implements ClientModInitializer {
                 "key.skillcraft.ready_ability", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_R, category));
 
         // Super abilities: client copy of the server's ability phases, and the break speed boost
-        new ClientAbilities(List.of(new SuperBreaker())).register();
+        new ClientAbilities(List.of(new SuperBreaker(), new LumberFrenzy())).register();
         new OreSenseRenderer().register();
 
         // Every client tick: watch for XP gains and handle key presses
