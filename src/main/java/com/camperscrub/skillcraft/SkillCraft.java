@@ -16,6 +16,8 @@ import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.ExcavationXp;
 import com.camperscrub.skillcraft.skill.mining.*;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
+import com.camperscrub.skillcraft.skill.woodcutting.SweepHandler;
+import com.camperscrub.skillcraft.skill.woodcutting.SweepMessages;
 import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingTags;
 import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingXp;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
@@ -57,7 +59,8 @@ public class SkillCraft implements ModInitializer {
         SuperBreaker superBreaker = new SuperBreaker();
         List<SuperAbility> superAbilities = List.of(superBreaker);
         XpService xpService = new XpService(new XpRules(curve), List.of(
-                levelUpFeedback, new LuckyStrikeMessages(actionBar), new AbilityMessages(superAbilities, actionBar)));
+                levelUpFeedback, new LuckyStrikeMessages(actionBar), new SweepMessages(actionBar),
+                new AbilityMessages(superAbilities, actionBar)));
         SkillLevels levels = (player, skill) -> curve.levelForXp(xpService.skillsOf(player).xp(skill));
         AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender());
         new AbilityEventHandler(abilities).register();
@@ -67,6 +70,7 @@ public class SkillCraft implements ModInitializer {
         PlacedBlockTracker placedBlocks = new ChunkPlacedBlockTracker();
         BlockPlacedCallback.EVENT.register(placedBlocks::markPlaced);
         new PlacedBlockCleanup(placedBlocks).register();
+        new SweepHandler(levels, placedBlocks).register();
         new PlacedBlockPistonHandler(placedBlocks).register();
         new OreSense(abilities, superBreaker, placedBlocks,
                 (player, ores) -> ServerPlayNetworking.send(player, new OreSensePayload(ores))).register();
