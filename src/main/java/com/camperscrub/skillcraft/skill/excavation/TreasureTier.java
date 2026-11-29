@@ -10,11 +10,11 @@ import java.util.Locale;
  */
 public enum TreasureTier {
     //          full chance, fades in, Excavation XP, orb XP
-    COMMON(0.04, false, 10, 2, 3),
-    UNCOMMON(0.03, true, 40, 5, 8),
-    RARE(0.01, true, 150, 10, 15),
-    EPIC(0.004, true, 500, 25, 30),
-    LEGENDARY(0.001, true, 1500, 50, 60),
+    COMMON(0.0045, false, 10, 2, 3),
+    UNCOMMON(0.0011, true, 40, 5, 8),
+    RARE(0.0003, true, 150, 10, 15),
+    EPIC(0.00009, true, 500, 25, 30),
+    LEGENDARY(0.00003, true, 1500, 50, 60),
     /** Never rolled directly: only Refined Finds can upgrade a Legendary into one. */
     MYTHIC(0, true, 5000, 100, 100);
 

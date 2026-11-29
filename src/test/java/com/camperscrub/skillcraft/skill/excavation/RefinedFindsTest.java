@@ -41,29 +41,29 @@ class RefinedFindsTest {
     }
 
     @Test
-    void startsAt40And20PercentAtLevel400() {
-        assertEquals(0.40, RefinedFinds.secondFindChance(400), DELTA);
-        assertEquals(0.20, RefinedFinds.upgradeChance(400), DELTA);
+    void startsAt20And10PercentAtLevel400() {
+        assertEquals(0.20, RefinedFinds.secondFindChance(400), DELTA);
+        assertEquals(0.10, RefinedFinds.upgradeChance(400), DELTA);
     }
 
     @Test
     void staysFlatBetweenSteps() {
-        assertEquals(0.40, RefinedFinds.secondFindChance(499), DELTA);
-        assertEquals(0.20, RefinedFinds.upgradeChance(499), DELTA);
+        assertEquals(0.20, RefinedFinds.secondFindChance(499), DELTA);
+        assertEquals(0.10, RefinedFinds.upgradeChance(499), DELTA);
     }
 
     @Test
     void stepsUpEvery100Levels() {
-        assertEquals(0.50, RefinedFinds.secondFindChance(500), DELTA);
-        assertEquals(0.25, RefinedFinds.upgradeChance(500), DELTA);
-        assertEquals(0.80, RefinedFinds.secondFindChance(850), DELTA);
-        assertEquals(0.40, RefinedFinds.upgradeChance(850), DELTA);
+        assertEquals(0.25, RefinedFinds.secondFindChance(500), DELTA);
+        assertEquals(0.125, RefinedFinds.upgradeChance(500), DELTA);
+        assertEquals(0.40, RefinedFinds.secondFindChance(850), DELTA);
+        assertEquals(0.20, RefinedFinds.upgradeChance(850), DELTA);
     }
 
     @Test
-    void everyFindIsAPairAtLevel1000() {
-        assertEquals(1.00, RefinedFinds.secondFindChance(1000), DELTA);
-        assertEquals(0.50, RefinedFinds.upgradeChance(1000), DELTA);
+    void halfOfAllFindsArePairsAtLevel1000() {
+        assertEquals(0.50, RefinedFinds.secondFindChance(1000), DELTA);
+        assertEquals(0.25, RefinedFinds.upgradeChance(1000), DELTA);
     }
 
     // ---- The second find ----
@@ -75,21 +75,21 @@ class RefinedFindsTest {
 
     @Test
     void aMissStopsAfterOneDraw() {
-        Scripted random = new Scripted(0.5); // 0.5 isn't under 40%
+        Scripted random = new Scripted(0.5); // 0.5 isn't under 20%
         assertEquals(Optional.empty(), RefinedFinds.secondFind(TreasureTier.RARE, 400, random));
         assertEquals(1, random.drawn, "no upgrade roll without a second find");
     }
 
     @Test
     void aSecondFindIsTheSameTierWhenTheUpgradeMisses() {
-        Scripted random = new Scripted(0.1, 0.5); // second find hits, upgrade (20%) misses
+        Scripted random = new Scripted(0.1, 0.5); // second find (20%) hits, upgrade (10%) misses
         assertEquals(Optional.of(TreasureTier.RARE), RefinedFinds.secondFind(TreasureTier.RARE, 400, random));
         assertEquals(2, random.drawn);
     }
 
     @Test
     void anUpgradeMovesTheSecondItemUpOneTier() {
-        Scripted random = new Scripted(0.1, 0.1);
+        Scripted random = new Scripted(0.1, 0.05);
         assertEquals(Optional.of(TreasureTier.EPIC), RefinedFinds.secondFind(TreasureTier.RARE, 400, random));
     }
 
@@ -100,9 +100,10 @@ class RefinedFindsTest {
     }
 
     @Test
-    void level1000AlwaysGivesASecondFind() {
-        Scripted random = new Scripted(0.999, 0.999); // even the highest number hits 100%
-        assertEquals(Optional.of(TreasureTier.COMMON), RefinedFinds.secondFind(TreasureTier.COMMON, 1000, random));
+    void level1000GivesASecondFindHalfTheTime() {
+        assertEquals(Optional.of(TreasureTier.COMMON),
+                RefinedFinds.secondFind(TreasureTier.COMMON, 1000, new Scripted(0.49, 0.999)));
+        assertEquals(Optional.empty(), RefinedFinds.secondFind(TreasureTier.COMMON, 1000, new Scripted(0.5)));
     }
 
     // ---- Messages ----

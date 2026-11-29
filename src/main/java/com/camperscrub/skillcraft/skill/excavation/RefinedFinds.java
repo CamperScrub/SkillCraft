@@ -12,8 +12,8 @@ import java.util.Optional;
  * up every 100 levels and stay flat between steps:
  * <pre>
  *   level          400  500  600  700  800  900  1000
- *   second find    40%  50%  60%  70%  80%  90%  100%
- *   upgrade        20%  25%  30%  35%  40%  45%   50%
+ *   second find    20%  25%  30%  35%  40%  45%  50%
+ *   upgrade        10%  12.5% 15% 17.5% 20% 22.5% 25%
  * </pre>
  * Treasure Find never changes these, only the first find's chance.
  */
@@ -24,14 +24,14 @@ public final class RefinedFinds {
     private RefinedFinds() {
     }
 
-    /** The second find chance (0 to 1): 0 below level 400, then 40% plus 10% per whole 100 levels. */
+    /** The second find chance (0 to 1): 0 below level 400, then 20% plus 5% per whole 100 levels. */
     public static double secondFindChance(int level) {
-        return level < UNLOCK_LEVEL ? 0 : 0.4 + 0.1 * steps(level);
+        return level < UNLOCK_LEVEL ? 0 : 0.2 + 0.05 * steps(level);
     }
 
-    /** The upgrade chance (0 to 1): 0 below level 400, then 20% plus 5% per whole 100 levels. */
+    /** The upgrade chance (0 to 1): 0 below level 400, then 10% plus 2.5% per whole 100 levels. */
     public static double upgradeChance(int level) {
-        return level < UNLOCK_LEVEL ? 0 : 0.2 + 0.05 * steps(level);
+        return level < UNLOCK_LEVEL ? 0 : 0.1 + 0.025 * steps(level);
     }
 
     /** Whole 100s past level 400: 0 at 400–499, 6 at 1000. */

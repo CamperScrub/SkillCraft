@@ -38,15 +38,15 @@ class TreasureRollTest {
 
     @Test
     void fallsThroughToTheFirstTierThatHits() {
-        // Legendary, Epic and Rare miss; Uncommon (3% at level 1000) hits with 0.02.
-        Scripted random = new Scripted(0.5, 0.5, 0.5, 0.02);
+        // Legendary, Epic and Rare miss; Uncommon (0.11% at level 1000) hits with 0.001.
+        Scripted random = new Scripted(0.5, 0.5, 0.5, 0.001);
         assertEquals(Optional.of(TreasureTier.UNCOMMON), TreasureRoll.roll(1000, 0, random));
         assertEquals(4, random.drawn);
     }
 
     @Test
     void commonIsCheckedLast() {
-        Scripted random = new Scripted(0.5, 0.5, 0.5, 0.5, 0.03);
+        Scripted random = new Scripted(0.5, 0.5, 0.5, 0.5, 0.003); // Common is 0.45%
         assertEquals(Optional.of(TreasureTier.COMMON), TreasureRoll.roll(0, 0, random));
     }
 
@@ -59,8 +59,8 @@ class TreasureRollTest {
 
     @Test
     void theSameNumberCanMissAtLowLevelAndHitAtHighLevel() {
-        // 0.02 is above Uncommon's 0.3% at level 0, but below its 3% at level 1000.
-        assertEquals(Optional.empty(), TreasureRoll.roll(0, 0, new Scripted(0.5, 0.5, 0.5, 0.02, 0.5)));
-        assertEquals(Optional.of(TreasureTier.UNCOMMON), TreasureRoll.roll(1000, 0, new Scripted(0.5, 0.5, 0.5, 0.02)));
+        // 0.001 is above Uncommon's 0.011% at level 0, but below its 0.11% at level 1000.
+        assertEquals(Optional.empty(), TreasureRoll.roll(0, 0, new Scripted(0.5, 0.5, 0.5, 0.001, 0.5)));
+        assertEquals(Optional.of(TreasureTier.UNCOMMON), TreasureRoll.roll(1000, 0, new Scripted(0.5, 0.5, 0.5, 0.001)));
     }
 }
