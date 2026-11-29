@@ -21,18 +21,15 @@ public final class Stab {
     private Stab() {
     }
 
-    /**
-     * EXERCISE. The bonus against mobs: 0 below level 400, then 1 plus 0.5 for every whole 100
-     * levels past 400. Same shape as {@code LuckyStrike.chanceAtLevel}.
-     */
+    /** The bonus against mobs: 0 below level 400, then 1 plus 0.5 for every whole 100 levels past 400. */
     public static double bonusDamage(int level) {
         if (level < UNLOCK_LEVEL) {
             return 0;
         }
-        return 1 + 0.5 * (double) ((level - UNLOCK_LEVEL) / 100);
+        return 1 + 0.5 * ((level - UNLOCK_LEVEL) / 100);
     }
 
-    /** EXERCISE. The bonus against players: {@link #bonusDamage} scaled by {@link #PLAYER_FACTOR}. */
+    /** The bonus against players: {@link #bonusDamage} scaled by {@link #PLAYER_FACTOR}. */
     public static double bonusAgainstPlayers(int level) {
         return bonusDamage(level) * PLAYER_FACTOR;
     }

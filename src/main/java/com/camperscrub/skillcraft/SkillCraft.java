@@ -6,6 +6,7 @@ import com.camperscrub.skillcraft.data.*;
 import com.camperscrub.skillcraft.event.*;
 import com.camperscrub.skillcraft.feedback.LevelUpFeedback;
 import com.camperscrub.skillcraft.feedback.MilestoneFireworks;
+import com.camperscrub.skillcraft.feedback.PassiveMessages;
 import com.camperscrub.skillcraft.feedback.QueuedActionBar;
 import com.camperscrub.skillcraft.network.AbilityStatusSender;
 import com.camperscrub.skillcraft.network.OreSensePayload;
@@ -13,11 +14,11 @@ import com.camperscrub.skillcraft.proc.ChanceSource;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.proc.PseudoRandomProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.skill.SteppedPassives;
 import com.camperscrub.skillcraft.skill.excavation.*;
 import com.camperscrub.skillcraft.skill.mining.*;
 import com.camperscrub.skillcraft.skill.swordsmanship.RuptureHandler;
 import com.camperscrub.skillcraft.skill.swordsmanship.StabHandler;
-import com.camperscrub.skillcraft.skill.swordsmanship.StabMessages;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.woodcutting.*;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
@@ -61,8 +62,8 @@ public class SkillCraft implements ModInitializer {
         GigaDrillBreaker gigaDrillBreaker = SuperAbilities.GIGA_DRILL_BREAKER;
         List<SuperAbility> superAbilities = SuperAbilities.ALL;
         XpService xpService = new XpService(new XpRules(curve), List.of(
-                levelUpFeedback, new LuckyStrikeMessages(actionBar), new SweepMessages(actionBar),
-                new RefinedFindsMessages(actionBar), new StabMessages(actionBar), new AbilityMessages(superAbilities, actionBar)));
+                levelUpFeedback, new PassiveMessages(SteppedPassives.all(), actionBar),
+                new AbilityMessages(superAbilities, actionBar)));
         SkillLevels levels = (player, skill) -> curve.levelForXp(xpService.skillsOf(player).xp(skill));
         AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender());
         new AbilityEventHandler(abilities).register();
