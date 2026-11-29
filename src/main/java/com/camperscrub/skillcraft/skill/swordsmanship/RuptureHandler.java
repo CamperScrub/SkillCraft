@@ -133,7 +133,10 @@ public final class RuptureHandler {
                 .sorted(Comparator.<LivingEntity>comparingInt(bleeds::count)
                         .thenComparingDouble(nearby -> nearby.distanceToSqr(dying)))
                 .limit(Hemorrhage.spreadTargets(swords))
-                .forEach(nearby -> bleeds.applyAbility(nearby, owner.getUUID(), damage,
-                        Hemorrhage.maxStacks(swords), timeLeft, now));
+                .forEach(nearby -> {
+                    bleeds.applyAbility(nearby, owner.getUUID(), damage, Hemorrhage.maxStacks(swords), timeLeft, now,
+                            BloodArc.FLIGHT_TICKS);
+                    BloodArc.fling(level, dying, nearby);
+                });
     }
 }

@@ -60,17 +60,26 @@ public final class Bleeds<T> {
         bleeds.passive = new Bleed(owner, damage, now + Rupture.DURATION_TICKS, nextTick);
     }
 
+    /** A sword hit while Serrated Strikes is active: a new bleed first ticks half a second later. */
+    public void applyAbility(T target, UUID owner, double damage, int maxStacks, long durationTicks, long now) {
+        applyAbility(target, owner, damage, maxStacks, durationTicks, now, Rupture.TICK_INTERVAL);
+    }
+
     /**
      * A sword hit while Serrated Strikes is active, or a spread on kill: an ability bleed lasting
      * {@code durationTicks}. If there's room, it's a new bleed. If the target is full but one of
      * its bleeds is the passive one, that becomes an ability bleed, keeping its next tick. If
      * it's full of ability bleeds, the one ending soonest is refreshed, keeping its next tick;
      * a refresh never shortens a bleed, which matters for spread bleeds with less than 5 seconds.
+     *
+     * <p>A new bleed first ticks {@code firstTickDelay} after {@code now}: a spread bleed waits for
+     * its blood to land. Taking over or refreshing a bleed keeps its next tick.
      */
-    public void applyAbility(T target, UUID owner, double damage, int maxStacks, long durationTicks, long now) {
+    public void applyAbility(T target, UUID owner, double damage, int maxStacks, long durationTicks, long now,
+                             long firstTickDelay) {
         TargetBleeds bleeds = targets.computeIfAbsent(target, t -> new TargetBleeds());
         if (bleeds.count() < maxStacks) {
-            bleeds.ability.add(new Bleed(owner, damage, now + durationTicks, now + Rupture.TICK_INTERVAL));
+            bleeds.ability.add(new Bleed(owner, damage, now + durationTicks, now + firstTickDelay));
         } else if (bleeds.passive != null) {
             bleeds.ability.add(new Bleed(owner, damage, now + durationTicks, bleeds.passive.nextTickAt()));
             bleeds.passive = null;

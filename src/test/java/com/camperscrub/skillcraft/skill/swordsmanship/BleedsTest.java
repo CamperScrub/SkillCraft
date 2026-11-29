@@ -181,4 +181,65 @@ class BleedsTest {
         }
         assertEquals(1, bleeds.count("zombie"));
     }
+
+    // ---- Spreading on kill ----
+
+    @Test
+    void ownersListsEveryPlayerBleedingATargetOnce() {
+        Bleeds<String> bleeds = new Bleeds<>();
+        bleeds.applyPassive("zombie", ALEX, 0.5, 3, 0);
+        bleeds.applyAbility("zombie", STEVE, 0.75, 3, FULL, 0);
+        bleeds.applyAbility("zombie", STEVE, 0.75, 3, FULL, 1);
+        assertEquals(List.of(ALEX, STEVE), bleeds.owners("zombie"));
+        assertEquals(List.of(), bleeds.owners("skeleton"));
+    }
+
+    @Test
+    void longestTimeLeftIsTheOwnersLongestBleed() {
+        Bleeds<String> bleeds = new Bleeds<>();
+        bleeds.applyAbility("zombie", ALEX, 0.75, 3, FULL, 0);  // ends at 100
+        bleeds.applyAbility("zombie", ALEX, 0.75, 3, FULL, 30); // ends at 130
+        assertEquals(80, bleeds.longestTimeLeft("zombie", ALEX, 50));
+    }
+
+    @Test
+    void longestTimeLeftCountsThePassiveBleedToo() {
+        Bleeds<String> bleeds = new Bleeds<>();
+        bleeds.applyAbility("zombie", ALEX, 0.75, 2, FULL, 0); // ends at 100
+        bleeds.applyPassive("zombie", ALEX, 0.5, 2, 40);       // ends at 140
+        assertEquals(90, bleeds.longestTimeLeft("zombie", ALEX, 50));
+    }
+
+    @Test
+    void longestTimeLeftIgnoresOtherPlayersBleeds() {
+        Bleeds<String> bleeds = new Bleeds<>();
+        bleeds.applyAbility("zombie", ALEX, 0.75, 3, FULL, 0);   // ends at 100
+        bleeds.applyAbility("zombie", STEVE, 0.75, 3, FULL, 40); // ends at 140, but it's Steve's
+        assertEquals(50, bleeds.longestTimeLeft("zombie", ALEX, 50));
+    }
+
+    @Test
+    void longestTimeLeftIsZeroWithoutABleed() {
+        Bleeds<String> bleeds = new Bleeds<>();
+        assertEquals(0, bleeds.longestTimeLeft("zombie", ALEX, 0));
+        bleeds.applyAbility("zombie", STEVE, 0.75, 1, FULL, 0);
+        assertEquals(0, bleeds.longestTimeLeft("zombie", ALEX, 0), "only Steve's bleed");
+    }
+
+    @Test
+    void aSpreadBleedFirstTicksWhenItsArcLands() {
+        Bleeds<String> bleeds = new Bleeds<>();
+        bleeds.applyAbility("zombie", ALEX, 0.75, 3, FULL, 0, 14); // the blood takes 14 ticks to fly there
+        assertEquals(0, countTicks(bleeds, 1, 13), "nothing before the blood arrives");
+        assertEquals(1, bleeds.tick(14).size(), "starts bleeding as it lands");
+        assertEquals(1, bleeds.tick(24).size(), "then every half second as usual");
+    }
+
+    @Test
+    void anArcOntoAnAlreadyBleedingMobDoesntDelayItsBleeds() {
+        Bleeds<String> bleeds = new Bleeds<>();
+        bleeds.applyAbility("zombie", ALEX, 0.75, 1, FULL, 0);      // ticks at 10, 20 …
+        bleeds.applyAbility("zombie", ALEX, 0.75, 1, FULL, 5, 14); // full: refreshes, keeping its next tick
+        assertEquals(1, countTicks(bleeds, 6, 10), "still ticks at 10");
+    }
 }

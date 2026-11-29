@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.client.particle;
 
+import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -30,8 +31,8 @@ public final class BloodDropParticle extends SingleQuadParticle {
         this.xd = xd;
         this.yd = yd;
         this.zd = zd;
-        this.gravity = 0.75f;
-        this.friction = 0.98f;
+        this.gravity = SkillCraftParticles.BLOOD_DROP_GRAVITY;
+        this.friction = SkillCraftParticles.BLOOD_DROP_FRICTION;
         this.lifetime = 60;
         this.quadSize = 0.05f + random.nextFloat() * 0.03f;
         setSize(0.01f, 0.01f);

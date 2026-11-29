@@ -12,6 +12,10 @@ public final class SkillCraftParticles {
     /** A drop of blood from a bleed tick: falls, then leaves a small splat where it lands. */
     public static final SimpleParticleType BLOOD_DROP = FabricParticleTypes.simple();
 
+    /** A blood drop's gravity and friction. The server aims blood arcs with these, so they must match the particle. */
+    public static final float BLOOD_DROP_GRAVITY = 0.75f;
+    public static final float BLOOD_DROP_FRICTION = 0.98f;
+
     private SkillCraftParticles() {
     }
 
