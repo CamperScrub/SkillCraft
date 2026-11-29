@@ -16,6 +16,8 @@ import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.*;
 import com.camperscrub.skillcraft.skill.mining.*;
 import com.camperscrub.skillcraft.skill.swordsmanship.RuptureHandler;
+import com.camperscrub.skillcraft.skill.swordsmanship.StabHandler;
+import com.camperscrub.skillcraft.skill.swordsmanship.StabMessages;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.woodcutting.*;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
@@ -60,7 +62,7 @@ public class SkillCraft implements ModInitializer {
         List<SuperAbility> superAbilities = SuperAbilities.ALL;
         XpService xpService = new XpService(new XpRules(curve), List.of(
                 levelUpFeedback, new LuckyStrikeMessages(actionBar), new SweepMessages(actionBar),
-                new RefinedFindsMessages(actionBar), new AbilityMessages(superAbilities, actionBar)));
+                new RefinedFindsMessages(actionBar), new StabMessages(actionBar), new AbilityMessages(superAbilities, actionBar)));
         SkillLevels levels = (player, skill) -> curve.levelForXp(xpService.skillsOf(player).xp(skill));
         AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender());
         new AbilityEventHandler(abilities).register();
@@ -111,6 +113,7 @@ public class SkillCraft implements ModInitializer {
         ), levels, procs, placedBlocks).register();
 
         new RuptureHandler(levels, procs).register();
+        new StabHandler(levels).register();
 
         new SkillCraftCommand(xpService, curve).register();
     }

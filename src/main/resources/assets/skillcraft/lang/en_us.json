@@ -42,5 +42,7 @@
   "ability.skillcraft.giga_drill_breaker": "Giga Drill Breaker",
   "death.attack.skillcraft.rupture": "%1$s bled out",
   "death.attack.skillcraft.rupture.player": "%1$s bled out after being cut by %2$s",
-  "death.attack.skillcraft.rupture.item": "%1$s bled out after being cut by %2$s using %3$s"
+  "death.attack.skillcraft.rupture.item": "%1$s bled out after being cut by %2$s using %3$s",
+  "skillcraft.unlock.stab": "✦ Stab unlocked!",
+  "skillcraft.improved.stab": "✦ Stab improved: +%s"
 }
