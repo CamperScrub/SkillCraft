@@ -1,8 +1,6 @@
 package com.camperscrub.skillcraft.ability;
 
 import com.camperscrub.skillcraft.xp.SkillLevels;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -35,12 +33,15 @@ public final class AbilityService {
     private final List<SuperAbility> abilities;
     private final SkillLevels levels;
     private final AbilityStatusListener status;
+    private final AbilityFeedback feedback;
     private final Map<UUID, Map<String, Tracked>> timers = new HashMap<>();
 
-    public AbilityService(List<SuperAbility> abilities, SkillLevels levels, AbilityStatusListener status) {
+    public AbilityService(List<SuperAbility> abilities, SkillLevels levels, AbilityStatusListener status,
+                          AbilityFeedback feedback) {
         this.abilities = List.copyOf(abilities);
         this.levels = levels;
         this.status = status;
+        this.feedback = feedback;
     }
 
     /** The ready key: readies the held tool's ability, or lowers it if already readied. */
@@ -51,8 +52,7 @@ public final class AbilityService {
         }
         SuperAbility ability = held.get();
         if (levels.level(player, ability.skill()) < AbilityTimings.UNLOCK_LEVEL) {
-            message(player, Component.translatable("skillcraft.ability.locked", ability.name(),
-                    AbilityTimings.UNLOCK_LEVEL), ChatFormatting.GRAY);
+            feedback.locked(player, ability);
             return;
         }
         Tracked tracked = tracked(player, ability);
@@ -61,17 +61,16 @@ public final class AbilityService {
             case READY -> {
                 tracked.timer.ready(now, READIED_TICKS);
                 changed(player, ability, tracked, now);
-                message(player, Component.translatable("skillcraft.ability.readied", ability.name()), ChatFormatting.GREEN);
+                feedback.readied(player, ability);
             }
             case READIED -> {
                 tracked.timer.lower();
                 changed(player, ability, tracked, now);
-                message(player, Component.translatable("skillcraft.ability.lowered", ability.name()), ChatFormatting.GRAY);
+                feedback.lowered(player, ability);
             }
             case COOLDOWN -> {
                 long seconds = Math.ceilDiv(tracked.timer.ticksLeft(now), AbilityTimings.TICKS_PER_SECOND);
-                message(player, Component.translatable("skillcraft.ability.cooldown", ability.name(),
-                        AbilityTimings.minutesAndSeconds(seconds)), ChatFormatting.RED);
+                feedback.onCooldown(player, ability, seconds);
             }
             case ACTIVE -> {
                 // Already running: nothing to do.
@@ -100,7 +99,7 @@ public final class AbilityService {
         if (tracked.timer.activate(now, activeTicks(level), COOLDOWN_TICKS)) {
             ability.start(player, level);
             changed(player, ability, tracked, now);
-            message(player, Component.translatable("skillcraft.ability.activated", ability.name()), ChatFormatting.GOLD);
+            feedback.activated(player, ability);
         }
     }
 
@@ -148,10 +147,10 @@ public final class AbilityService {
         switch (ended) {
             case ACTIVE -> {
                 ability.end(player);
-                message(player, Component.translatable("skillcraft.ability.wore_off", ability.name()), ChatFormatting.GRAY);
+                feedback.woreOff(player, ability);
             }
-            case COOLDOWN -> message(player, Component.translatable("skillcraft.ability.refreshed", ability.name()), ChatFormatting.GREEN);
-            case READIED -> message(player, Component.translatable("skillcraft.ability.lowered", ability.name()), ChatFormatting.GRAY);
+            case COOLDOWN -> feedback.refreshed(player, ability);
+            case READIED -> feedback.lowered(player, ability);
             case READY -> {
             }
         }
@@ -184,9 +183,5 @@ public final class AbilityService {
 
     private static long now(ServerPlayer player) {
         return player.level().getServer().getTickCount();
-    }
-
-    private static void message(ServerPlayer player, Component text, ChatFormatting colour) {
-        player.sendOverlayMessage(text.copy().withStyle(colour));
     }
 }

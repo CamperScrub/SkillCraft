@@ -4,6 +4,7 @@ import com.camperscrub.skillcraft.ability.*;
 import com.camperscrub.skillcraft.command.SkillCraftCommand;
 import com.camperscrub.skillcraft.data.*;
 import com.camperscrub.skillcraft.event.*;
+import com.camperscrub.skillcraft.feedback.AbilityEffects;
 import com.camperscrub.skillcraft.feedback.LevelUpFeedback;
 import com.camperscrub.skillcraft.feedback.MilestoneFireworks;
 import com.camperscrub.skillcraft.feedback.PassiveMessages;
@@ -67,7 +68,7 @@ public class SkillCraft implements ModInitializer {
                 levelUpFeedback, new PassiveMessages(SteppedPassives.all(), actionBar),
                 new AbilityMessages(superAbilities, actionBar)));
         SkillLevels levels = (player, skill) -> curve.levelForXp(xpService.skillsOf(player).xp(skill));
-        AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender());
+        AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender(), new AbilityEffects());
         new AbilityEventHandler(abilities).register();
         BreakSpeedBoosts.register((player, state) ->
                 player instanceof ServerPlayer serverPlayer ? abilities.breakSpeedMultiplier(serverPlayer, state) : 1);
