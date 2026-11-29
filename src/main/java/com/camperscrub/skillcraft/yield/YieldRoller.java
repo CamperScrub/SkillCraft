@@ -15,11 +15,8 @@ public final class YieldRoller {
     }
 
     /**
-     * How many extra copies of the drops to add.
-     *
-     * <p>EXERCISE 2. The guaranteed copies, plus one more if the leftover chance procs.
-     * Roll it with {@code procs.roll(player, key, chance)}. Both rollers already return false
-     * for a chance of 0, so you don't need a special case for exact hundreds.
+     * How many extra copies of the drops to add: the guaranteed copies, plus one more if the
+     * leftover chance procs.
      */
     public int extraCopies(UUID player, ProcKey key, double yield) {
         int copies = Yield.guaranteedCopies(yield);

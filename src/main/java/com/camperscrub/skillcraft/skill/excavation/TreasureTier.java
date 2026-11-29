@@ -54,6 +54,12 @@ public enum TreasureTier {
         return maxOrbXp;
     }
 
+    /** The tier above this one. Mythic is the top, so it stays Mythic. */
+    public TreasureTier next() {
+        TreasureTier[] tiers = values();
+        return tiers[Math.min(ordinal() + 1, tiers.length - 1)];
+    }
+
     /** "common", "uncommon"…: the loot table's file name. */
     public String id() {
         return name().toLowerCase(Locale.ROOT);

@@ -18,16 +18,11 @@ public final class PseudoRandom {
     }
 
     /**
-     * The long-run proc chance you get from starting chance {@code c}.
+     * The long-run proc chance you get from starting chance {@code c}: 0 if {@code c <= 0}.
      *
-     * <p>EXERCISE 1. Walk through the attempts n = 1, 2, 3... On attempt n the chance is
-     * {@code min(1, n * c)}. Keep track of:
-     * <ul>
-     *   <li>the chance we haven't proced yet before this attempt (starts at 1),</li>
-     *   <li>the expected number of attempts per proc: add {@code n * notYet * chanceNow} each step.</li>
-     * </ul>
-     * Stop once the chance reaches 1 (the proc is guaranteed). The answer is
-     * {@code 1 / expectedAttempts}. Return 0 if {@code c <= 0}.
+     * <p>On attempt n the chance is {@code min(1, n × c)}. This walks through the attempts until
+     * the chance reaches 1, adding up the expected number of attempts per proc, and returns one
+     * over that.
      */
     public static double averageChance(double c) {
         if (c <= 0) {
@@ -44,14 +39,11 @@ public final class PseudoRandom {
     }
 
     /**
-     * The starting chance C that gives a long-run chance of {@code p}.
+     * The starting chance C that gives a long-run chance of {@code p}: 0 for p <= 0, 1 for p >= 1.
      *
-     * <p>EXERCISE 2. There's no neat formula, so search for it. {@link #averageChance} goes up
-     * when C goes up, which means a binary search works: start with low = 0 and high = p
-     * (C is never bigger than p), try the middle, and keep the half the answer must be in.
-     * 60 rounds is plenty. Return 0 for p <= 0 and 1 for p >= 1.
-     *
-     * <p>This method is already cached for you: write the search in {@link #search}.
+     * <p>There's no neat formula, but {@link #averageChance} goes up when C does, so
+     * {@link #search} binary-searches between 0 and p (C is never bigger than p). Results are
+     * cached.
      */
     public static double startingChance(double p) {
         if (p <= 0) {

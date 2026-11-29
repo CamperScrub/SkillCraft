@@ -16,12 +16,8 @@ public final class TreasureRoll {
     }
 
     /**
-     * Which tier this block uncovers, if any.
-     *
-     * <p>EXERCISE 2. Go through {@code TOP_DOWN}. For each tier, draw one
-     * {@code random.nextDouble()} and compare it with {@link TreasureChances#chance}: below it
-     * means found, so return that tier. If no tier hits, return empty. Draw a fresh number for
-     * every tier you check, and stop drawing once one hits (the tests count the draws).
+     * Which tier this block uncovers, if any. Tiers are checked from Legendary down with a fresh
+     * number each, and the first hit wins, so nothing more is drawn after it.
      */
     public static Optional<TreasureTier> roll(int level, double treasureFind, ChanceSource random) {
         for (TreasureTier tier : TOP_DOWN) {

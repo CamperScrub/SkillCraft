@@ -13,11 +13,8 @@ public final class OreSenseScan {
 
     /**
      * The {@code max} positions in {@code found} closest to {@code centre}, closest first.
-     * Returns all of them (still sorted) if there are {@code max} or fewer.
-     *
-     * <p>EXERCISE. Sort a copy of {@code found} by {@code pos.distSqr(centre)} and keep the first
-     * {@code max}. Hint: {@code found.stream().sorted(Comparator.comparingDouble(...)).limit(max)}.
-     * Don't sort {@code found} itself: the caller owns that list.
+     * Returns all of them (still sorted) if there are {@code max} or fewer. {@code found} itself
+     * isn't changed: the caller owns that list.
      */
     public static List<BlockPos> nearest(BlockPos centre, List<BlockPos> found, int max) {
         return found.stream()

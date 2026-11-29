@@ -9,18 +9,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Woodcutting's super ability. While active: near-instant chopping of logs (here), bonus
- * Woodcutting Yield ({@code AbilityYield}) and XP orbs from logs ({@code LumberFrenzyOrbs}), both
- * wired in SkillCraft.
- *
- * <p>EXERCISE. Fill in each method, using {@code SuperBreaker} as your guide. The differences:
- * <ul>
- *   <li>the id is "lumber_frenzy" and the skill is WOODCUTTING;</li>
- *   <li>axes ready it ({@code ItemTags.AXES});</li>
- *   <li>it activates on, and only speeds up, the Woodcutting Yield blocks
- *       ({@code WoodcuttingTags.WOODCUTTING_YIELD}), not everything an axe can mine.</li>
- * </ul>
- * {@code start} and {@code end} stay empty, like Super Breaker's.
+ * Woodcutting's super ability, readied with an axe. While active: near-instant chopping of
+ * Woodcutting Yield blocks (here), bonus Woodcutting Yield ({@code AbilityYield}) and XP orbs
+ * from logs ({@code LumberFrenzyOrbs}), both wired in SkillCraft. Works like
+ * {@code SuperBreaker}, but only speeds up logs, not everything an axe can mine.
  */
 public final class LumberFrenzy implements SuperAbility {
 

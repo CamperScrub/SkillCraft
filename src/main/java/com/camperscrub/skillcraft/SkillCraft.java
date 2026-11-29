@@ -13,9 +13,7 @@ import com.camperscrub.skillcraft.proc.ChanceSource;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.proc.PseudoRandomProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.skill.excavation.ExcavationXp;
-import com.camperscrub.skillcraft.skill.excavation.TreasureGround;
-import com.camperscrub.skillcraft.skill.excavation.TreasureHunterHandler;
+import com.camperscrub.skillcraft.skill.excavation.*;
 import com.camperscrub.skillcraft.skill.mining.*;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.woodcutting.*;
@@ -60,7 +58,7 @@ public class SkillCraft implements ModInitializer {
         List<SuperAbility> superAbilities = List.of(superBreaker, lumberFrenzy);
         XpService xpService = new XpService(new XpRules(curve), List.of(
                 levelUpFeedback, new LuckyStrikeMessages(actionBar), new SweepMessages(actionBar),
-                new AbilityMessages(superAbilities, actionBar)));
+                new RefinedFindsMessages(actionBar), new AbilityMessages(superAbilities, actionBar)));
         SkillLevels levels = (player, skill) -> curve.levelForXp(xpService.skillsOf(player).xp(skill));
         AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender());
         new AbilityEventHandler(abilities).register();
@@ -75,7 +73,8 @@ public class SkillCraft implements ModInitializer {
                 TreasureGround.of("farmland"), TreasureGround.of("forest_floor"), TreasureGround.of("desert"),
                 TreasureGround.of("riverbed"), TreasureGround.of("clay"), TreasureGround.of("swamp"),
                 TreasureGround.of("nether")
-        ), List.of(), levels, xpService, placedBlocks, ChanceSource.of(RandomSource.create())).register();
+        ), List.of(), levels, xpService, placedBlocks, new TreasureFeedback(actionBar),
+                ChanceSource.of(RandomSource.create())).register();
         new PlacedBlockPistonHandler(placedBlocks).register();
         new OreSense(abilities, superBreaker, placedBlocks,
                 (player, ores) -> ServerPlayNetworking.send(player, new OreSensePayload(ores))).register();

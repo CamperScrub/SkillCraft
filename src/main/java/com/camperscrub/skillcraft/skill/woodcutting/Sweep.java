@@ -14,10 +14,8 @@ public final class Sweep {
     }
 
     /**
-     * Extra logs each chop breaks at a Woodcutting level.
-     *
-     * <p>EXERCISE 1. 0 below level 400. From 400: 10 plus 10 for every whole 100 levels past
-     * 400. So 400 and 499 → 10, 500 → 20, 950 → 60, 1000 → 70.
+     * Extra logs each chop breaks at a Woodcutting level: 0 below 400, then 10 plus 10 for every
+     * whole 100 levels past 400. So 400 and 499 → 10, 500 → 20, 950 → 60, 1000 → 70.
      */
     public static int logsAtLevel(int level) {
         if (level < UNLOCK_LEVEL) {

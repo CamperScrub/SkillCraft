@@ -23,18 +23,9 @@ public final class TreeSearch {
      * <p>"Connected" means touching in any of the 26 directions (faces, edges and corners),
      * because acacia, cherry and dark oak branches join their trunks diagonally.
      *
-     * <p>EXERCISE 2. A breadth-first search:
-     * <ol>
-     *   <li>Make a {@code Queue<BlockPos>} (an {@code ArrayDeque}) holding {@code start}, a
-     *       {@code Set<BlockPos>} of positions already seen (also holding {@code start}), and the
-     *       result list.</li>
-     *   <li>While the queue isn't empty and the result has fewer than {@code cap} logs: take the
-     *       next position, add it to the result, then look at its 26 neighbours. Any neighbour not
-     *       yet seen and for which {@code isLog.test(neighbour)} is true gets marked seen and
-     *       added to the queue.</li>
-     * </ol>
-     * Neighbours: three nested loops for dx, dy and dz from -1 to 1, skipping (0, 0, 0), with
-     * {@code pos.offset(dx, dy, dz)}. {@code start} is always included; it's the log just chopped.
+     * <p>A breadth-first search, so logs fewer steps from the chop come first and a capped
+     * search keeps the ones nearest it. {@code start} is always included: it's the log just
+     * chopped.
      */
     public static List<BlockPos> connectedLogs(BlockPos start, Predicate<BlockPos> isLog, int cap) {
         Queue<BlockPos> queue = new ArrayDeque<>();

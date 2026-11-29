@@ -17,10 +17,8 @@ public final class AbilityTimings {
     }
 
     /**
-     * How long the ability lasts, in seconds.
-     *
-     * <p>EXERCISE 3a. 0 below level 50. From 50: 5 seconds plus 1 for every whole 50 levels past
-     * 50. So 50 and 99 → 5, 100 → 6, 500 → 14, 1000 → 24.
+     * How long the ability lasts, in seconds: 0 below level 50, then 5 plus 1 for every whole 50
+     * levels past 50. So 50 and 99 → 5, 100 → 6, 500 → 14, 1000 → 24.
      */
     public static int durationSeconds(int level) {
         if (level < UNLOCK_LEVEL) {
@@ -31,10 +29,8 @@ public final class AbilityTimings {
 
     /**
      * How many times the growing effect has stepped up: 1 at level 50, 2 at 100 … 20 at 1000.
-     * 0 below level 50.
-     *
-     * <p>EXERCISE 3b. Gathering abilities give +5 Yield per step, so this is what makes Super
-     * Breaker's bonus +5 at level 50, +50 at 500 and +100 at 1000.
+     * 0 below level 50. Gathering abilities give +5 Yield per step, so Super Breaker's bonus is
+     * +5 at level 50, +50 at 500 and +100 at 1000.
      */
     public static int steps(int level) {
         if (level < UNLOCK_LEVEL) {

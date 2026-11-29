@@ -11,7 +11,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,13 +24,15 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Excavation's level 0 passive. Every natural block dug with a shovel rolls once for treasure
  * from its kind of ground. A find drops one item from that ground's table for the tier, gives
- * that tier's Excavation XP, and drops vanilla XP orbs.
+ * that tier's Excavation XP, and drops vanilla XP orbs. From level 400, Refined Finds can add a
+ * second item, possibly one tier higher.
  */
 public final class TreasureHunterHandler {
 
@@ -37,15 +41,18 @@ public final class TreasureHunterHandler {
     private final SkillLevels levels;
     private final XpService xp;
     private final PlacedBlockTracker placedBlocks;
+    private final TreasureFeedback feedback;
     private final ChanceSource random;
 
     public TreasureHunterHandler(List<TreasureGround> grounds, List<TreasureFindSource> treasureFind, SkillLevels levels,
-                                 XpService xp, PlacedBlockTracker placedBlocks, ChanceSource random) {
+                                 XpService xp, PlacedBlockTracker placedBlocks, TreasureFeedback feedback,
+                                 ChanceSource random) {
         this.grounds = List.copyOf(grounds);
         this.treasureFind = List.copyOf(treasureFind);
         this.levels = levels;
         this.xp = xp;
         this.placedBlocks = placedBlocks;
+        this.feedback = feedback;
         this.random = random;
     }
 
@@ -71,21 +78,55 @@ public final class TreasureHunterHandler {
             find += source.treasureFindFor(serverPlayer);
         }
         TreasureRoll.roll(excavation, find, random)
-                .ifPresent(tier -> drop(serverLevel, serverPlayer, pos, ground.get(), tier));
+                .ifPresent(tier -> find(serverLevel, serverPlayer, pos, ground.get(), tier, excavation));
     }
 
-    /** Drops one {@code tier} item from {@code ground}'s table at {@code pos}, with its XP and orbs. */
-    public void drop(ServerLevel level, ServerPlayer player, BlockPos pos, TreasureGround ground, TreasureTier tier) {
+    /** The first find, then Refined Finds' second item. A second find never triggers another. */
+    private void find(ServerLevel level, ServerPlayer player, BlockPos pos, TreasureGround ground,
+                      TreasureTier tier, int excavation) {
+        drop(level, player, pos, ground, tier);
+        RefinedFinds.secondFind(tier, excavation, random).ifPresent(second -> {
+            List<ItemStack> items = drop(level, player, pos, ground, second);
+            if (second == TreasureTier.MYTHIC) {
+                feedback.mythic(level, player, pos, items);
+            } else if (second != tier) {
+                feedback.refined(player);
+            }
+        });
+    }
+
+    /**
+     * Drops one {@code tier} item from {@code ground}'s table at {@code pos}, with its XP and orbs.
+     * Mythic items glow. Returns what was dropped.
+     */
+    public List<ItemStack> drop(ServerLevel level, ServerPlayer player, BlockPos pos, TreasureGround ground,
+                                TreasureTier tier) {
         LootTable table = level.getServer().reloadableRegistries().getLootTable(ground.lootTable(tier));
         LootParams params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
                 .withOptionalParameter(LootContextParams.THIS_ENTITY, player)
                 .create(LootContextParamSets.CHEST);
-        table.getRandomItems(params, stack -> Block.popResource(level, pos, stack));
+        List<ItemStack> items = new ArrayList<>();
+        table.getRandomItems(params, items::add);
+        for (ItemStack stack : items) {
+            spawn(level, pos, stack, tier == TreasureTier.MYTHIC);
+        }
 
         xp.award(player, Skill.EXCAVATION, tier.excavationXp());
         int orbs = level.getRandom().nextIntBetweenInclusive(tier.minOrbXp(), tier.maxOrbXp());
         ExperienceOrb.award(level, Vec3.atCenterOf(pos), orbs);
+        return items;
+    }
+
+    private static void spawn(ServerLevel level, BlockPos pos, ItemStack stack, boolean glowing) {
+        if (!glowing) {
+            Block.popResource(level, pos, stack);
+            return;
+        }
+        ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+        item.setDefaultPickUpDelay();
+        item.setGlowingTag(true);
+        level.addFreshEntity(item);
     }
 
     private Optional<TreasureGround> groundOf(BlockState state) {

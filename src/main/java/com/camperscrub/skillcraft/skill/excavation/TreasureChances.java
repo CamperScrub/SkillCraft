@@ -13,16 +13,10 @@ public final class TreasureChances {
     /**
      * The chance (0 to 1) of finding {@code tier} on one block.
      *
-     * <p>EXERCISE 1. Two steps:
-     * <ol>
-     *   <li>The base chance. Tiers that don't fade in use {@code fullChance()} as it is. Tiers
-     *       that do grow in a straight line from {@code START_FRACTION} of full at level 0 to
-     *       full at {@code MAX_LEVEL}: full × (0.1 + 0.9 × level / 1000). So Uncommon (3% full)
-     *       is 0.3% at level 0, 1.65% at 500 and 3% at 1000.</li>
-     *   <li>Treasure Find: each 100 adds +100%, so multiply by (1 + treasureFind / 100).
-     *       Giga Drill Breaker's +100 doubles every tier.</li>
-     * </ol>
-     * Watch out for integer division: {@code level / 1000} is 0 for every level below 1000.
+     * <p>Tiers that fade in grow in a straight line from 10% of their full chance at level 0 to
+     * full at level 1000, so Uncommon (3% full) is 0.3% at level 0, 1.65% at 500 and 3% at 1000.
+     * Common stays at its full chance. Treasure Find then multiplies the result: each 100 adds
+     * +100%, so Giga Drill Breaker's +100 doubles every tier.
      */
     public static double chance(TreasureTier tier, int level, double treasureFind) {
         double baseChance;

@@ -14,12 +14,9 @@ public final class AbilityTimer {
     private long cooldownUntil;
 
     /**
-     * The phase at tick {@code now}.
-     *
-     * <p>EXERCISE 1. Check in this order: ACTIVE while {@code now} is before {@code activeUntil},
-     * else COOLDOWN while before {@code cooldownUntil}, else READIED while before
-     * {@code readiedUntil}, else READY. "Before" means strictly less than: at exactly
-     * {@code activeUntil} the ability has ended.
+     * The phase at tick {@code now}: ACTIVE, COOLDOWN, READIED or READY, checked in that order.
+     * Each lasts until just before its end tick, so at exactly {@code activeUntil} the ability
+     * has ended.
      */
     public AbilityPhase phase(long now) {
         if (now < activeUntil) {
@@ -33,10 +30,8 @@ public final class AbilityTimer {
     }
 
     /**
-     * Readies the ability for {@code readiedTicks}.
-     *
-     * <p>EXERCISE 2a. Only works from READY: set {@code readiedUntil} and return true. In any
-     * other phase change nothing and return false.
+     * Readies the ability for {@code readiedTicks}. Only works from READY: otherwise changes
+     * nothing and returns false.
      */
     public boolean ready(long now, long readiedTicks) {
         if (phase(now) == AbilityPhase.READY) {
@@ -52,12 +47,9 @@ public final class AbilityTimer {
     }
 
     /**
-     * Starts the ability.
-     *
-     * <p>EXERCISE 2b. Only works from READIED. It runs for {@code activeTicks}, and the cooldown
-     * starts when it ends, so {@code cooldownUntil} is {@code activeTicks + cooldownTicks} after
-     * now. Clear {@code readiedUntil} and return true. In any other phase change nothing and
-     * return false.
+     * Starts the ability for {@code activeTicks}. The cooldown starts when it ends, so it runs out
+     * {@code activeTicks + cooldownTicks} from now. Only works from READIED: otherwise changes
+     * nothing and returns false.
      */
     public boolean activate(long now, long activeTicks, long cooldownTicks) {
         if (phase(now) != AbilityPhase.READIED) {

@@ -34,5 +34,9 @@
   "skillcraft.ability.bonus_yield": "+%s Yield",
   "skillcraft.unlock.sweep": "✦ Sweep unlocked!",
   "skillcraft.improved.sweep": "✦ Sweep improved: %s logs",
-  "ability.skillcraft.lumber_frenzy": "Lumber Frenzy"
+  "ability.skillcraft.lumber_frenzy": "Lumber Frenzy",
+  "skillcraft.unlock.refined_finds": "✦ Refined Finds unlocked!",
+  "skillcraft.improved.refined_finds": "✦ Refined Finds improved: %s second find, %s upgrade",
+  "skillcraft.treasure.refined": "✦ Refined!",
+  "skillcraft.treasure.mythic": "✦ MYTHIC FIND ✦"
 }

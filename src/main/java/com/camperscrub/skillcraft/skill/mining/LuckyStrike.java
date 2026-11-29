@@ -15,11 +15,8 @@ public final class LuckyStrike {
     }
 
     /**
-     * The chance (0 to 1) at a Mining level.
-     *
-     * <p>EXERCISE 1. 0 below level 400. From 400: 1% plus 0.5% for every <em>whole</em> 100 levels
-     * past 400. So 400 and 499 → 0.01, 500 → 0.015, 950 → 0.035, 1000 → 0.04.
-     * Hint: integer division throws away the remainder, which is exactly the "whole 100s" part.
+     * The chance (0 to 1) at a Mining level: 0 below 400, then 1% plus 0.5% for every whole 100
+     * levels past 400. So 400 and 499 → 1%, 500 → 1.5%, 950 → 3.5%, 1000 → 4%.
      */
     public static double chanceAtLevel(int level) {
         if (level < UNLOCK_LEVEL) {

@@ -38,9 +38,6 @@ public final class VeinOutline {
      *   <li>two of the three: an inside corner, so draw it;</li>
      *   <li>all three: the edge is buried inside the vein, so don't.</li>
      * </ul>
-     *
-     * <p>EXERCISE. Return the right answer for all eight combinations. It fits on one line:
-     * work out the two "don't draw" cases and return the opposite.
      */
     public static boolean isOutlineEdge(boolean side1, boolean side2, boolean diagonal) {
         boolean flat = side1 != side2 && !diagonal;

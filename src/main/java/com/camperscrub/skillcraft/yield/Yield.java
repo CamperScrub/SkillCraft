@@ -13,10 +13,8 @@ public final class Yield {
     }
 
     /**
-     * Extra copies that are guaranteed.
-     *
-     * <p>EXERCISE 1a. How many whole hundreds fit in {@code yield}: 250 → 2, 99.9 → 0, 100 → 1.
-     * Return 0 for 0 or less.
+     * Extra copies that are guaranteed: the whole hundreds in {@code yield}. So 250 → 2,
+     * 99.9 → 0, 100 → 1, and 0 for 0 or less.
      */
     public static int guaranteedCopies(double yield) {
         if (yield <= 0) {
@@ -26,11 +24,9 @@ public final class Yield {
     }
 
     /**
-     * The chance (0 to 1) of one more copy on top of the guaranteed ones.
-     *
-     * <p>EXERCISE 1b. What's left after taking out the whole hundreds, as a fraction of 100:
-     * 250 → 0.5, 81.2 → 0.812, 100 → 0. Return 0 for 0 or less.
-     * Hint: reuse {@link #guaranteedCopies}.
+     * The chance (0 to 1) of one more copy on top of the guaranteed ones: what's left after the
+     * whole hundreds, as a fraction of 100. So 250 → 0.5, 81.2 → 0.812, 100 → 0, and 0 for 0 or
+     * less.
      */
     public static double leftoverChance(double yield) {
         if (yield <= 0) {

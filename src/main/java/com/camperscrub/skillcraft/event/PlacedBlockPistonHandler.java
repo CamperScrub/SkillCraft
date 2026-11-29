@@ -24,16 +24,13 @@ public final class PlacedBlockPistonHandler {
     }
 
     /**
-     * EXERCISE. Update the tracker for one piston move:
-     * <ol>
-     *   <li>Work out which {@code from} positions are placed, before changing anything.</li>
-     *   <li>Unmark every {@code from} and every {@code destroyed} position.</li>
-     *   <li>Mark {@code to.get(i)} for every {@code from.get(i)} that was placed.</li>
-     * </ol>
+     * Updates the tracker for one piston move: every {@code from} and {@code destroyed} position
+     * is unmarked, and {@code to.get(i)} is marked wherever {@code from.get(i)} was placed.
      *
-     * <p>Why step 1 comes first: in a row of blocks, one block moves into the spot another block
-     * just left. If you unmark and mark as you go, one block's new mark can be wiped by the next
-     * block's unmark, or a natural block can inherit its neighbour's mark. The tests check both.
+     * <p>Which blocks were placed is worked out before anything changes. In a row of blocks, one
+     * block moves into the spot another just left, so unmarking and marking as you go could wipe
+     * one block's new mark with the next block's unmark, or give a natural block its neighbour's
+     * mark.
      */
     void onBlocksPushed(Level level, List<BlockPos> from, List<BlockPos> to, List<BlockPos> destroyed) {
         List<Boolean> wasPlaced = new ArrayList<>();

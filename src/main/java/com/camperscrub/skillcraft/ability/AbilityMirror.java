@@ -25,12 +25,7 @@ public final class AbilityMirror {
         entries.put(abilityId, new Entry(phase, now + ticksLeft, activeTicks));
     }
 
-    /**
-     * True if the ability is active at tick {@code now}.
-     *
-     * <p>EXERCISE 1. Look up the entry (no entry means false). Active means its phase is ACTIVE
-     * and {@code now} is before {@code endsAt}.
-     */
+    /** True if the ability is active at tick {@code now}; false if there's no status for it yet. */
     public boolean isActive(String abilityId, long now) {
         Entry entry = entries.get(abilityId);
         if (entry == null) {
@@ -42,9 +37,6 @@ public final class AbilityMirror {
     /**
      * The player started mining: if the ability is readied, switch it to ACTIVE until
      * {@code now + activeTicks} and return true. Otherwise change nothing and return false.
-     *
-     * <p>EXERCISE 2. Readied means phase READIED and {@code now} before {@code endsAt}. Replace the
-     * entry with a new one (records can't be changed), keeping {@code activeTicks}.
      */
     public boolean predictActivation(String abilityId, long now) {
         Entry entry = entries.get(abilityId);
