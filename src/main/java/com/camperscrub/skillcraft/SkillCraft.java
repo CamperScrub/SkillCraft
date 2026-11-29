@@ -53,9 +53,10 @@ public class SkillCraft implements ModInitializer {
         QueuedActionBar actionBar = new QueuedActionBar();
         actionBar.register();
         LevelUpFeedback levelUpFeedback = new LevelUpFeedback(pointRules, fireworks, actionBar, curve.maxLevel(), true);
-        SuperBreaker superBreaker = new SuperBreaker();
-        LumberFrenzy lumberFrenzy = new LumberFrenzy();
-        List<SuperAbility> superAbilities = List.of(superBreaker, lumberFrenzy);
+        SuperBreaker superBreaker = SuperAbilities.SUPER_BREAKER;
+        LumberFrenzy lumberFrenzy = SuperAbilities.LUMBER_FRENZY;
+        GigaDrillBreaker gigaDrillBreaker = SuperAbilities.GIGA_DRILL_BREAKER;
+        List<SuperAbility> superAbilities = SuperAbilities.ALL;
         XpService xpService = new XpService(new XpRules(curve), List.of(
                 levelUpFeedback, new LuckyStrikeMessages(actionBar), new SweepMessages(actionBar),
                 new RefinedFindsMessages(actionBar), new AbilityMessages(superAbilities, actionBar)));
@@ -73,7 +74,8 @@ public class SkillCraft implements ModInitializer {
                 TreasureGround.of("farmland"), TreasureGround.of("forest_floor"), TreasureGround.of("desert"),
                 TreasureGround.of("riverbed"), TreasureGround.of("clay"), TreasureGround.of("swamp"),
                 TreasureGround.of("nether")
-        ), List.of(), levels, xpService, placedBlocks, new TreasureFeedback(actionBar),
+        ), List.of(player -> abilities.isActive(player, gigaDrillBreaker) ? GigaDrillBreaker.TREASURE_FIND : 0),
+                levels, xpService, placedBlocks, new TreasureFeedback(actionBar),
                 ChanceSource.of(RandomSource.create())).register();
         new PlacedBlockPistonHandler(placedBlocks).register();
         new OreSense(abilities, superBreaker, placedBlocks,
@@ -96,7 +98,8 @@ public class SkillCraft implements ModInitializer {
                 new LevelYield(Skill.MINING, MiningTags.MINING_YIELD, levels),        // Bountiful Veins
                 new LevelYield(Skill.WOODCUTTING, WoodcuttingTags.WOODCUTTING_YIELD, levels), // Timber Yield
                 new AbilityYield(superBreaker, MiningTags.MINING_YIELD, abilities, levels),
-                new AbilityYield(lumberFrenzy, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels)
+                new AbilityYield(lumberFrenzy, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels),
+                new AbilityYield(gigaDrillBreaker, ExcavationTags.EXCAVATION_YIELD, abilities, levels)
         ), new YieldRoller(procs), placedBlocks).register();
         new LumberFrenzyOrbs(abilities, lumberFrenzy, placedBlocks, procs).register();
 

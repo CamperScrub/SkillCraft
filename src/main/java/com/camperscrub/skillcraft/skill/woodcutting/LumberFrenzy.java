@@ -3,7 +3,6 @@ package com.camperscrub.skillcraft.skill.woodcutting;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.skill.Skill;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +25,7 @@ public final class LumberFrenzy implements SuperAbility {
 
     @Override
     public Skill skill() {
-        return Skill.MINING;
+        return Skill.WOODCUTTING;
     }
 
     @Override
@@ -36,7 +35,7 @@ public final class LumberFrenzy implements SuperAbility {
 
     @Override
     public boolean activatesOn(BlockState state) {
-        return state.is(BlockTags.MINEABLE_WITH_AXE);
+        return state.is(WoodcuttingTags.WOODCUTTING_YIELD);
     }
 
     @Override

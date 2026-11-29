@@ -1,13 +1,12 @@
 package com.camperscrub.skillcraft.client;
 
 import com.camperscrub.skillcraft.SkillCraft;
+import com.camperscrub.skillcraft.ability.SuperAbilities;
 import com.camperscrub.skillcraft.client.hud.XpBarHud;
 import com.camperscrub.skillcraft.client.screen.SkillsScreen;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.network.ReadyAbilityPayload;
-import com.camperscrub.skillcraft.skill.mining.SuperBreaker;
-import com.camperscrub.skillcraft.skill.woodcutting.LumberFrenzy;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.xp.LinearTailSettings;
 import com.camperscrub.skillcraft.xp.LinearTailXpCurve;
@@ -23,7 +22,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import org.lwjgl.sdl.SDLScancode;
 
-import java.util.List;
 
 /** Client-side composition root: everything that only exists on the player's computer. */
 public class SkillCraftClient implements ClientModInitializer {
@@ -43,7 +41,7 @@ public class SkillCraftClient implements ClientModInitializer {
                 "key.skillcraft.ready_ability", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_R, category));
 
         // Super abilities: client copy of the server's ability phases, and the break speed boost
-        new ClientAbilities(List.of(new SuperBreaker(), new LumberFrenzy())).register();
+        new ClientAbilities(SuperAbilities.ALL).register();
         new OreSenseRenderer().register();
 
         // Every client tick: watch for XP gains and handle key presses

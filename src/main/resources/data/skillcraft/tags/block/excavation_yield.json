@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:grass_block",
+    "minecraft:podzol",
+    "minecraft:mycelium",
+    "minecraft:rooted_dirt",
+    "minecraft:mud",
+    "minecraft:muddy_mangrove_roots",
+    "minecraft:clay",
+    "minecraft:snow_block",
+    "minecraft:snow",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "#minecraft:sand",
+    { "id": "#c:sands", "required": false },
+    { "id": "#c:gravels", "required": false }
+  ]
+}

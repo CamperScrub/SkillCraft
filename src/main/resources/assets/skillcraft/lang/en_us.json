@@ -38,5 +38,6 @@
   "skillcraft.unlock.refined_finds": "✦ Refined Finds unlocked!",
   "skillcraft.improved.refined_finds": "✦ Refined Finds improved: %s second find, %s upgrade",
   "skillcraft.treasure.refined": "✦ Refined!",
-  "skillcraft.treasure.mythic": "✦ MYTHIC FIND ✦"
+  "skillcraft.treasure.mythic": "✦ MYTHIC FIND ✦",
+  "ability.skillcraft.giga_drill_breaker": "Giga Drill Breaker"
 }
