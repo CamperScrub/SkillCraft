@@ -37,7 +37,7 @@
   "ability.skillcraft.lumber_frenzy": "Lumber Frenzy",
   "skillcraft.unlock.refined_finds": "✦ Refined Finds unlocked!",
   "skillcraft.improved.refined_finds": "✦ Refined Finds improved: %s second find, %s upgrade",
-  "skillcraft.treasure.refined": "✦ Refined!",
+  "skillcraft.treasure.refined": "✦ Refined! %s → %s",
   "skillcraft.treasure.mythic": "✦ MYTHIC FIND ✦",
   "ability.skillcraft.giga_drill_breaker": "Giga Drill Breaker",
   "death.attack.skillcraft.rupture": "%1$s bled out",
@@ -56,5 +56,12 @@
   "skillcraft.toast.title": "%s Level %s",
   "skillcraft.milestone.title": "%s %s",
   "skillcraft.milestone.subtitle": "Milestone reached",
-  "skillcraft.mastery.subtitle": "★ Mastered ★"
+  "skillcraft.mastery.subtitle": "★ Mastered ★",
+  "skillcraft.treasure.found": "✦ %s find: %s",
+  "skillcraft.treasure.tier.common": "Common",
+  "skillcraft.treasure.tier.uncommon": "Uncommon",
+  "skillcraft.treasure.tier.rare": "Rare",
+  "skillcraft.treasure.tier.epic": "Epic",
+  "skillcraft.treasure.tier.legendary": "Legendary",
+  "skillcraft.treasure.tier.mythic": "Mythic"
 }

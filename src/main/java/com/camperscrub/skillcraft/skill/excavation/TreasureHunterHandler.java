@@ -10,12 +10,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -84,13 +84,15 @@ public final class TreasureHunterHandler {
     /** The first find, then Refined Finds' second item. A second find never triggers another. */
     private void find(ServerLevel level, ServerPlayer player, BlockPos pos, TreasureGround ground,
                       TreasureTier tier, int excavation) {
-        drop(level, player, pos, ground, tier);
+        feedback.found(level, player, pos, tier, drop(level, player, pos, ground, tier));
         RefinedFinds.secondFind(tier, excavation, random).ifPresent(second -> {
             List<ItemStack> items = drop(level, player, pos, ground, second);
             if (second == TreasureTier.MYTHIC) {
                 feedback.mythic(level, player, pos, items);
             } else if (second != tier) {
-                feedback.refined(player);
+                feedback.refined(level, player, pos, tier, second);
+            } else {
+                feedback.found(level, player, pos, second, items);
             }
         });
     }
@@ -118,14 +120,13 @@ public final class TreasureHunterHandler {
         return items;
     }
 
+    /** Pops the item up out of the hole with a little sideways scatter. Mythic items glow. */
     private static void spawn(ServerLevel level, BlockPos pos, ItemStack stack, boolean glowing) {
-        if (!glowing) {
-            Block.popResource(level, pos, stack);
-            return;
-        }
-        ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+        RandomSource random = level.getRandom();
+        ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, stack,
+                (random.nextDouble() - 0.5) * 0.1, 0.3, (random.nextDouble() - 0.5) * 0.1);
         item.setDefaultPickUpDelay();
-        item.setGlowingTag(true);
+        item.setGlowingTag(glowing);
         level.addFreshEntity(item);
     }
 
