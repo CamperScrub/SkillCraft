@@ -5,9 +5,11 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -59,22 +61,11 @@ public final class Bleeds<T> {
     }
 
     /**
-     * EXERCISE 2. A sword hit while Serrated Strikes is active: an ability bleed lasting
-     * {@code durationTicks}. Three cases, in this order:
-     * <ol>
-     *   <li><b>Room left</b> ({@code bleeds.count() < maxStacks}): add a new ability bleed that
-     *       ticks first at {@code now + TICK_INTERVAL} and ends at {@code now + durationTicks}.</li>
-     *   <li><b>Full, but one is the passive bleed:</b> it becomes an ability bleed. Remove the
-     *       passive and add an ability bleed with the new owner, damage and end, but the passive's
-     *       {@code nextTickAt}, so its next tick isn't delayed.</li>
-     *   <li><b>Full of ability bleeds:</b> refresh the one that ends soonest. Same owner, damage
-     *       and {@code nextTickAt} rules as case 2, but it ends at whichever is later: its old end
-     *       or {@code now + durationTicks}. A refresh never shortens a bleed; that matters once
-     *       spread bleeds arrive with less than a full 5 seconds.</li>
-     * </ol>
-     * Hints: {@code targets.computeIfAbsent(target, t -> new TargetBleeds())} gets or creates the
-     * target's bleeds. {@code Collections.min(list, Comparator.comparingLong(Bleed::endsAt))}
-     * finds the one ending soonest, and {@code list.set(list.indexOf(old), replacement)} swaps it.
+     * A sword hit while Serrated Strikes is active, or a spread on kill: an ability bleed lasting
+     * {@code durationTicks}. If there's room, it's a new bleed. If the target is full but one of
+     * its bleeds is the passive one, that becomes an ability bleed, keeping its next tick. If
+     * it's full of ability bleeds, the one ending soonest is refreshed, keeping its next tick;
+     * a refresh never shortens a bleed, which matters for spread bleeds with less than 5 seconds.
      */
     public void applyAbility(T target, UUID owner, double damage, int maxStacks, long durationTicks, long now) {
         TargetBleeds bleeds = targets.computeIfAbsent(target, t -> new TargetBleeds());
@@ -127,6 +118,43 @@ public final class Bleeds<T> {
         due.add(new BleedTick<>(target, bleed.owner(), bleed.damage()));
         long next = bleed.nextTickAt() + Rupture.TICK_INTERVAL;
         return next > bleed.endsAt() ? null : new Bleed(bleed.owner(), bleed.damage(), bleed.endsAt(), next);
+    }
+
+    /** Every player with a bleed on {@code target}, each once. A copy, so it's safe to change bleeds while looping. */
+    public List<UUID> owners(T target) {
+        TargetBleeds bleeds = targets.get(target);
+        if (bleeds == null) {
+            return List.of();
+        }
+        Set<UUID> owners = new LinkedHashSet<>();
+        if (bleeds.passive != null) {
+            owners.add(bleeds.passive.owner());
+        }
+        for (Bleed bleed : bleeds.ability) {
+            owners.add(bleed.owner());
+        }
+        return List.copyOf(owners);
+    }
+
+    /**
+     * How many ticks are left on {@code owner}'s longest bleed on {@code target}, passive or
+     * ability: 0 if they have none there. Other players' bleeds don't count.
+     */
+    public long longestTimeLeft(T target, UUID owner, long now) {
+        TargetBleeds bleeds = targets.get(target);
+        if (bleeds == null) {
+            return 0;
+        }
+        long longest = 0;
+        if (bleeds.passive != null && bleeds.passive.owner().equals(owner)) {
+            longest = bleeds.passive.endsAt() - now;
+        }
+        for (Bleed bleed : bleeds.ability) {
+            if (bleed.owner().equals(owner)) {
+                longest = Math.max(longest, bleed.endsAt() - now);
+            }
+        }
+        return longest;
     }
 
     /** How many bleeds {@code target} carries, passive and ability together. */

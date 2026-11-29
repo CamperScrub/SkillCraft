@@ -20,24 +20,26 @@ public final class Hemorrhage {
     }
 
     /**
-     * EXERCISE 1. How many bleeds one target can carry: 1 below level 500, 2 from 500, 3 at 1000.
-     * Never less than 1, even at level 0: passive Rupture needs room for its one bleed.
+     * How many bleeds one target can carry: 1 below level 500, 2 from 500, 3 at 1000. Never less
+     * than 1, even at level 0: passive Rupture needs room for its one bleed.
      */
     public static int maxStacks(int level) {
         return 1 + (level / 500);
     }
 
+    /** Extra bleed damage (0 to 1): 2.5% per step. */
     public static double bonusDamage(int level) {
         return 0.025 * AbilityTimings.steps(level);
     }
 
+    /** The share (0 to 1) of bleed damage that heals the player: 1.25% per step. */
     public static double healShare(int level) {
         return 0.0125 * AbilityTimings.steps(level);
     }
 
     /**
-     * EXERCISE 1. How many nearby enemies a dying mob's bleed spreads to: 0 below level 50, then 1
-     * plus 1 for every whole 250 levels. So 50 → 1, 249 → 1, 250 → 2, 1000 → 5.
+     * How many nearby enemies a dying mob's bleed spreads to: 0 below level 50, then 1 plus 1 for
+     * every whole 250 levels. So 50 → 1, 249 → 1, 250 → 2, 1000 → 5.
      */
     public static int spreadTargets(int level) {
         if (level < AbilityTimings.UNLOCK_LEVEL) {

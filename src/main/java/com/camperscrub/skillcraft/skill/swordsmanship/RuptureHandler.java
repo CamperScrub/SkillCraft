@@ -9,19 +9,28 @@ import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+
+import java.util.Comparator;
+import java.util.UUID;
 
 /**
  * Swordsmanship's bleeds. Outside Serrated Strikes, sword hits have Rupture's chance to start a
  * passive bleed. While it's active, every hit adds an ability bleed with Hemorrhage's bonus
- * damage, stacking up to the max, and the player's bleed damage heals them.
+ * damage, stacking up to the max, the player's bleed damage heals them, and a mob that dies
+ * carrying their bleed passes it on to nearby enemies.
  */
 public final class RuptureHandler {
 
     private static final ProcKey PROC = ProcKey.of("rupture");
+
+    /** How far a dying mob's bleed reaches, in blocks. */
+    private static final double SPREAD_RADIUS = 4;
 
     private final SkillLevels levels;
     private final ProcRoller procs;
@@ -40,6 +49,7 @@ public final class RuptureHandler {
         // AFTER_DAMAGE only fires for hits that didn't kill, which is exactly when a bleed makes sense.
         ServerLivingEntityEvents.AFTER_DAMAGE.register(this::onDamaged);
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
+        ServerLivingEntityEvents.AFTER_DEATH.register(this::onDeath);
     }
 
     private void onDamaged(LivingEntity target, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
@@ -87,5 +97,43 @@ public final class RuptureHandler {
         if (healthRemoved > 0 && abilities.isActive(owner, serratedStrikes)) {
             owner.heal(healthRemoved * (float) Hemorrhage.healShare(levels.level(owner, Skill.SWORDSMANSHIP)));
         }
+    }
+
+    /**
+     * A mob carrying bleeds died, from any cause. For every owner whose Serrated Strikes is still
+     * active, its bleed spreads to nearby enemies. Then the dead mob's bleeds are dropped.
+     */
+    private void onDeath(LivingEntity dying, DamageSource source) {
+        if (!(dying.level() instanceof ServerLevel level)) {
+            return;
+        }
+        long now = level.getServer().getTickCount();
+        for (UUID ownerId : bleeds.owners(dying)) {
+            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
+            long timeLeft = bleeds.longestTimeLeft(dying, ownerId, now);
+            if (owner != null && timeLeft > 0 && abilities.isActive(owner, serratedStrikes)) {
+                spread(level, dying, owner, timeLeft, now);
+            }
+        }
+        bleeds.remove(dying);
+    }
+
+    /**
+     * One ability bleed, with {@code timeLeft} on it, for each enemy in reach, up to Hemorrhage's
+     * spread count. Mobs with the fewest bleeds go first, so a spread starts new bleeds before it
+     * tops up old ones; distance breaks ties.
+     */
+    private void spread(ServerLevel level, LivingEntity dying, ServerPlayer owner, long timeLeft, long now) {
+        int swords = levels.level(owner, Skill.SWORDSMANSHIP);
+        double damage = Rupture.mobTickDamage(swords) * (1 + Hemorrhage.bonusDamage(swords));
+        level.getEntitiesOfClass(LivingEntity.class, dying.getBoundingBox().inflate(SPREAD_RADIUS),
+                        nearby -> nearby != dying && nearby instanceof Enemy && nearby.isAlive()
+                                && nearby.distanceToSqr(dying) <= SPREAD_RADIUS * SPREAD_RADIUS)
+                .stream()
+                .sorted(Comparator.<LivingEntity>comparingInt(bleeds::count)
+                        .thenComparingDouble(nearby -> nearby.distanceToSqr(dying)))
+                .limit(Hemorrhage.spreadTargets(swords))
+                .forEach(nearby -> bleeds.applyAbility(nearby, owner.getUUID(), damage,
+                        Hemorrhage.maxStacks(swords), timeLeft, now));
     }
 }
