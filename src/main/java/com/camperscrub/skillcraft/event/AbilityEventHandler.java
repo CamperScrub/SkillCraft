@@ -5,6 +5,7 @@ import com.camperscrub.skillcraft.network.AbilityStatusPayload;
 import com.camperscrub.skillcraft.network.ReadyAbilityPayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +31,13 @@ public final class AbilityEventHandler {
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
             if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
                 abilities.onStartBreaking(serverPlayer, level.getBlockState(pos));
+            }
+            return InteractionResult.PASS;
+        });
+
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
+            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+                abilities.onAttack(serverPlayer, entity);
             }
             return InteractionResult.PASS;
         });

@@ -44,5 +44,7 @@
   "death.attack.skillcraft.rupture.player": "%1$s bled out after being cut by %2$s",
   "death.attack.skillcraft.rupture.item": "%1$s bled out after being cut by %2$s using %3$s",
   "skillcraft.unlock.stab": "✦ Stab unlocked!",
-  "skillcraft.improved.stab": "✦ Stab improved: +%s"
+  "skillcraft.improved.stab": "✦ Stab improved: +%s",
+  "ability.skillcraft.serrated_strikes": "Serrated Strikes",
+  "skillcraft.ability.hemorrhage": "+%s bleed damage"
 }

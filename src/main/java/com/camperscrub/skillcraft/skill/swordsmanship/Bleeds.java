@@ -1,9 +1,12 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Map;
 import java.util.UUID;
 
@@ -11,8 +14,10 @@ import java.util.UUID;
  * Every bleed in the world and when each one ticks next. Pure logic: {@code T} is whatever
  * identifies a target, a {@code LivingEntity} in game and a plain String in the tests.
  *
- * <p>For now each target has at most one bleed, from passive Rupture. Serrated Strikes will add
- * stacking "ability bleeds" alongside it later.
+ * <p>A target can carry one <em>passive bleed</em> (from Rupture outside Serrated Strikes) and
+ * any number of <em>ability bleeds</em> (from hits while it's active), up to the attacker's max
+ * stacks in total. Each bleed keeps its own timer and damage, so ability bleeds keep their
+ * Hemorrhage bonus after the ability ends.
  */
 public final class Bleeds<T> {
 
@@ -24,17 +29,65 @@ public final class Bleeds<T> {
     public record BleedTick<T>(T target, UUID owner, double damage) {
     }
 
-    private final Map<T, Bleed> passive = new LinkedHashMap<>();
+    private static final class TargetBleeds {
+        Bleed passive;
+        final List<Bleed> ability = new ArrayList<>();
+
+        int count() {
+            return ability.size() + (passive == null ? 0 : 1);
+        }
+    }
+
+    private final Map<T, TargetBleeds> targets = new LinkedHashMap<>();
 
     /**
-     * A Rupture proc on {@code target} at tick {@code now}. Bleeds don't stack: a new bleed ticks
-     * first at {@code now + TICK_INTERVAL}; an existing one takes the new owner, damage and end
-     * time but keeps its next tick, so hitting fast never delays (or speeds up) the ticks.
+     * A Rupture proc outside Serrated Strikes. Starts or refreshes the target's one passive bleed,
+     * keeping its next tick so hitting fast never delays it. Never touches ability bleeds, and
+     * does nothing while they already fill all {@code maxStacks}.
      */
-    public void applyPassive(T target, UUID owner, double damage, long now) {
-        Bleed existing = passive.get(target);
-        long nextTick = existing == null ? now + Rupture.TICK_INTERVAL : existing.nextTickAt();
-        passive.put(target, new Bleed(owner, damage, now + Rupture.DURATION_TICKS, nextTick));
+    public void applyPassive(T target, UUID owner, double damage, int maxStacks, long now) {
+        TargetBleeds bleeds = targets.get(target);
+        if (bleeds != null && bleeds.ability.size() >= maxStacks) {
+            return;
+        }
+        if (bleeds == null) {
+            bleeds = new TargetBleeds();
+            targets.put(target, bleeds);
+        }
+        long nextTick = bleeds.passive == null ? now + Rupture.TICK_INTERVAL : bleeds.passive.nextTickAt();
+        bleeds.passive = new Bleed(owner, damage, now + Rupture.DURATION_TICKS, nextTick);
+    }
+
+    /**
+     * EXERCISE 2. A sword hit while Serrated Strikes is active: an ability bleed lasting
+     * {@code durationTicks}. Three cases, in this order:
+     * <ol>
+     *   <li><b>Room left</b> ({@code bleeds.count() < maxStacks}): add a new ability bleed that
+     *       ticks first at {@code now + TICK_INTERVAL} and ends at {@code now + durationTicks}.</li>
+     *   <li><b>Full, but one is the passive bleed:</b> it becomes an ability bleed. Remove the
+     *       passive and add an ability bleed with the new owner, damage and end, but the passive's
+     *       {@code nextTickAt}, so its next tick isn't delayed.</li>
+     *   <li><b>Full of ability bleeds:</b> refresh the one that ends soonest. Same owner, damage
+     *       and {@code nextTickAt} rules as case 2, but it ends at whichever is later: its old end
+     *       or {@code now + durationTicks}. A refresh never shortens a bleed; that matters once
+     *       spread bleeds arrive with less than a full 5 seconds.</li>
+     * </ol>
+     * Hints: {@code targets.computeIfAbsent(target, t -> new TargetBleeds())} gets or creates the
+     * target's bleeds. {@code Collections.min(list, Comparator.comparingLong(Bleed::endsAt))}
+     * finds the one ending soonest, and {@code list.set(list.indexOf(old), replacement)} swaps it.
+     */
+    public void applyAbility(T target, UUID owner, double damage, int maxStacks, long durationTicks, long now) {
+        TargetBleeds bleeds = targets.computeIfAbsent(target, t -> new TargetBleeds());
+        if (bleeds.count() < maxStacks) {
+            bleeds.ability.add(new Bleed(owner, damage, now + durationTicks, now + Rupture.TICK_INTERVAL));
+        } else if (bleeds.passive != null) {
+            bleeds.ability.add(new Bleed(owner, damage, now + durationTicks, bleeds.passive.nextTickAt()));
+            bleeds.passive = null;
+        } else {
+            Bleed soonest = Collections.min(bleeds.ability, Comparator.comparingLong(Bleed::endsAt));
+            Bleed refreshed = new Bleed(owner, damage, Math.max(soonest.endsAt(), now + durationTicks), soonest.nextTickAt());
+            bleeds.ability.set(bleeds.ability.indexOf(soonest), refreshed);
+        }
     }
 
     /**
@@ -43,30 +96,51 @@ public final class Bleeds<T> {
      */
     public List<BleedTick<T>> tick(long now) {
         List<BleedTick<T>> due = new ArrayList<>();
-        Iterator<Map.Entry<T, Bleed>> iterator = passive.entrySet().iterator();
+        Iterator<Map.Entry<T, TargetBleeds>> iterator = targets.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry<T, Bleed> entry = iterator.next();
-            Bleed bleed = entry.getValue();
-            if (now < bleed.nextTickAt()) {
-                continue;
+            Map.Entry<T, TargetBleeds> entry = iterator.next();
+            TargetBleeds bleeds = entry.getValue();
+            if (bleeds.passive != null) {
+                bleeds.passive = advance(entry.getKey(), bleeds.passive, now, due);
             }
-            due.add(new BleedTick<>(entry.getKey(), bleed.owner(), bleed.damage()));
-            long next = bleed.nextTickAt() + Rupture.TICK_INTERVAL;
-            if (next > bleed.endsAt()) {
+            ListIterator<Bleed> ability = bleeds.ability.listIterator();
+            while (ability.hasNext()) {
+                Bleed next = advance(entry.getKey(), ability.next(), now, due);
+                if (next == null) {
+                    ability.remove();
+                } else {
+                    ability.set(next);
+                }
+            }
+            if (bleeds.count() == 0) {
                 iterator.remove();
-            } else {
-                entry.setValue(new Bleed(bleed.owner(), bleed.damage(), bleed.endsAt(), next));
             }
         }
         return due;
     }
 
-    /** Stops {@code target}'s bleed, for example when it dies or leaves the world. */
+    /** Ticks {@code bleed} if it's due. Returns it moved on, unchanged if not due, or null if it's over. */
+    private static <T> Bleed advance(T target, Bleed bleed, long now, List<BleedTick<T>> due) {
+        if (now < bleed.nextTickAt()) {
+            return bleed;
+        }
+        due.add(new BleedTick<>(target, bleed.owner(), bleed.damage()));
+        long next = bleed.nextTickAt() + Rupture.TICK_INTERVAL;
+        return next > bleed.endsAt() ? null : new Bleed(bleed.owner(), bleed.damage(), bleed.endsAt(), next);
+    }
+
+    /** How many bleeds {@code target} carries, passive and ability together. */
+    public int count(T target) {
+        TargetBleeds bleeds = targets.get(target);
+        return bleeds == null ? 0 : bleeds.count();
+    }
+
+    /** Stops all of {@code target}'s bleeds, for example when it dies or leaves the world. */
     public void remove(T target) {
-        passive.remove(target);
+        targets.remove(target);
     }
 
     public boolean isBleeding(T target) {
-        return passive.containsKey(target);
+        return count(target) > 0;
     }
 }

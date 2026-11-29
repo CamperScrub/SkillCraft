@@ -113,7 +113,7 @@ public class SkillCraft implements ModInitializer {
                 LuckyStrikeList.of("netherrack")
         ), levels, procs, placedBlocks).register();
 
-        new RuptureHandler(levels, procs).register();
+        new RuptureHandler(levels, procs, abilities, SuperAbilities.SERRATED_STRIKES).register();
         new StabHandler(levels).register();
 
         new SkillCraftCommand(xpService, curve).register();

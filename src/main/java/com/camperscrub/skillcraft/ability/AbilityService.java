@@ -5,6 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.HashMap;
@@ -80,11 +81,19 @@ public final class AbilityService {
 
     /** The player started breaking a block: activates their readied ability if this block counts. */
     public void onStartBreaking(ServerPlayer player, BlockState state) {
-        Optional<SuperAbility> held = abilityForHeldTool(player);
-        if (held.isEmpty() || !held.get().activatesOn(state)) {
-            return;
-        }
-        SuperAbility ability = held.get();
+        abilityForHeldTool(player)
+                .filter(ability -> ability.activatesOn(state))
+                .ifPresent(ability -> activate(player, ability));
+    }
+
+    /** The player attacked an entity: activates their readied ability if this target counts. */
+    public void onAttack(ServerPlayer player, Entity target) {
+        abilityForHeldTool(player)
+                .filter(ability -> ability.activatesOnAttack(target))
+                .ifPresent(ability -> activate(player, ability));
+    }
+
+    private void activate(ServerPlayer player, SuperAbility ability) {
         Tracked tracked = tracked(player, ability);
         long now = now(player);
         int level = levels.level(player, ability.skill());

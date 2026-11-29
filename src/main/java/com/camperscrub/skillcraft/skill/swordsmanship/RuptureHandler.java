@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
+import com.camperscrub.skillcraft.ability.AbilityService;
+import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -13,8 +15,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Swordsmanship's level 0 passive. Sword hits that land have a chance to start a bleed; bleeds
- * tick every half second for 5 seconds.
+ * Swordsmanship's bleeds. Outside Serrated Strikes, sword hits have Rupture's chance to start a
+ * passive bleed. While it's active, every hit adds an ability bleed with Hemorrhage's bonus
+ * damage, stacking up to the max, and the player's bleed damage heals them.
  */
 public final class RuptureHandler {
 
@@ -22,11 +25,15 @@ public final class RuptureHandler {
 
     private final SkillLevels levels;
     private final ProcRoller procs;
+    private final AbilityService abilities;
+    private final SuperAbility serratedStrikes;
     private final Bleeds<LivingEntity> bleeds = new Bleeds<>();
 
-    public RuptureHandler(SkillLevels levels, ProcRoller procs) {
+    public RuptureHandler(SkillLevels levels, ProcRoller procs, AbilityService abilities, SuperAbility serratedStrikes) {
         this.levels = levels;
         this.procs = procs;
+        this.abilities = abilities;
+        this.serratedStrikes = serratedStrikes;
     }
 
     public void register() {
@@ -39,14 +46,23 @@ public final class RuptureHandler {
         if (blocked || damageTaken <= 0 || !target.isAlive()) {
             return;
         }
-        SwordAttack.attacker(source).ifPresent(player -> {
-            int level = levels.level(player, Skill.SWORDSMANSHIP);
-            if (!procs.roll(player.getUUID(), PROC, Rupture.chance(level))) {
-                return;
-            }
-            double damage = target instanceof Player ? Rupture.playerTickDamage(level) : Rupture.mobTickDamage(level);
-            bleeds.applyPassive(target, player.getUUID(), damage, player.level().getServer().getTickCount());
-        });
+        SwordAttack.attacker(source).ifPresent(player -> bleed(player, target));
+    }
+
+    private void bleed(ServerPlayer player, LivingEntity target) {
+        int level = levels.level(player, Skill.SWORDSMANSHIP);
+        long now = player.level().getServer().getTickCount();
+        boolean pvp = target instanceof Player;
+        double damage = pvp ? Rupture.playerTickDamage(level) : Rupture.mobTickDamage(level);
+        int maxStacks = Hemorrhage.maxStacks(level);
+
+        if (abilities.isActive(player, serratedStrikes)) {
+            // Guaranteed Rupture. Players keep the low base damage so stacked bleeds stay fair in PvP.
+            double boosted = pvp ? damage : damage * (1 + Hemorrhage.bonusDamage(level));
+            bleeds.applyAbility(target, player.getUUID(), boosted, maxStacks, Rupture.DURATION_TICKS, now);
+        } else if (procs.roll(player.getUUID(), PROC, Rupture.chance(level))) {
+            bleeds.applyPassive(target, player.getUUID(), damage, maxStacks, now);
+        }
     }
 
     private void tick(MinecraftServer server) {
@@ -57,10 +73,19 @@ public final class RuptureHandler {
                 bleeds.remove(target); // owner logged off, or the target died or unloaded
                 continue;
             }
+            float healthBefore = target.getHealth();
             RuptureDamage.deal(target, owner, (float) tick.damage());
+            heal(owner, healthBefore - target.getHealth());
             if (!target.isAlive()) {
                 bleeds.remove(target);
             }
+        }
+    }
+
+    /** Hemorrhage's healing: a share of the health the bleed actually removed, only while the ability is on. */
+    private void heal(ServerPlayer owner, float healthRemoved) {
+        if (healthRemoved > 0 && abilities.isActive(owner, serratedStrikes)) {
+            owner.heal(healthRemoved * (float) Hemorrhage.healShare(levels.level(owner, Skill.SWORDSMANSHIP)));
         }
     }
 }

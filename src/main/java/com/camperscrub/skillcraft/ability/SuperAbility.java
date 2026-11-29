@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.ability;
 import com.camperscrub.skillcraft.skill.Skill;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -23,6 +24,14 @@ public interface SuperAbility {
 
     /** True if starting to break {@code state} with the tool activates a readied ability. */
     boolean activatesOn(BlockState state);
+
+    /**
+     * True if attacking {@code target} with the tool activates a readied ability. The gathering
+     * abilities start on blocks instead, so the default is false.
+     */
+    default boolean activatesOnAttack(Entity target) {
+        return false;
+    }
 
     /**
      * How much faster {@code state} breaks while the ability is active. 1 means no change.
