@@ -10,6 +10,7 @@ import com.camperscrub.skillcraft.feedback.PassiveMessages;
 import com.camperscrub.skillcraft.feedback.QueuedActionBar;
 import com.camperscrub.skillcraft.network.AbilityStatusSender;
 import com.camperscrub.skillcraft.network.OreSensePayload;
+import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.proc.ChanceSource;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.proc.PseudoRandomProcRoller;
@@ -49,6 +50,7 @@ public class SkillCraft implements ModInitializer {
     @Override
     public void onInitialize() {
         SkillAttachments.init();
+        SkillCraftParticles.register();
 
         XpCurve curve = new LinearTailXpCurve(LinearTailSettings.DEFAULTS);
         SkillPointRules pointRules = new SkillPointRules();

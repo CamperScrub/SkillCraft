@@ -5,10 +5,12 @@ import com.camperscrub.skillcraft.ability.AbilityMirror;
 import com.camperscrub.skillcraft.ability.SuperAbilities;
 import com.camperscrub.skillcraft.client.hud.AbilityHud;
 import com.camperscrub.skillcraft.client.hud.XpBarHud;
+import com.camperscrub.skillcraft.client.particle.BloodDropParticle;
 import com.camperscrub.skillcraft.client.screen.SkillsScreen;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.network.ReadyAbilityPayload;
+import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.xp.LinearTailSettings;
 import com.camperscrub.skillcraft.xp.LinearTailXpCurve;
@@ -19,6 +21,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
@@ -46,6 +49,7 @@ public class SkillCraftClient implements ClientModInitializer {
         AbilityMirror abilityMirror = new AbilityMirror();
         new ClientAbilities(SuperAbilities.ALL, abilityMirror).register();
         new OreSenseRenderer().register();
+        ParticleProviderRegistry.getInstance().register(SkillCraftParticles.BLOOD_DROP, BloodDropParticle.Provider::new);
 
         // Every client tick: watch for XP gains and handle key presses
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

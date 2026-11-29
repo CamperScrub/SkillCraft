@@ -2,7 +2,7 @@ package com.camperscrub.skillcraft.skill.swordsmanship;
 
 import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.mixin.LivingEntityAccessor;
-import net.minecraft.core.particles.DustParticleOptions;
+import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -18,8 +18,6 @@ public final class RuptureDamage {
 
     /** {@code data/skillcraft/damage_type/rupture.json}. */
     public static final ResourceKey<DamageType> RUPTURE = ResourceKey.create(Registries.DAMAGE_TYPE, SkillCraft.id("rupture"));
-
-    private static final DustParticleOptions BLOOD = new DustParticleOptions(0x8A0303, 1.0f);
 
     private RuptureDamage() {
     }
@@ -43,8 +41,9 @@ public final class RuptureDamage {
         target.damageCooldownTime = cooldown;
         saved.skillcraft$setLastHurt(lastHurt);
 
-        level.sendParticles(BLOOD, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(),
-                6, 0.2, 0.3, 0.2, 0);
+        // A few drops from around the wound, flung out a little; gravity does the rest on the client
+        level.sendParticles(SkillCraftParticles.BLOOD_DROP, target.getX(), target.getY() + target.getBbHeight() * 0.6,
+                target.getZ(), 3, 0.2, 0.15, 0.2, 0.03);
     }
 
     /** The player whose bleed dealt this damage, if it was a bleed tick. */
