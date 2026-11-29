@@ -43,8 +43,8 @@ public final class VeinOutline {
      * work out the two "don't draw" cases and return the opposite.
      */
     public static boolean isOutlineEdge(boolean side1, boolean side2, boolean diagonal) {
-        boolean flat = side1 != side2;
-        boolean buried = side1 == side2 == diagonal;
+        boolean flat = side1 != side2 && !diagonal;
+        boolean buried = side1 && side2 && diagonal;
         return !(flat || buried);
     }
 
