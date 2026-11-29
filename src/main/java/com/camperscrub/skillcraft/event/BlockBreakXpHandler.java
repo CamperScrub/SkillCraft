@@ -47,8 +47,7 @@ public final class BlockBreakXpHandler {
                 continue;
             }
             XpAward award = xpService.award(player, table.skill(), amount);
-            // TEMPORARY until we have on-screen feedback:
-            SkillCraft.LOGGER.info("+{} {} XP (level {})", award.gained(), award.skill().id(), award.newLevel());
+            SkillCraft.LOGGER.debug("+{} {} XP (level {})", award.gained(), award.skill().id(), award.newLevel());
         }
     }
 }

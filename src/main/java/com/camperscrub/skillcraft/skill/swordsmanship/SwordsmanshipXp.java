@@ -20,7 +20,7 @@ public final class SwordsmanshipXp {
                 .mob(EntityTypes.CREEPER, 4).mob(EntityTypes.WITHER_SKELETON, 4).mob(EntityTypes.PHANTOM, 4)
                 .mob(EntityTypes.ELDER_GUARDIAN, 4).mob(EntityTypes.RAVAGER, 4).mob(EntityTypes.HOGLIN, 4)
                 .mob(EntityTypes.BREEZE, 4)
-                .mob(EntityTypes.SKELETON, 3).mob(EntityTypes.HUSK, 3).mob(EntityTypes.CAVE_SPIDER, 3)
+                .mob(EntityTypes.SKELETON, 3).mob(EntityTypes.PARCHED, 3).mob(EntityTypes.HUSK, 3).mob(EntityTypes.CAVE_SPIDER, 3)
                 .mob(EntityTypes.SILVERFISH, 3).mob(EntityTypes.BLAZE, 3).mob(EntityTypes.GHAST, 3)
                 .mob(EntityTypes.ZOMBIFIED_PIGLIN, 3).mob(EntityTypes.VINDICATOR, 3).mob(EntityTypes.EVOKER, 3)
                 .mob(EntityTypes.ZOGLIN, 2.5)
@@ -42,6 +42,8 @@ public final class SwordsmanshipXp {
                 // Never give XP
                 .noXp(EntityTypes.SNOW_GOLEM)
                 .noXp(EntityTypes.ARMOR_STAND)
+                .noXp(EntityTypes.MANNEQUIN)
+                .noXp(EntityTypes.COPPER_GOLEM) // always player-built
                 .build();
     }
 }

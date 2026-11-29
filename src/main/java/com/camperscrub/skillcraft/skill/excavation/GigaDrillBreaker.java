@@ -2,7 +2,6 @@ package com.camperscrub.skillcraft.skill.excavation;
 
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;

@@ -39,5 +39,8 @@
   "skillcraft.improved.refined_finds": "✦ Refined Finds improved: %s second find, %s upgrade",
   "skillcraft.treasure.refined": "✦ Refined!",
   "skillcraft.treasure.mythic": "✦ MYTHIC FIND ✦",
-  "ability.skillcraft.giga_drill_breaker": "Giga Drill Breaker"
+  "ability.skillcraft.giga_drill_breaker": "Giga Drill Breaker",
+  "death.attack.skillcraft.rupture": "%1$s bled out",
+  "death.attack.skillcraft.rupture.player": "%1$s bled out after being cut by %2$s",
+  "death.attack.skillcraft.rupture.item": "%1$s bled out after being cut by %2$s using %3$s"
 }

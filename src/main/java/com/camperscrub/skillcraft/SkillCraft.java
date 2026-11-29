@@ -15,6 +15,7 @@ import com.camperscrub.skillcraft.proc.PseudoRandomProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.*;
 import com.camperscrub.skillcraft.skill.mining.*;
+import com.camperscrub.skillcraft.skill.swordsmanship.RuptureHandler;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.woodcutting.*;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
@@ -108,6 +109,8 @@ public class SkillCraft implements ModInitializer {
                 LuckyStrikeList.of("deepslate"),
                 LuckyStrikeList.of("netherrack")
         ), levels, procs, placedBlocks).register();
+
+        new RuptureHandler(levels, procs).register();
 
         new SkillCraftCommand(xpService, curve).register();
     }

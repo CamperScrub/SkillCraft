@@ -28,7 +28,7 @@ public final class CombatXpRules {
      * Negative healthRemoved counts as 0.
      */
     public long hitXp(double healthRemoved, double multiplier) {
-        long grantedXp = round(min(healthRemoved, 100) * multiplier * 10);
+        long grantedXp = round(min(healthRemoved, HEALTH_CAP) * multiplier * XP_PER_HEALTH);
         if (grantedXp < 0) return 0;
         return grantedXp;
     }
@@ -39,9 +39,9 @@ public final class CombatXpRules {
      */
     public long killBonus(double maxHealth, double multiplier, boolean boss) {
         if (boss) {
-            return round(maxHealth * multiplier * 10 * killBonusFactor);
+            return round(maxHealth * multiplier * XP_PER_HEALTH * killBonusFactor);
         }
-        return round(min(maxHealth, 100) * multiplier * 10 * killBonusFactor);
+        return round(min(maxHealth, HEALTH_CAP) * multiplier * XP_PER_HEALTH * killBonusFactor);
     }
 
     /**
@@ -50,7 +50,7 @@ public final class CombatXpRules {
     public double originFactor(SpawnOrigin origin) {
         return switch (origin) {
             case NATURAL -> 1.0;
-            case SPAWNER, NETHER_PORTAL -> 0.5;
+            case SPAWNER, NETHER_PORTAL -> FARM_FACTOR;
             case SPAWN_EGG -> 0;
         };
     }

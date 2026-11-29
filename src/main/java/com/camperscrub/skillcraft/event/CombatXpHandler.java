@@ -3,13 +3,14 @@ package com.camperscrub.skillcraft.event;
 import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.data.SpawnOriginTracker;
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.skill.swordsmanship.RuptureDamage;
+import com.camperscrub.skillcraft.skill.swordsmanship.SwordAttack;
 import com.camperscrub.skillcraft.xp.CombatXpRules;
 import com.camperscrub.skillcraft.xp.MobXpTable;
 import com.camperscrub.skillcraft.xp.XpAward;
 import com.camperscrub.skillcraft.xp.XpService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.WeakHashMap;
 
 /**
@@ -61,33 +61,22 @@ public final class CombatXpHandler {
         if (before == null) {
             return;
         }
-        swordAttacker(source).ifPresent(player -> awardHit(player, target, before - target.getHealth()));
+        SwordAttack.attacker(source).ifPresent(player -> awardHit(player, target, before - target.getHealth()));
     }
 
     /**
-     * The killing blow: it removed all remaining health, and may earn the kill bonus.
+     * The killing blow: a sword hit removes all remaining health and may earn the kill bonus.
+     * A kill by the player's bleed earns the kill bonus too (but no hit XP).
      */
     private void onDeath(LivingEntity target, DamageSource source) {
         Float before = healthBeforeHit.remove(target);
-        swordAttacker(source).ifPresent(player -> {
+        SwordAttack.attacker(source).ifPresent(player -> {
             if (before != null) {
                 awardHit(player, target, before);
             }
             awardKillBonus(player, target);
         });
-    }
-
-    /**
-     * The player who caused this damage with a sword in melee, if there is one.
-     */
-    private Optional<ServerPlayer> swordAttacker(DamageSource source) {
-        if (source.getEntity() instanceof ServerPlayer player
-                && source.getDirectEntity() == player          // melee, not an arrow or thrown trident
-                && player.getMainHandItem().is(ItemTags.SWORDS)
-                && !player.isCreative()) {
-            return Optional.of(player);
-        }
-        return Optional.empty();
+        RuptureDamage.owner(source).ifPresent(player -> awardKillBonus(player, target));
     }
 
     private void awardHit(ServerPlayer player, LivingEntity target, double healthRemoved) {
@@ -113,8 +102,7 @@ public final class CombatXpHandler {
             return;
         }
         XpAward award = xpService.award(player, Skill.SWORDSMANSHIP, xp);
-        // TEMPORARY until we have on-screen feedback:
-        SkillCraft.LOGGER.info("+{} swordsmanship XP ({}) (level {})", award.gained(), reason, award.newLevel());
+        SkillCraft.LOGGER.debug("+{} swordsmanship XP ({}) (level {})", award.gained(), reason, award.newLevel());
     }
 
     /**
