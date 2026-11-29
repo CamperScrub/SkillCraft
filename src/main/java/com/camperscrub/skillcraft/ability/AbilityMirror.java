@@ -18,6 +18,10 @@ public final class AbilityMirror {
     private record Entry(AbilityPhase phase, long endsAt, long activeTicks) {
     }
 
+    /** An ability's state as the client knows it. */
+    public record Status(AbilityPhase phase, long ticksLeft, long activeTicks) {
+    }
+
     private final Map<String, Entry> entries = new HashMap<>();
 
     /** A status message from the server, received at tick {@code now}. */
@@ -45,6 +49,15 @@ public final class AbilityMirror {
         }
         entries.put(abilityId, new Entry(AbilityPhase.ACTIVE, now + entry.activeTicks(), entry.activeTicks()));
         return true;
+    }
+
+    /** What the HUD shows: the phase, ticks left in it (never below 0) and the active length. READY if unknown. */
+    public Status status(String abilityId, long now) {
+        Entry entry = entries.get(abilityId);
+        if (entry == null) {
+            return new Status(AbilityPhase.READY, 0, 0);
+        }
+        return new Status(entry.phase(), Math.max(0, entry.endsAt() - now), entry.activeTicks());
     }
 
     /** Forgets everything, for when the player leaves the world. */

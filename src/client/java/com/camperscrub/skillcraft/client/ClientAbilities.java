@@ -22,10 +22,11 @@ import java.util.List;
 public final class ClientAbilities {
 
     private final List<SuperAbility> abilities;
-    private final AbilityMirror mirror = new AbilityMirror();
+    private final AbilityMirror mirror;
 
-    public ClientAbilities(List<SuperAbility> abilities) {
+    public ClientAbilities(List<SuperAbility> abilities, AbilityMirror mirror) {
         this.abilities = List.copyOf(abilities);
+        this.mirror = mirror;
     }
 
     public void register() {

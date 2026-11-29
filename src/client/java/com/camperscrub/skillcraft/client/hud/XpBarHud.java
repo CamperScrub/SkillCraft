@@ -2,30 +2,40 @@ package com.camperscrub.skillcraft.client.hud;
 
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
-import com.camperscrub.skillcraft.feedback.SkillStyle;
+import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.xp.XpChangeTracker;
 import com.camperscrub.skillcraft.xp.XpCurve;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
-/** The skill XP bar at the top of the screen (see design doc: Level-up feedback). */
+/**
+ * The skill XP bar at the top of the screen, where a boss bar would be: "⛏ Mining 812  +1,300 XP"
+ * over a bar in the skill's colour. Fades out a few seconds after the last XP gain.
+ */
 public final class XpBarHud implements HudElement {
 
     private static final int SHOW_TICKS = 60;          // fully visible for 3 seconds
     private static final int FADE_TICKS = 20;          // then fades over 1 second
-    private static final int MIN_VISIBLE_ALPHA = 5;    // see note below
+    private static final int MIN_VISIBLE_ALPHA = 5;    // text with almost no alpha draws fully opaque
+    private static final int SLIDE_TICKS = 6;          // boss bars slide back up over 0.3 s, after the fade
     private static final int BAR_WIDTH = 182;          // same width as vanilla's boss bar
     private static final int BAR_HEIGHT = 5;
     private static final int TEXT_Y = 4;
     private static final int BAR_Y = 15;
-    private static final int TOTAL_HEIGHT = 22; // label + bar + a little gap
+    private static final int TOTAL_HEIGHT = 22;        // label + bar + a little gap
+    private static final int ICON_SIZE = 8;            // a half-size item, as tall as the text
+    private static final int ICON_GAP = 3;
+    private static final int GAIN_GAP = 4;
+    private static final int WHITE = 0xFFFFFF;
+    private static final int GOLD = 0xFFAA00;
 
     private final XpChangeTracker tracker;
     private final XpCurve curve;
@@ -51,23 +61,38 @@ public final class XpBarHud implements HudElement {
         long xp = client.player.getAttachedOrElse(SkillAttachments.PLAYER_SKILLS, PlayerSkills.EMPTY).xp(skill);
         int level = curve.levelForXp(xp);
         boolean maxed = level == curve.maxLevel();
-        float progress = curve.progressToNextLevel(xp);
+        float progress = maxed ? 1 : curve.progressToNextLevel(xp);
+        SkillPalette palette = SkillPalette.of(skill);
+        Font font = client.font;
 
-        int centerX = graphics.guiWidth() / 2;
-        int left = centerX - BAR_WIDTH / 2;
+        // The label, centred over the bar. Items can't fade, so the icon only shows while fully visible.
+        Component name = Component.translatable(skill.translationKey()).append(" " + level);
+        Component gain = maxed
+                ? Component.translatable("skillcraft.hud.mastered")
+                : Component.literal(String.format("+%,d XP", tracker.recentGain()));
+        boolean showIcon = alpha == 255;
+        int iconWidth = showIcon ? ICON_SIZE + ICON_GAP : 0;
+        int labelWidth = iconWidth + font.width(name) + GAIN_GAP + font.width(gain);
+        int x = graphics.guiWidth() / 2 - labelWidth / 2;
+        if (showIcon) {
+            drawIcon(graphics, SkillIcons.of(skill), x, TEXT_Y);
+            x += iconWidth;
+        }
+        graphics.text(font, name, x, TEXT_Y, HudBar.argb(WHITE, alpha), true);
+        x += font.width(name) + GAIN_GAP;
+        graphics.text(font, gain, x, TEXT_Y, HudBar.argb(maxed ? GOLD : palette.light(), alpha), true);
 
-        Component label = SkillStyle.name(skill)
-                .append(Component.literal("  Lv " + level).withStyle(ChatFormatting.WHITE))
-                .append(Component.literal(maxed ? "  MAX" : "  (" + (int) (progress * 100) + "%)")
-                        .withStyle(maxed ? ChatFormatting.GOLD : ChatFormatting.GRAY))
-                .append(Component.literal(String.format("  +%,d XP", tracker.recentGain()))
-                        .withStyle(ChatFormatting.GREEN));
-        graphics.centeredText(client.font, label, centerX, TEXT_Y, withAlpha(0xFFFFFF, alpha));
+        int left = graphics.guiWidth() / 2 - BAR_WIDTH / 2;
+        HudBar.draw(graphics, left, BAR_Y, BAR_WIDTH, BAR_HEIGHT, progress, HudBar.Colours.of(palette), alpha);
+    }
 
-        // Dark frame, then the filled part in the skill's colour
-        graphics.fill(left - 1, BAR_Y - 1, left + BAR_WIDTH + 1, BAR_Y + BAR_HEIGHT + 1, withAlpha(0x000000, alpha * 3 / 4));
-        int filled = Math.round(BAR_WIDTH * progress);
-        graphics.fill(left, BAR_Y, left + filled, BAR_Y + BAR_HEIGHT, withAlpha(SkillStyle.rgb(skill), alpha));
+    /** An item at half size, so it sits in a line of text. */
+    private static void drawIcon(GuiGraphicsExtractor graphics, ItemStack icon, int x, int y) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(0.5f, 0.5f);
+        graphics.item(icon, 0, 0);
+        graphics.pose().popMatrix();
     }
 
     /** 255 while showing, then fading to 0. */
@@ -81,13 +106,6 @@ public final class XpBarHud implements HudElement {
         }
         return 255 - fadeTick * 255 / FADE_TICKS;
     }
-
-    /** Combines a 0xRRGGBB colour with an alpha (0–255) into 0xAARRGGBB. */
-    private static int withAlpha(int rgb, int alpha) {
-        return (alpha << 24) | (rgb & 0xFFFFFF);
-    }
-
-    private static final int SLIDE_TICKS = 6; // boss bars slide back up over 0.3 s, after the fade
 
     /** How far down other top-of-screen elements should move right now (0 when hidden). */
     public int verticalSpaceUsed() {

@@ -46,5 +46,11 @@
   "skillcraft.unlock.stab": "✦ Stab unlocked!",
   "skillcraft.improved.stab": "✦ Stab improved: +%s",
   "ability.skillcraft.serrated_strikes": "Serrated Strikes",
-  "skillcraft.ability.hemorrhage": "+%s bleed damage"
+  "skillcraft.ability.hemorrhage": "+%s bleed damage",
+  "skillcraft.hud.press": "Press %s",
+  "skillcraft.hud.mastered": "Mastered",
+  "skillcraft.hud.activate.super_breaker": "Mine to activate",
+  "skillcraft.hud.activate.lumber_frenzy": "Chop to activate",
+  "skillcraft.hud.activate.giga_drill_breaker": "Dig to activate",
+  "skillcraft.hud.activate.serrated_strikes": "Hit to activate"
 }

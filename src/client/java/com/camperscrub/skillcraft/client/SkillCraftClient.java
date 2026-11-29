@@ -1,7 +1,9 @@
 package com.camperscrub.skillcraft.client;
 
 import com.camperscrub.skillcraft.SkillCraft;
+import com.camperscrub.skillcraft.ability.AbilityMirror;
 import com.camperscrub.skillcraft.ability.SuperAbilities;
+import com.camperscrub.skillcraft.client.hud.AbilityHud;
 import com.camperscrub.skillcraft.client.hud.XpBarHud;
 import com.camperscrub.skillcraft.client.screen.SkillsScreen;
 import com.camperscrub.skillcraft.data.PlayerSkills;
@@ -41,7 +43,8 @@ public class SkillCraftClient implements ClientModInitializer {
                 "key.skillcraft.ready_ability", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_R, category));
 
         // Super abilities: client copy of the server's ability phases, and the break speed boost
-        new ClientAbilities(SuperAbilities.ALL).register();
+        AbilityMirror abilityMirror = new AbilityMirror();
+        new ClientAbilities(SuperAbilities.ALL, abilityMirror).register();
         new OreSenseRenderer().register();
 
         // Every client tick: watch for XP gains and handle key presses
@@ -71,5 +74,9 @@ public class SkillCraftClient implements ClientModInitializer {
         });
 
         HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, SkillCraft.id("xp_bar"), xpBar);
+
+        // HUD: the held tool's ability, bottom-left
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, SkillCraft.id("ability"),
+                new AbilityHud(SuperAbilities.ALL, abilityMirror, curve, readyAbility));
     }
 }
