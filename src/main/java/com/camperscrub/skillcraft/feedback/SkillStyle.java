@@ -5,33 +5,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-/** How each skill looks in text. */
+/** How each skill looks in text: its name in bold, in its UI colour from {@link SkillPalette}. */
 public final class SkillStyle {
 
     private SkillStyle() {
     }
 
-    public static ChatFormatting colour(Skill skill) {
-        return switch (skill) {
-            case MINING -> ChatFormatting.AQUA;
-            case WOODCUTTING -> ChatFormatting.GREEN;
-            case EXCAVATION -> ChatFormatting.YELLOW;
-            case SWORDSMANSHIP -> ChatFormatting.RED;
-        };
-    }
-
-    /** The skill's name in bold, in its colour. */
+    /** The skill's name in bold, in its light UI colour (readable on dark backgrounds). */
     public static MutableComponent name(Skill skill) {
-        return Component.translatable(skill.translationKey()).withStyle(colour(skill), ChatFormatting.BOLD);
+        return Component.translatable(skill.translationKey())
+                .withStyle(ChatFormatting.BOLD)
+                .withColor(SkillPalette.of(skill).light());
     }
 
-    /** The skill's colour as 0xRRGGBB, matching its chat colour (used for fireworks). */
+    /** The skill's main colour as 0xRRGGBB (fireworks, bars). */
     public static int rgb(Skill skill) {
-        return switch (skill) {
-            case MINING -> 0x55FFFF;        // aqua
-            case WOODCUTTING -> 0x55FF55;   // green
-            case EXCAVATION -> 0xFFFF55;    // yellow
-            case SWORDSMANSHIP -> 0xFF5555; // red
-        };
+        return SkillPalette.of(skill).fill();
     }
 }

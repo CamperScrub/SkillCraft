@@ -59,7 +59,7 @@ public class SkillCraft implements ModInitializer {
         fireworks.register();
         QueuedActionBar actionBar = new QueuedActionBar();
         actionBar.register();
-        LevelUpFeedback levelUpFeedback = new LevelUpFeedback(pointRules, fireworks, actionBar, curve.maxLevel(), true);
+        LevelUpFeedback levelUpFeedback = new LevelUpFeedback(pointRules, fireworks, curve.maxLevel(), true);
         SuperBreaker superBreaker = SuperAbilities.SUPER_BREAKER;
         LumberFrenzy lumberFrenzy = SuperAbilities.LUMBER_FRENZY;
         GigaDrillBreaker gigaDrillBreaker = SuperAbilities.GIGA_DRILL_BREAKER;

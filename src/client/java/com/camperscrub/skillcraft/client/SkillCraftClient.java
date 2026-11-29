@@ -4,6 +4,7 @@ import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.ability.AbilityMirror;
 import com.camperscrub.skillcraft.ability.SuperAbilities;
 import com.camperscrub.skillcraft.client.hud.AbilityHud;
+import com.camperscrub.skillcraft.client.hud.LevelUpToasts;
 import com.camperscrub.skillcraft.client.hud.XpBarHud;
 import com.camperscrub.skillcraft.client.particle.BloodDropParticle;
 import com.camperscrub.skillcraft.client.screen.SkillsScreen;
@@ -37,6 +38,7 @@ public class SkillCraftClient implements ClientModInitializer {
         XpCurve curve = new LinearTailXpCurve(LinearTailSettings.DEFAULTS);
         SkillPointRules pointRules = new SkillPointRules();
         XpChangeTracker tracker = new XpChangeTracker();
+        LevelUpToasts levelUpToasts = new LevelUpToasts(curve, pointRules);
 
         // Keybinds (shown under "SkillCraft" in Options > Controls)
         KeyMapping.Category category = KeyMapping.Category.register(SkillCraft.id("main"));
@@ -53,6 +55,7 @@ public class SkillCraftClient implements ClientModInitializer {
 
         // Every client tick: watch for XP gains and handle key presses
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            levelUpToasts.tick(client);
             if (client.player == null) {
                 tracker.reset(); // left the world
                 return;

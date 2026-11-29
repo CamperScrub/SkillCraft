@@ -52,5 +52,9 @@
   "skillcraft.hud.activate.super_breaker": "Mine to activate",
   "skillcraft.hud.activate.lumber_frenzy": "Chop to activate",
   "skillcraft.hud.activate.giga_drill_breaker": "Dig to activate",
-  "skillcraft.hud.activate.serrated_strikes": "Hit to activate"
+  "skillcraft.hud.activate.serrated_strikes": "Hit to activate",
+  "skillcraft.toast.title": "%s Level %s",
+  "skillcraft.milestone.title": "%s %s",
+  "skillcraft.milestone.subtitle": "Milestone reached",
+  "skillcraft.mastery.subtitle": "★ Mastered ★"
 }

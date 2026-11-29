@@ -49,7 +49,8 @@ public final class AbilityEffects implements AbilityFeedback {
 
     @Override
     public void activated(ServerPlayer player, SuperAbility ability) {
-        message(player, Component.translatable("skillcraft.ability.activated", ability.name()), ChatFormatting.GOLD);
+        player.sendOverlayMessage(Component.translatable("skillcraft.ability.activated", ability.name())
+                .withColor(SkillPalette.of(ability.skill()).light()));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0f, 1.4f);
         ring(player, ability, 24, 1.0, 1.0, 1.2f);

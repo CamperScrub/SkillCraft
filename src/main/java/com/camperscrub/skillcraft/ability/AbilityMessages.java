@@ -1,9 +1,9 @@
 package com.camperscrub.skillcraft.ability;
 
 import com.camperscrub.skillcraft.feedback.ActionBar;
+import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.xp.XpAward;
 import com.camperscrub.skillcraft.xp.XpListener;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
@@ -31,10 +31,10 @@ public final class AbilityMessages implements XpListener {
             }
             if (AbilityTimings.unlockedBetween(award.oldLevel(), award.newLevel())) {
                 actionBar.show(player, Component.translatable("skillcraft.unlock.ability", ability.name())
-                        .withStyle(ChatFormatting.GOLD));
+                        .withColor(SkillPalette.of(ability.skill()).light()));
             } else if (AbilityTimings.improvedBetween(award.oldLevel(), award.newLevel())) {
                 actionBar.show(player, Component.translatable("skillcraft.ability.improved", ability.name(),
-                        ability.improvement(award.newLevel())).withStyle(ChatFormatting.GOLD));
+                        ability.improvement(award.newLevel())).withColor(SkillPalette.of(ability.skill()).light()));
             }
         }
     }

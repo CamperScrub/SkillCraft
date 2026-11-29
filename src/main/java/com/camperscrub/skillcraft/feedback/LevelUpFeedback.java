@@ -1,12 +1,16 @@
 package com.camperscrub.skillcraft.feedback;
 
+import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.xp.XpAward;
 import com.camperscrub.skillcraft.xp.XpListener;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -14,20 +18,21 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.OptionalInt;
 
-/** Sounds and messages when a skill levels up (see design doc: Level-up feedback). */
+/**
+ * The server's part of a level-up: a sound, and at milestones a big on-screen title, fireworks and
+ * an announcement. The client shows the level-up toast itself ({@code LevelUpToasts}).
+ */
 public final class LevelUpFeedback implements XpListener {
 
     private final SkillPointRules pointRules;
+    private final MilestoneFireworks fireworks;
     private final int maxLevel;
     private final boolean announceMilestones;
-    private final ActionBar actionBar;
-    private final MilestoneFireworks fireworks;
 
-    public LevelUpFeedback(SkillPointRules pointRules, MilestoneFireworks fireworks, ActionBar actionBar,
-                           int maxLevel, boolean announceMilestones) {
+    public LevelUpFeedback(SkillPointRules pointRules, MilestoneFireworks fireworks, int maxLevel,
+                           boolean announceMilestones) {
         this.pointRules = pointRules;
         this.fireworks = fireworks;
-        this.actionBar = actionBar;
         this.maxLevel = maxLevel;
         this.announceMilestones = announceMilestones;
     }
@@ -40,23 +45,17 @@ public final class LevelUpFeedback implements XpListener {
         OptionalInt milestone = pointRules.milestoneCrossed(award.oldLevel(), award.newLevel());
         if (milestone.isPresent()) {
             celebrateMilestone(player, award, milestone.getAsInt());
-            return;
-        }
-
-        playSound(player, SoundEvents.PLAYER_LEVELUP);
-        int points = pointRules.pointsEarned(award.oldLevel(), award.newLevel());
-        if (points > 0) {
-            actionBar.show(player, levelLine(award)
-                    .append(Component.literal("   "))
-                    .append(pointsLine(points)));
+        } else {
+            playSound(player, SoundEvents.PLAYER_LEVELUP);
         }
     }
 
     private void celebrateMilestone(Player player, XpAward award, int milestone) {
+        boolean mastery = milestone == maxLevel;
         playSound(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE);
-        actionBar.show(player, Component.translatable("skillcraft.milestone.self",
-                        SkillStyle.name(award.skill()), milestone)
-                .withStyle(ChatFormatting.GOLD));
+        if (player instanceof ServerPlayer serverPlayer) {
+            showTitle(serverPlayer, award.skill(), milestone, mastery);
+        }
         fireworks.launch(player, award.skill(), milestone);
 
         MinecraftServer server = player.level().getServer();
@@ -67,7 +66,7 @@ public final class LevelUpFeedback implements XpListener {
         Component level = Component.literal(String.valueOf(milestone)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
         Component skill = SkillStyle.name(award.skill());
 
-        if (milestone == maxLevel) {
+        if (mastery) {
             Component banner = Component.translatable("skillcraft.mastery.banner")
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
             server.getPlayerList().broadcastSystemMessage(banner, false);
@@ -80,18 +79,19 @@ public final class LevelUpFeedback implements XpListener {
         }
     }
 
-    /** "Mining ▸ Level 40" */
-    private static MutableComponent levelLine(XpAward award) {
-        return Component.translatable("skillcraft.levelup.level",
-                        SkillStyle.name(award.skill()),
-                        Component.literal(String.valueOf(award.newLevel())).withStyle(ChatFormatting.WHITE))
-                .withStyle(ChatFormatting.GRAY);
-    }
-
-    /** "+1 Skill Point" / "+3 Skill Points" */
-    private static MutableComponent pointsLine(int points) {
-        String key = points == 1 ? "skillcraft.levelup.point" : "skillcraft.levelup.points";
-        return Component.translatable(key, points).withStyle(ChatFormatting.GREEN);
+    /** "Mining 500" across the screen in the skill's colour, with "Milestone reached" (or "★ Mastered ★") under it. */
+    private static void showTitle(ServerPlayer player, Skill skill, int level, boolean mastery) {
+        Component title = Component.translatable("skillcraft.milestone.title",
+                        Component.translatable(skill.translationKey()), level)
+                .withStyle(ChatFormatting.BOLD)
+                .withColor(SkillPalette.of(skill).light());
+        Component subtitle = mastery
+                ? Component.translatable("skillcraft.mastery.subtitle").withStyle(ChatFormatting.GOLD)
+                : Component.translatable("skillcraft.milestone.subtitle").withStyle(ChatFormatting.GRAY);
+        // Subtitle before title: the title packet is what makes both appear.
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
+        player.connection.send(new ClientboundSetTitleTextPacket(title));
     }
 
     private static void playSound(Player player, SoundEvent sound) {

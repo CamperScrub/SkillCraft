@@ -2,7 +2,6 @@ package com.camperscrub.skillcraft.feedback;
 
 import com.camperscrub.skillcraft.xp.XpAward;
 import com.camperscrub.skillcraft.xp.XpListener;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
@@ -27,7 +26,7 @@ public final class PassiveMessages implements XpListener {
             }
             passive.messageFor(award.oldLevel(), award.newLevel()).ifPresent(message ->
                     actionBar.show(player, Component.translatable(message.key(), message.args().toArray())
-                            .withStyle(ChatFormatting.GOLD)));
+                            .withColor(SkillPalette.of(passive.skill()).light())));
         }
     }
 }
