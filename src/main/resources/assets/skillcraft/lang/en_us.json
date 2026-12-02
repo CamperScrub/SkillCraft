@@ -235,7 +235,7 @@
   "tree.skillcraft.woodcutting.forager.desc": "Leaves you break drop sticks and saplings 3× as often.",
   "tree.skillcraft.woodcutting.hardened_axes.desc": "−15% axe durability loss per rank.",
   "tree.skillcraft.woodcutting.sharp_axes.desc": "+5% chopping speed per rank.",
-  "tree.skillcraft.woodcutting.wider_sweep.desc": "+10 Sweep logs per rank, once Sweep unlocks at level 400.",
+  "tree.skillcraft.woodcutting.wider_sweep.desc": "+10 Sweep logs per rank.",
   "tree.skillcraft.woodcutting.extended_frenzy.desc": "Lumber Frenzy lasts 3 s longer per rank.",
   "tree.skillcraft.woodcutting.quick_recovery.desc": "−10% Lumber Frenzy cooldown per rank, multiplying with Mastery.",
   "tree.skillcraft.woodcutting.momentum.desc": "Each log chopped during Lumber Frenzy adds 0.25 s to it, up to +10 s.",

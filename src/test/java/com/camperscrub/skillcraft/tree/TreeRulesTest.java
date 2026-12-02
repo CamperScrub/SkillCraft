@@ -31,9 +31,8 @@ class TreeRulesTest {
 
     @Test
     void firstNodeOfABranchNeedsItsGateAndOneRanksWorthOfPoints() {
-        assertEquals(BuyResult.LEVEL_TOO_LOW, rules.check(mining, Map.of(), 24, "rich_veins"));
-        // Level 25 has only 2 points and a rank costs 3, so the first rank comes at level 30.
-        assertEquals(BuyResult.NOT_ENOUGH_POINTS, rules.check(mining, Map.of(), 25, "rich_veins"));
+        // The first nodes open at level 30, exactly when the first 3 points are there to buy them.
+        assertEquals(BuyResult.LEVEL_TOO_LOW, rules.check(mining, Map.of(), 29, "rich_veins"));
         assertEquals(BuyResult.OK, rules.check(mining, Map.of(), 30, "rich_veins"));
     }
 
