@@ -19,11 +19,24 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.BiPredicate;
+
 /**
  * Ability messages, sounds and particles. Activation is the big moment and is heard by players
  * nearby; every other cue is sent to the player alone.
  */
 public final class AbilityEffects implements AbilityFeedback {
+
+    /** Mastery's colours: gold dust and a pale gold message, instead of the skill's own. */
+    private static final int MASTERY_FILL = 0xF2B705;
+    private static final int MASTERY_LIGHT = 0xFFE27A;
+
+    private final BiPredicate<ServerPlayer, SuperAbility> mastered;
+
+    /** @param mastered true if the player has this ability's skill's Mastery capstone (level 1000) */
+    public AbilityEffects(BiPredicate<ServerPlayer, SuperAbility> mastered) {
+        this.mastered = mastered;
+    }
 
     @Override
     public void locked(ServerPlayer player, SuperAbility ability) {
@@ -56,14 +69,22 @@ public final class AbilityEffects implements AbilityFeedback {
 
     @Override
     public void activated(ServerPlayer player, SuperAbility ability) {
-        player.sendOverlayMessage(Component.translatable("skillcraft.ability.activated", ability.name())
-                .withColor(SkillPalette.of(ability.skill()).light()));
+        boolean gold = mastered.test(player, ability);
+        int light = gold ? MASTERY_LIGHT : SkillPalette.of(ability.skill()).light();
+        int fill = gold ? MASTERY_FILL : SkillPalette.of(ability.skill()).fill();
+        player.sendOverlayMessage(Component.translatable("skillcraft.ability.activated", ability.name()).withColor(light));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0f, 1.4f);
-        ring(player, ability, 24, 1.0, 1.0, 1.2f);
+        ring(player, fill, 24, 1.0, 1.0, 1.2f);
         if (player.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(),
                     6, 0.4, 0.4, 0.4, 0.05);
+            if (gold) {
+                // A second, wider gold ring and a shimmer: a mastered ability looks like it.
+                ring(player, MASTERY_FILL, 32, 1.5, 0.3, 1.0f);
+                level.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY() + 1.0, player.getZ(),
+                        16, 0.6, 0.6, 0.6, 0.3);
+            }
         }
     }
 
@@ -98,12 +119,12 @@ public final class AbilityEffects implements AbilityFeedback {
         return BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound);
     }
 
-    /** A flat ring of dust in the skill's colour around the player, {@code height} above their feet. */
-    private static void ring(ServerPlayer player, SuperAbility ability, int count, double radius, double height, float size) {
+    /** A flat ring of dust in {@code colour} (0xRRGGBB) around the player, {@code height} above their feet. */
+    private static void ring(ServerPlayer player, int colour, int count, double radius, double height, float size) {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
-        DustParticleOptions dust = new DustParticleOptions(SkillPalette.of(ability.skill()).fill(), size);
+        DustParticleOptions dust = new DustParticleOptions(colour, size);
         for (ParticleRing.Offset offset : ParticleRing.points(count, radius)) {
             level.sendParticles(dust, player.getX() + offset.x(), player.getY() + height, player.getZ() + offset.z(),
                     1, 0, 0, 0, 0);

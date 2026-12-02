@@ -149,5 +149,9 @@
   "tree.skillcraft.swordsmanship.quick_recovery": "Quick Recovery",
   "tree.skillcraft.swordsmanship.wide_spread": "Wide Spread",
   "tree.skillcraft.swordsmanship.bloodrush": "Bloodrush",
-  "tree.skillcraft.swordsmanship.whirlwind": "Whirlwind"
+  "tree.skillcraft.swordsmanship.whirlwind": "Whirlwind",
+  "key.skillcraft.vein_miner": "Vein Miner (hold)",
+  "key.skillcraft.use_active": "Use Active Perk",
+  "skillcraft.mining.jackpot": "✦ Jackpot!",
+  "skillcraft.active.no_target": "Nothing in range"
 }

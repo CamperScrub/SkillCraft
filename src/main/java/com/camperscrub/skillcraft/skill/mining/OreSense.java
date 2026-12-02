@@ -17,10 +17,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.ToIntFunction;
 
 /**
- * Super Breaker's Ore Sense: while the ability is active, natural ores within 16 blocks glow
- * through walls.
+ * Super Breaker's Ore Sense: while the ability is active, natural ores within 12 blocks glow
+ * through walls (further with the Deep Sense node).
  *
  * <p>The server finds the ores, so a modified client can't see further than the ability allows.
  * It rescans once a second as the player moves and sends the positions; the client only draws
@@ -36,14 +37,17 @@ public final class OreSense {
     private final SuperAbility superBreaker;
     private final PlacedBlockTracker placedBlocks;
     private final BiConsumer<ServerPlayer, List<BlockPos>> send;
+    private final ToIntFunction<ServerPlayer> extraRadius;
     private final Set<UUID> showing = new HashSet<>(); // server thread only
 
+    /** @param extraRadius blocks added to {@link #RADIUS} for a player (Deep Sense) */
     public OreSense(AbilityService abilities, SuperAbility superBreaker, PlacedBlockTracker placedBlocks,
-                    BiConsumer<ServerPlayer, List<BlockPos>> send) {
+                    BiConsumer<ServerPlayer, List<BlockPos>> send, ToIntFunction<ServerPlayer> extraRadius) {
         this.abilities = abilities;
         this.superBreaker = superBreaker;
         this.placedBlocks = placedBlocks;
         this.send = send;
+        this.extraRadius = extraRadius;
     }
 
     public void register() {
@@ -70,9 +74,10 @@ public final class OreSense {
     private List<BlockPos> scan(ServerPlayer player) {
         Level level = player.level();
         BlockPos centre = player.blockPosition();
+        int radius = RADIUS + extraRadius.applyAsInt(player);
         List<BlockPos> found = new ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-RADIUS, -RADIUS, -RADIUS), centre.offset(RADIUS, RADIUS, RADIUS))) {
-            if (pos.distSqr(centre) <= RADIUS * RADIUS
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-radius, -radius, -radius), centre.offset(radius, radius, radius))) {
+            if (pos.distSqr(centre) <= (double) radius * radius
                     && level.getBlockState(pos).is(MiningTags.MINING_YIELD)
                     && !placedBlocks.isPlaced(level, pos)) {
                 found.add(pos.immutable()); // betweenClosed reuses one mutable position

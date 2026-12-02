@@ -13,6 +13,7 @@ import com.camperscrub.skillcraft.feedback.QueuedActionBar;
 import com.camperscrub.skillcraft.network.AbilityStatusSender;
 import com.camperscrub.skillcraft.network.OreSensePayload;
 import com.camperscrub.skillcraft.particle.SkillCraftParticles;
+import com.camperscrub.skillcraft.perk.*;
 import com.camperscrub.skillcraft.proc.ChanceSource;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.proc.PseudoRandomProcRoller;
@@ -36,6 +37,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,14 +74,17 @@ public class SkillCraft implements ModInitializer {
                 levelUpFeedback, new PassiveMessages(SteppedPassives.all(), actionBar),
                 new AbilityMessages(superAbilities, actionBar), new CapstoneMessages(actionBar)));
         SkillLevels levels = (player, skill) -> curve.levelForXp(xpService.skillsOf(player).xp(skill));
-        AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender(), new AbilityEffects());
-        new AbilityEventHandler(abilities).register();
         TreeService trees = new TreeService(new TreeRules(pointRules), levels);
         new TreeEventHandler(trees, actionBar).register();
+        AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender(),
+                new AbilityEffects((player, ability) -> trees.hasCapstone(player, ability.skill(), TreeAbilityTuning.MASTERY)),
+                new TreeAbilityTuning(trees));
+        new AbilityEventHandler(abilities).register();
         BreakSpeedBoosts.register((player, state) ->
                 player instanceof ServerPlayer serverPlayer ? abilities.breakSpeedMultiplier(serverPlayer, state) : 1);
 
         PlacedBlockTracker placedBlocks = new ChunkPlacedBlockTracker();
+        ChainBreaker chain = new ChainBreaker();
         BlockPlacedCallback.EVENT.register(placedBlocks::markPlaced);
         new PlacedBlockCleanup(placedBlocks).register();
         new SweepHandler(levels, placedBlocks).register();
@@ -91,7 +97,8 @@ public class SkillCraft implements ModInitializer {
                 ChanceSource.of(RandomSource.create())).register();
         new PlacedBlockPistonHandler(placedBlocks).register();
         new OreSense(abilities, superBreaker, placedBlocks,
-                (player, ores) -> ServerPlayNetworking.send(player, new OreSensePayload(ores))).register();
+                (player, ores) -> ServerPlayNetworking.send(player, new OreSensePayload(ores)),
+                player -> trees.rank(player, Skill.MINING, MiningNodes.DEEP_SENSE) * MiningNodes.DEEP_SENSE_BLOCKS).register();
         new BlockBreakXpHandler(xpService, placedBlocks, List.of(
                 MiningXp.table(),
                 WoodcuttingXp.table(),
@@ -106,8 +113,14 @@ public class SkillCraft implements ModInitializer {
         ProcRoller procs = new PseudoRandomProcRoller(ChanceSource.of(RandomSource.create()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> procs.forget(handler.getPlayer().getUUID()));
 
+        new SmeltersTouch(trees, placedBlocks).register(); // before Yield, so Yield copies the ingots
         new YieldDropHandler(List.of(
                 new LevelYield(Skill.MINING, MiningTags.MINING_YIELD, levels),        // Bountiful Veins
+                new NodeYield(trees, Skill.MINING, MiningNodes.RICH_VEINS, MiningNodes.RICH_VEINS_YIELD, MiningTags.MINING_YIELD),
+                new NodeYield(trees, Skill.MINING, MiningNodes.GEM_SENSE, MiningNodes.GEM_SENSE_YIELD, MiningTags.GEM_ORES),
+                new NodeYield(trees, Skill.MINING, MiningNodes.DEEPSLATE_RICHES, MiningNodes.DEEPSLATE_RICHES_YIELD,
+                        MiningTags.DEEPSLATE_ORES),
+                new Jackpot(trees, procs, actionBar),
                 new LevelYield(Skill.WOODCUTTING, WoodcuttingTags.WOODCUTTING_YIELD, levels), // Timber Yield
                 new AbilityYield(superBreaker, MiningTags.MINING_YIELD, abilities, levels),
                 new AbilityYield(lumberFrenzy, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels),
@@ -120,6 +133,24 @@ public class SkillCraft implements ModInitializer {
                 LuckyStrikeList.of("deepslate"),
                 LuckyStrikeList.of("netherrack")
         ), levels, procs, placedBlocks).register();
+
+        // Mining tree (the Yield nodes, Jackpot and Smelter's Touch are with the drop handlers above)
+        VeinMinerKeys veinMinerKeys = new VeinMinerKeys();
+        veinMinerKeys.register();
+        new VeinMiner(trees, veinMinerKeys, chain, placedBlocks).register();
+        new TunnelBore(abilities, superBreaker, trees, chain, placedBlocks).register();
+        new Overdrive(abilities, superBreaker, trees, placedBlocks).register();
+        new Magnetism(trees).register();
+        new DeepDweller(abilities, superBreaker, trees).register();
+        BlockXpBoosts.register(new Spelunker(trees));
+        DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.MINING, MiningNodes.HARDENED_PICKS,
+                MiningNodes.HARDENED_PICKS_SAVE, ItemTags.PICKAXES));
+        // Common code, so the client works out the same mining speed as the server.
+        BreakSpeedBoosts.register(new NodeSpeedBoost(trees, Skill.MINING, MiningNodes.SWIFT_STRIKES,
+                MiningNodes.SWIFT_STRIKES_SPEED, ItemTags.PICKAXES, BlockTags.MINEABLE_WITH_PICKAXE));
+        new KeyActiveService(List.of(
+                new Detonate(trees, chain, placedBlocks, actionBar)
+        )).register();
 
         new RuptureHandler(levels, procs, abilities, SuperAbilities.SERRATED_STRIKES).register();
         new StabHandler(levels).register();

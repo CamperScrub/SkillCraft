@@ -6,8 +6,6 @@ package com.camperscrub.skillcraft.ability;
  */
 public final class AbilityDisplay {
 
-    private static final long COOLDOWN_TICKS = (long) AbilityTimings.COOLDOWN_SECONDS * AbilityTimings.TICKS_PER_SECOND;
-
     private AbilityDisplay() {
     }
 
@@ -18,7 +16,7 @@ public final class AbilityDisplay {
     public static float barFill(AbilityMirror.Status status) {
         return switch (status.phase()) {
             case ACTIVE -> status.activeTicks() <= 0 ? 0 : clamp((float) status.ticksLeft() / status.activeTicks());
-            case COOLDOWN -> clamp(1 - (float) status.ticksLeft() / COOLDOWN_TICKS);
+            case COOLDOWN -> status.cooldownTicks() <= 0 ? 1 : clamp(1 - (float) status.ticksLeft() / status.cooldownTicks());
             default -> 0;
         };
     }

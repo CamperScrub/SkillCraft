@@ -61,6 +61,31 @@ public final class AbilityTimer {
         return true;
     }
 
+    /**
+     * Makes a running ability last {@code ticks} longer. The cooldown moves back with it, so it
+     * still starts when the ability ends and is just as long. Only works while ACTIVE.
+     */
+    public boolean extendActive(long now, long ticks) {
+        if (phase(now) != AbilityPhase.ACTIVE || ticks <= 0) {
+            return false;
+        }
+        activeUntil += ticks;
+        cooldownUntil += ticks;
+        return true;
+    }
+
+    /**
+     * Takes {@code ticks} off a cooldown in progress, never past {@code now}. Only works while on
+     * COOLDOWN.
+     */
+    public boolean shortenCooldown(long now, long ticks) {
+        if (phase(now) != AbilityPhase.COOLDOWN || ticks <= 0) {
+            return false;
+        }
+        cooldownUntil = Math.max(now, cooldownUntil - ticks);
+        return true;
+    }
+
     /** Ticks until the current phase ends. 0 when READY. */
     public long ticksLeft(long now) {
         return switch (phase(now)) {

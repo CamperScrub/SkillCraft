@@ -23,8 +23,9 @@ public final class TreeService {
         this.levels = levels;
     }
 
+    /** Works on both sides: the attachment syncs to its own player's client (other players read as empty there). */
     public PlayerTrees treesOf(Player player) {
-        return player.getAttachedOrCreate(SkillAttachments.PLAYER_TREES);
+        return player.getAttachedOrElse(SkillAttachments.PLAYER_TREES, PlayerTrees.EMPTY);
     }
 
     /** Buys the next rank of {@code nodeId} if the rules allow it. Nothing changes otherwise. */

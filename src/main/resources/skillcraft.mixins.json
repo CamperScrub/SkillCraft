@@ -8,7 +8,10 @@
     "MobMixin",
     "PistonBaseBlockMixin",
     "PlayerMixin",
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "BlockMixin",
+    "ItemStackMixin",
+    "ServerPlayerGameModeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

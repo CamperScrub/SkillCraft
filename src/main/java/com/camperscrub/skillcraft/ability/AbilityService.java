@@ -25,6 +25,10 @@ public final class AbilityService {
     private static final class Tracked {
         final AbilityTimer timer = new AbilityTimer();
         AbilityPhase lastPhase = AbilityPhase.READY;
+        /** The last activation's length (with any extensions) and cooldown, and when it started. */
+        long activeTicks;
+        long cooldownTicks;
+        long activatedAt = -1;
     }
 
     private static final long READIED_TICKS = (long) AbilityTimings.READIED_SECONDS * AbilityTimings.TICKS_PER_SECOND;
@@ -34,14 +38,16 @@ public final class AbilityService {
     private final SkillLevels levels;
     private final AbilityStatusListener status;
     private final AbilityFeedback feedback;
+    private final AbilityTuning tuning;
     private final Map<UUID, Map<String, Tracked>> timers = new HashMap<>();
 
     public AbilityService(List<SuperAbility> abilities, SkillLevels levels, AbilityStatusListener status,
-                          AbilityFeedback feedback) {
+                          AbilityFeedback feedback, AbilityTuning tuning) {
         this.abilities = List.copyOf(abilities);
         this.levels = levels;
         this.status = status;
         this.feedback = feedback;
+        this.tuning = tuning;
     }
 
     /** The ready key: readies the held tool's ability, or lowers it if already readied. */
@@ -96,7 +102,12 @@ public final class AbilityService {
         Tracked tracked = tracked(player, ability);
         long now = now(player);
         int level = levels.level(player, ability.skill());
-        if (tracked.timer.activate(now, activeTicks(level), COOLDOWN_TICKS)) {
+        long active = tunedActiveTicks(player, ability, level);
+        long cooldown = tunedCooldownTicks(player, ability);
+        if (tracked.timer.activate(now, active, cooldown)) {
+            tracked.activeTicks = active;
+            tracked.cooldownTicks = cooldown;
+            tracked.activatedAt = now;
             ability.start(player, level);
             changed(player, ability, tracked, now);
             feedback.activated(player, ability);
@@ -108,6 +119,42 @@ public final class AbilityService {
         Map<String, Tracked> mine = timers.get(player.getUUID());
         Tracked tracked = mine == null ? null : mine.get(ability.id());
         return tracked != null && tracked.timer.phase(now(player)) == AbilityPhase.ACTIVE;
+    }
+
+    /** The tick {@code ability} last activated, or -1 if it isn't running now. */
+    public long activeSince(ServerPlayer player, SuperAbility ability) {
+        return isActive(player, ability) ? tracked(player, ability).activatedAt : -1;
+    }
+
+    /**
+     * Makes a running ability last {@code ticks} longer (Overdrive). The cooldown still starts
+     * when it ends. Returns false, changing nothing, if it isn't running.
+     */
+    public boolean extendActive(ServerPlayer player, SuperAbility ability, long ticks) {
+        Tracked tracked = tracked(player, ability);
+        long now = now(player);
+        if (!tracked.timer.extendActive(now, ticks)) {
+            return false;
+        }
+        tracked.activeTicks += ticks;
+        changed(player, ability, tracked, now);
+        return true;
+    }
+
+    /**
+     * Takes {@code ticks} off a cooldown in progress (Deep Dweller). Small steps happen often, so
+     * the client is only told when {@code tellClient} is true. Returns false if not on cooldown.
+     */
+    public boolean shortenCooldown(ServerPlayer player, SuperAbility ability, long ticks, boolean tellClient) {
+        Tracked tracked = tracked(player, ability);
+        long now = now(player);
+        if (!tracked.timer.shortenCooldown(now, ticks)) {
+            return false;
+        }
+        if (tellClient) {
+            changed(player, ability, tracked, now);
+        }
+        return true;
     }
 
     /** The break speed boost from the player's active abilities, as a {@link BreakSpeedBoost}. */
@@ -156,15 +203,29 @@ public final class AbilityService {
         }
     }
 
-    /** Remembers the new phase and tells the status listener (and so the client). */
+    /**
+     * Remembers the new phase and tells the status listener (and so the client). While active or
+     * cooling down it sends that activation's real lengths; otherwise what an activation now would get.
+     */
     private void changed(ServerPlayer player, SuperAbility ability, Tracked tracked, long now) {
         tracked.lastPhase = tracked.timer.phase(now);
-        long active = activeTicks(levels.level(player, ability.skill()));
-        status.onStatus(player, ability, tracked.lastPhase, tracked.timer.ticksLeft(now), active);
+        boolean running = tracked.lastPhase == AbilityPhase.ACTIVE || tracked.lastPhase == AbilityPhase.COOLDOWN;
+        long active = running ? tracked.activeTicks
+                : tunedActiveTicks(player, ability, levels.level(player, ability.skill()));
+        long cooldown = running ? tracked.cooldownTicks : tunedCooldownTicks(player, ability);
+        status.onStatus(player, ability, tracked.lastPhase, tracked.timer.ticksLeft(now), active, cooldown);
     }
 
     private static long activeTicks(int level) {
         return (long) AbilityTimings.durationSeconds(level) * AbilityTimings.TICKS_PER_SECOND;
+    }
+
+    private long tunedActiveTicks(ServerPlayer player, SuperAbility ability, int level) {
+        return activeTicks(level) + tuning.extraActiveTicks(player, ability);
+    }
+
+    private long tunedCooldownTicks(ServerPlayer player, SuperAbility ability) {
+        return Math.round(COOLDOWN_TICKS * tuning.cooldownMultiplier(player, ability));
     }
 
     private Optional<SuperAbility> abilityForHeldTool(ServerPlayer player) {

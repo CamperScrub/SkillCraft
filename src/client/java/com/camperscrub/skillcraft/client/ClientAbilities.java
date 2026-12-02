@@ -33,7 +33,7 @@ public final class ClientAbilities {
         // Handlers run on the client thread.
         ClientPlayNetworking.registerGlobalReceiver(AbilityStatusPayload.TYPE, (payload, context) ->
                 mirror.update(payload.abilityId(), payload.phase(), context.client().level.getGameTime(),
-                        payload.ticksLeft(), payload.activeTicks()));
+                        payload.ticksLeft(), payload.activeTicks(), payload.cooldownTicks()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> mirror.clear());
 
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {

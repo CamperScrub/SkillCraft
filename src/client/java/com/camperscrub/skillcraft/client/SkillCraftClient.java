@@ -11,6 +11,8 @@ import com.camperscrub.skillcraft.client.screen.SkillsScreen;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.network.ReadyAbilityPayload;
+import com.camperscrub.skillcraft.network.UseActivePayload;
+import com.camperscrub.skillcraft.network.VeinMinerKeyPayload;
 import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.tree.TreeRules;
@@ -48,6 +50,11 @@ public class SkillCraftClient implements ClientModInitializer {
                 "key.skillcraft.open_skills", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_K, category));
         KeyMapping readyAbility = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.skillcraft.ready_ability", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_R, category));
+        KeyMapping veinMiner = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.skillcraft.vein_miner", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_GRAVE, category));
+        KeyMapping useActive = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.skillcraft.use_active", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_V, category));
+        boolean[] veinMinerHeld = {false}; // last state sent to the server
 
         // Super abilities: client copy of the server's ability phases, and the break speed boost
         AbilityMirror abilityMirror = new AbilityMirror();
@@ -60,6 +67,7 @@ public class SkillCraftClient implements ClientModInitializer {
             levelUpToasts.tick(client);
             if (client.player == null) {
                 tracker.reset(); // left the world
+                veinMinerHeld[0] = false;
                 return;
             }
             tracker.tick(client.player.getAttachedOrElse(SkillAttachments.PLAYER_SKILLS, PlayerSkills.EMPTY));
@@ -69,6 +77,15 @@ public class SkillCraftClient implements ClientModInitializer {
             }
             while (readyAbility.consumeClick()) {
                 ClientPlayNetworking.send(ReadyAbilityPayload.INSTANCE);
+            }
+            while (useActive.consumeClick()) {
+                ClientPlayNetworking.send(UseActivePayload.INSTANCE);
+            }
+            // Vein Miner is held, not pressed: tell the server only when that changes.
+            boolean held = veinMiner.isDown();
+            if (held != veinMinerHeld[0]) {
+                veinMinerHeld[0] = held;
+                ClientPlayNetworking.send(new VeinMinerKeyPayload(held));
             }
         });
 

@@ -10,7 +10,9 @@ import net.minecraft.server.level.ServerPlayer;
 public final class AbilityStatusSender implements AbilityStatusListener {
 
     @Override
-    public void onStatus(ServerPlayer player, SuperAbility ability, AbilityPhase phase, long ticksLeft, long activeTicks) {
-        ServerPlayNetworking.send(player, new AbilityStatusPayload(ability.id(), phase, (int) ticksLeft, (int) activeTicks));
+    public void onStatus(ServerPlayer player, SuperAbility ability, AbilityPhase phase, long ticksLeft, long activeTicks,
+                         long cooldownTicks) {
+        ServerPlayNetworking.send(player, new AbilityStatusPayload(ability.id(), phase, (int) ticksLeft, (int) activeTicks,
+                (int) cooldownTicks));
     }
 }

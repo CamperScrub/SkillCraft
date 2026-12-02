@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Server → client: one of your abilities changed phase. See {@code AbilityStatusListener}. */
-public record AbilityStatusPayload(String abilityId, AbilityPhase phase, int ticksLeft, int activeTicks)
+public record AbilityStatusPayload(String abilityId, AbilityPhase phase, int ticksLeft, int activeTicks, int cooldownTicks)
         implements CustomPacketPayload {
 
     private static final StreamCodec<ByteBuf, AbilityPhase> PHASE_CODEC =
@@ -21,6 +21,7 @@ public record AbilityStatusPayload(String abilityId, AbilityPhase phase, int tic
             PHASE_CODEC, AbilityStatusPayload::phase,
             ByteBufCodecs.VAR_INT, AbilityStatusPayload::ticksLeft,
             ByteBufCodecs.VAR_INT, AbilityStatusPayload::activeTicks,
+            ByteBufCodecs.VAR_INT, AbilityStatusPayload::cooldownTicks,
             AbilityStatusPayload::new);
 
     @Override
