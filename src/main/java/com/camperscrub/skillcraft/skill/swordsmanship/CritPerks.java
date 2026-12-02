@@ -1,0 +1,86 @@
+package com.camperscrub.skillcraft.skill.swordsmanship;
+
+import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.tree.TreeService;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Swordsmanship's critical hit nodes, called from {@code PlayerMixin} inside vanilla's attack:
+ * <ul>
+ *   <li><b>Blade Dancer</b> (level 500 capstone): every third sword hit in a row on the same
+ *   target is a critical hit for certain, dealing 2× instead of 1.5×.</li>
+ *   <li><b>Keen Edge</b>: +5% critical damage per rank (1.5× becomes 1.7× at rank 4, and Blade
+ *   Dancer's 2× becomes 2.2×).</li>
+ * </ul>
+ * Server side only; the client keeps vanilla's own prediction. The tree service is set once at
+ * startup.
+ */
+public final class CritPerks {
+
+    public static final double VANILLA_CRIT = 1.5;
+    public static final double BLADE_DANCER_CRIT = 2.0;
+    public static final int BLADE_DANCER_EVERY = 3;
+
+    /** Which target a player has been hitting and how many hits in a row. */
+    private record Streak(UUID target, int hits) {
+    }
+
+    private static TreeService trees;
+    private static final Map<UUID, Streak> streaks = new HashMap<>(); // server thread only
+    /** True between a Blade Dancer hit's crit check and its damage. */
+    private static boolean dancing;
+
+    private CritPerks() {
+    }
+
+    public static void install(TreeService treeService) {
+        trees = treeService;
+    }
+
+    /** Vanilla is checking whether this attack is a crit: Blade Dancer may force it. */
+    public static boolean critical(Player attacker, Entity target, boolean vanilla) {
+        dancing = false;
+        if (trees == null || !(attacker instanceof ServerPlayer player) || !player.getMainHandItem().is(ItemTags.SWORDS)) {
+            return vanilla;
+        }
+        Streak streak = streaks.get(player.getUUID());
+        int hits = streak != null && streak.target().equals(target.getUUID()) ? streak.hits() + 1 : 1;
+        streaks.put(player.getUUID(), new Streak(target.getUUID(), hits));
+        if (isDanceHit(hits) && trees.hasCapstone(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.BLADE_DANCER)) {
+            dancing = true;
+            return true;
+        }
+        return vanilla;
+    }
+
+    /** The crit multiplier for the attack whose crit check just ran. */
+    public static float multiplier(Player attacker, float vanilla) {
+        if (trees == null || !(attacker instanceof ServerPlayer player) || !player.getMainHandItem().is(ItemTags.SWORDS)) {
+            return vanilla;
+        }
+        int keenEdge = trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.KEEN_EDGE);
+        return (float) multiplier(dancing, keenEdge);
+    }
+
+    /** The crit multiplier for a Blade Dancer hit or a normal one, with Keen Edge. Pure logic. */
+    public static double multiplier(boolean bladeDancer, int keenEdgeRank) {
+        double base = bladeDancer ? BLADE_DANCER_CRIT : VANILLA_CRIT;
+        return base + keenEdgeRank * SwordsmanshipNodes.KEEN_EDGE_CRIT;
+    }
+
+    /** True for the 3rd, 6th, 9th… hit in a row. Pure logic. */
+    public static boolean isDanceHit(int hitsInARow) {
+        return hitsInARow > 0 && hitsInARow % BLADE_DANCER_EVERY == 0;
+    }
+
+    public static void forget(UUID player) {
+        streaks.remove(player);
+    }
+}

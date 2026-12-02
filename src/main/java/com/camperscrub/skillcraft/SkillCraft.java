@@ -21,8 +21,7 @@ import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.SteppedPassives;
 import com.camperscrub.skillcraft.skill.excavation.*;
 import com.camperscrub.skillcraft.skill.mining.*;
-import com.camperscrub.skillcraft.skill.swordsmanship.RuptureHandler;
-import com.camperscrub.skillcraft.skill.swordsmanship.StabHandler;
+import com.camperscrub.skillcraft.skill.swordsmanship.*;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.woodcutting.*;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
@@ -202,14 +201,26 @@ public class SkillCraft implements ModInitializer {
         DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.EXCAVATION, ExcavationNodes.HARDENED_SHOVELS,
                 ExcavationNodes.HARDENED_SHOVELS_SAVE, ItemTags.SHOVELS));
 
+        // Swordsmanship passives and tree. The damage nodes go before Stab, so their percentages
+        // don't multiply Stab's bonus.
+        SuperAbility serratedStrikes = SuperAbilities.SERRATED_STRIKES;
+        RuptureHandler rupture = new RuptureHandler(levels, procs, abilities, serratedStrikes, trees);
+        rupture.register();
+        new DuelistPerks(trees).register();
+        new StabHandler(levels).register();
+        CritPerks.install(trees);
+        new SwiftBlade(trees).register();
+        new Bloodrush(abilities, serratedStrikes, trees).register();
+        DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.SWORDSMANSHIP, SwordsmanshipNodes.HARDENED_BLADES,
+                SwordsmanshipNodes.HARDENED_BLADES_SAVE, ItemTags.SWORDS));
+
         new KeyActiveService(List.of(
                 new Detonate(trees, chain, placedBlocks, actionBar),
                 new Hurl(trees, sweep, placedBlocks, actionBar),
-                new GroundPound(trees, chain, placedBlocks, actionBar)
+                new GroundPound(trees, chain, placedBlocks, actionBar),
+                new Whirlwind(trees, rupture, actionBar)
         )).register();
 
-        new RuptureHandler(levels, procs, abilities, SuperAbilities.SERRATED_STRIKES).register();
-        new StabHandler(levels).register();
 
         new SkillCraftCommand(xpService, curve, trees).register();
     }

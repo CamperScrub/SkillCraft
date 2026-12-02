@@ -48,6 +48,11 @@ public final class Bleeds<T> {
      * does nothing while they already fill all {@code maxStacks}.
      */
     public void applyPassive(T target, UUID owner, double damage, int maxStacks, long now) {
+        applyPassive(target, owner, damage, maxStacks, Rupture.DURATION_TICKS, now);
+    }
+
+    /** {@link #applyPassive(Object, UUID, double, int, long)} with its own length (Lingering Wounds). */
+    public void applyPassive(T target, UUID owner, double damage, int maxStacks, long durationTicks, long now) {
         TargetBleeds bleeds = targets.get(target);
         if (bleeds != null && bleeds.ability.size() >= maxStacks) {
             return;
@@ -57,7 +62,7 @@ public final class Bleeds<T> {
             targets.put(target, bleeds);
         }
         long nextTick = bleeds.passive == null ? now + Rupture.TICK_INTERVAL : bleeds.passive.nextTickAt();
-        bleeds.passive = new Bleed(owner, damage, now + Rupture.DURATION_TICKS, nextTick);
+        bleeds.passive = new Bleed(owner, damage, now + durationTicks, nextTick);
     }
 
     /** A sword hit while Serrated Strikes is active: a new bleed first ticks half a second later. */
@@ -164,6 +169,11 @@ public final class Bleeds<T> {
             }
         }
         return longest;
+    }
+
+    /** Every target with a bleed right now. A copy, so it's safe to change bleeds while looping. */
+    public List<T> targets() {
+        return List.copyOf(targets.keySet());
     }
 
     /** How many bleeds {@code target} carries, passive and ability together. */

@@ -3,7 +3,6 @@ package com.camperscrub.skillcraft.perk;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -22,8 +21,9 @@ import java.util.UUID;
 /**
  * A tree node that makes a super ability last longer the more it's used: each natural block in
  * {@code blocks} broken while the ability runs adds some ticks, up to a cap per activation.
- * Mining's Overdrive and Woodcutting's Momentum. Blocks broken by a chain (Vein Miner, Sweep)
- * count too.
+ * Mining's Overdrive and the Woodcutting and Excavation Momentums. Blocks broken by a chain
+ * (Vein Miner, Sweep) count too. Swordsmanship's Bloodrush uses {@link #extend} for sword hits
+ * instead of blocks.
  */
 public final class AbilityExtender {
 
@@ -53,15 +53,28 @@ public final class AbilityExtender {
         this.placedBlocks = placedBlocks;
     }
 
+    /** A version for perks that count something other than blocks: call {@link #extend} yourself. */
+    public AbilityExtender(AbilityService abilities, SuperAbility ability, TreeService trees, String node,
+                           long ticksPerUse, long maxTicks) {
+        this(abilities, ability, trees, node, null, ticksPerUse, maxTicks, null);
+    }
+
+    /** Listens for broken blocks. Not needed for the version without blocks. */
     public void register() {
-        PlayerBlockBreakEvents.AFTER.register(this::onBlockBroken);
+        if (blocks != null) {
+            PlayerBlockBreakEvents.AFTER.register(this::onBlockBroken);
+        }
     }
 
     private void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
-        Skill skill = ability.skill();
-        if (!(player instanceof ServerPlayer serverPlayer) || !state.is(blocks)
-                || placedBlocks.isPlaced(level, pos)
-                || trees.rank(serverPlayer, skill, node) == 0) {
+        if (player instanceof ServerPlayer serverPlayer && state.is(blocks) && !placedBlocks.isPlaced(level, pos)) {
+            extend(serverPlayer);
+        }
+    }
+
+    /** One more use (a block, a hit): extends the ability if it's running and the player owns the node. */
+    public void extend(ServerPlayer serverPlayer) {
+        if (trees.rank(serverPlayer, ability.skill(), node) == 0) {
             return;
         }
         long activatedAt = abilities.activeSince(serverPlayer, ability);
