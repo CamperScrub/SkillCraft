@@ -8,7 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /** The item that stands for each skill in the UI. */
-final class SkillIcons {
+public final class SkillIcons {
 
     private static final Map<Skill, ItemStack> ICONS = new EnumMap<>(Map.of(
             Skill.MINING, new ItemStack(Items.IRON_PICKAXE),
@@ -19,7 +19,7 @@ final class SkillIcons {
     private SkillIcons() {
     }
 
-    static ItemStack of(Skill skill) {
+    public static ItemStack of(Skill skill) {
         return ICONS.get(skill);
     }
 }

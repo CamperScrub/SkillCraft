@@ -1,31 +1,42 @@
 package com.camperscrub.skillcraft.client.screen;
 
+import com.camperscrub.skillcraft.client.hud.SkillIcons;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.data.SkillAttachments;
+import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.feedback.SkillStyle;
+import com.camperscrub.skillcraft.feedback.SkillTier;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeRules;
 import com.camperscrub.skillcraft.xp.XpCurve;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 
-/** Shows every skill's level and progress. Opened with the "Open Skills" key (K by default). */
+/**
+ * The skills screen's main page: the four skill cards in a 2×2 grid, each with its level,
+ * progress, unspent points and tier frame. Clicking a card opens that skill's page. Opened with
+ * the "Open Skills" key (K by default).
+ */
 public final class SkillsScreen extends Screen {
 
-    private static final int ROW_WIDTH = 240;
-    private static final int ROW_HEIGHT = 38;
-    private static final int ROW_GAP = 6;
+    static final int CARD_WIDTH = 170;
+    static final int CARD_HEIGHT = 62;
+    private static final int GAP = 8;
     private static final int PADDING = 8;
     private static final int BAR_HEIGHT = 5;
 
-    private static final int PANEL = 0x88000000;     // translucent black
-    private static final int BAR_EMPTY = 0xFF222222;
-    private static final int WHITE = 0xFFFFFFFF;
-    private static final int GREY = 0xFFAAAAAA;
-    private static final int GREEN = 0xFF55FF55;
+    static final int PANEL = 0xAA101010;
+    static final int PANEL_HOVER = 0xCC202020;
+    static final int WHITE = 0xFFFFFFFF;
+    static final int GREY = 0xFFAAAAAA;
+    static final int DARK_GREY = 0xFF666666;
+    static final int GREEN = 0xFF55FF55;
 
     private final XpCurve curve;
     private final TreeRules treeRules;
@@ -41,6 +52,38 @@ public final class SkillsScreen extends Screen {
         return false; // like the inventory: the game keeps running behind it
     }
 
+    private int gridLeft() {
+        return width / 2 - CARD_WIDTH - GAP / 2;
+    }
+
+    private int gridTop() {
+        return height / 2 - CARD_HEIGHT - GAP / 2;
+    }
+
+    /** The card under the mouse, or null. Cards go left to right, top to bottom. */
+    private Skill cardAt(double mouseX, double mouseY) {
+        Skill[] all = Skill.values();
+        for (int i = 0; i < all.length; i++) {
+            int x = gridLeft() + (i % 2) * (CARD_WIDTH + GAP);
+            int y = gridTop() + (i / 2) * (CARD_HEIGHT + GAP);
+            if (mouseX >= x && mouseX < x + CARD_WIDTH && mouseY >= y && mouseY < y + CARD_HEIGHT) {
+                return all[i];
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        Skill clicked = event.button() == 0 ? cardAt(event.x(), event.y()) : null;
+        if (clicked != null && minecraft != null) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            minecraft.gui.setScreen(new SkillScreen(this, clicked, curve, treeRules));
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
@@ -50,61 +93,55 @@ public final class SkillsScreen extends Screen {
         PlayerSkills skills = minecraft.player.getAttachedOrElse(SkillAttachments.PLAYER_SKILLS, PlayerSkills.EMPTY);
         PlayerTrees trees = minecraft.player.getAttachedOrElse(SkillAttachments.PLAYER_TREES, PlayerTrees.EMPTY);
 
+        graphics.centeredText(font, title, width / 2, gridTop() - 18, WHITE);
+        Skill hovered = cardAt(mouseX, mouseY);
         Skill[] all = Skill.values();
-        int listHeight = all.length * ROW_HEIGHT + (all.length - 1) * ROW_GAP;
-        int left = width / 2 - ROW_WIDTH / 2;
-        int top = height / 2 - listHeight / 2;
-
-        graphics.centeredText(font, title, width / 2, top - 20, WHITE);
-
         int totalLevel = 0;
         for (int i = 0; i < all.length; i++) {
-            int y = top + i * (ROW_HEIGHT + ROW_GAP);
-            totalLevel += drawRow(graphics, all[i], skills.xp(all[i]), trees, left, y);
+            int x = gridLeft() + (i % 2) * (CARD_WIDTH + GAP);
+            int y = gridTop() + (i / 2) * (CARD_HEIGHT + GAP);
+            totalLevel += drawCard(graphics, all[i], skills.xp(all[i]), trees, x, y, all[i] == hovered);
         }
-
+        int below = gridTop() + 2 * CARD_HEIGHT + GAP + 10;
         graphics.centeredText(font, Component.translatable("skillcraft.screen.skills.total", totalLevel),
-                width / 2, top + listHeight + 10, GREY);
+                width / 2, below, GREY);
+        graphics.centeredText(font, Component.translatable("skillcraft.screen.skills.hint"), width / 2, below + 12,
+                DARK_GREY);
     }
 
-    /** Draws one skill's row and returns its level. */
-    private int drawRow(GuiGraphicsExtractor graphics, Skill skill, long xp, PlayerTrees trees, int left, int y) {
+    /** Draws one skill's card and returns its level. */
+    private int drawCard(GuiGraphicsExtractor graphics, Skill skill, long xp, PlayerTrees trees, int left, int top,
+                         boolean hovered) {
         int level = curve.levelForXp(xp);
-        boolean maxed = level == curve.maxLevel();
-        int colour = 0xFF000000 | SkillStyle.rgb(skill);
-        int right = left + ROW_WIDTH;
+        int right = left + CARD_WIDTH;
+        int bottom = top + CARD_HEIGHT;
+        SkillPalette palette = SkillPalette.of(skill);
 
-        // Panel with a coloured stripe on the left
-        graphics.fill(left, y, right, y + ROW_HEIGHT, PANEL);
-        graphics.fill(left, y, left + 2, y + ROW_HEIGHT, colour);
+        graphics.fill(left, top, right, bottom, hovered ? PANEL_HOVER : PANEL);
+        graphics.fill(left, top, left + 2, bottom, 0xFF000000 | palette.fill());
+        CardFrame.draw(graphics, SkillTier.forLevel(level), left, top, right, bottom);
 
-        // Line 1: name (left) and level (right)
-        graphics.text(font, SkillStyle.name(skill), left + PADDING, y + 5, WHITE);
+        // Icon, name and level
+        graphics.item(SkillIcons.of(skill), left + PADDING, top + 6);
+        graphics.text(font, SkillStyle.name(skill), left + PADDING + 20, top + 6, WHITE);
         Component levelText = Component.translatable("skillcraft.screen.skills.level", level);
-        graphics.text(font, levelText, right - PADDING - font.width(levelText), y + 5, WHITE);
+        graphics.text(font, levelText, left + PADDING + 20, top + 16, 0xFF000000 | palette.light());
 
-        // Line 2: progress bar
+        // Progress bar
         int barLeft = left + PADDING;
-        int barWidth = ROW_WIDTH - 2 * PADDING;
-        int barY = y + 17;
-        graphics.fill(barLeft, barY, barLeft + barWidth, barY + BAR_HEIGHT, BAR_EMPTY);
-        int filled = Math.round(barWidth * curve.progressToNextLevel(xp));
-        graphics.fill(barLeft, barY, barLeft + filled, barY + BAR_HEIGHT, colour);
+        int barWidth = CARD_WIDTH - 2 * PADDING;
+        int barY = top + 30;
+        SkillPage.bar(graphics, barLeft, barY, barWidth, BAR_HEIGHT, curve.progressToNextLevel(xp), palette);
 
-        // Line 3: XP detail (left) and unspent skill points (right)
-        Component detail = maxed
-                ? Component.translatable("skillcraft.screen.skills.maxed", formatted(xp))
+        // XP detail and unspent points
+        Component detail = level == curve.maxLevel()
+                ? Component.translatable("skillcraft.screen.skills.maxed", SkillPage.formatted(xp))
                 : Component.translatable("skillcraft.screen.skills.progress",
-                formatted(curve.xpIntoLevel(xp)), formatted(curve.xpSpanOfLevel(xp)));
-        graphics.text(font, detail, barLeft, y + 26, GREY);
+                SkillPage.formatted(curve.xpIntoLevel(xp)), SkillPage.formatted(curve.xpSpanOfLevel(xp)));
+        graphics.text(font, detail, barLeft, top + 39, GREY);
         int unspent = Math.max(treeRules.pointsAvailable(SkillTrees.of(skill), trees.ranks(skill), level), 0);
         Component points = Component.translatable("skillcraft.screen.skills.points", unspent);
-        graphics.text(font, points, right - PADDING - font.width(points), y + 26, GREEN);
-
+        graphics.text(font, points, barLeft, top + 50, unspent > 0 ? GREEN : DARK_GREY);
         return level;
-    }
-
-    private static String formatted(long number) {
-        return String.format("%,d", number);
     }
 }

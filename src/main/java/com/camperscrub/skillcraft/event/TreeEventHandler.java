@@ -4,6 +4,7 @@ import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.feedback.TreeMessages;
 import com.camperscrub.skillcraft.network.BuyNodePayload;
 import com.camperscrub.skillcraft.network.RespecPayload;
+import com.camperscrub.skillcraft.network.TogglePerkPayload;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.RespecResult;
@@ -12,7 +13,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Connects the tree service to the client's buy and respec packets. */
+/** Connects the tree service to the client's buy, respec and toggle packets. */
 public final class TreeEventHandler {
 
     private final TreeService trees;
@@ -27,11 +28,18 @@ public final class TreeEventHandler {
         // Registered here, in common code, so both sides know them.
         PayloadTypeRegistry.serverboundPlay().register(BuyNodePayload.TYPE, BuyNodePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(RespecPayload.TYPE, RespecPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(TogglePerkPayload.TYPE, TogglePerkPayload.CODEC);
         // Fabric runs play payload handlers on the server thread. An unknown skill id is ignored.
         ServerPlayNetworking.registerGlobalReceiver(BuyNodePayload.TYPE, (payload, context) ->
                 Skill.byId(payload.skillId()).ifPresent(skill -> buy(context.player(), skill, payload.nodeId())));
         ServerPlayNetworking.registerGlobalReceiver(RespecPayload.TYPE, (payload, context) ->
                 Skill.byId(payload.skillId()).ifPresent(skill -> respec(context.player(), skill)));
+        ServerPlayNetworking.registerGlobalReceiver(TogglePerkPayload.TYPE, (payload, context) ->
+                Skill.byId(payload.skillId()).ifPresent(skill -> toggle(context.player(), skill, payload.nodeId())));
+    }
+
+    private void toggle(ServerPlayer player, Skill skill, String nodeId) {
+        actionBar.show(player, TreeMessages.toggle(skill, nodeId, trees.toggle(player, skill, nodeId)));
     }
 
     private void buy(ServerPlayer player, Skill skill, String nodeId) {

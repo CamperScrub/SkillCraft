@@ -52,6 +52,11 @@ public final class TreeAbilityTuning implements AbilityTuning {
     }
 
     /** Quick Recovery's −10% per rank times Mastery's half. Pure logic: 0 ranks, no Mastery → 1. */
+    /** The node that makes {@code skill}'s ability last longer (Extended Breaker and so on). */
+    public static String extendedNode(Skill skill) {
+        return EXTENDED.get(skill);
+    }
+
     public static double cooldownMultiplier(int quickRecoveryRanks, boolean mastered) {
         double multiplier = 1 - QUICK_RECOVERY_PER_RANK * quickRecoveryRanks;
         return mastered ? multiplier * MASTERY_MULTIPLIER : multiplier;
