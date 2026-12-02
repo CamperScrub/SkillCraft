@@ -24,6 +24,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import java.util.Map;
 import net.minecraft.world.item.Items;
@@ -123,11 +124,13 @@ public final class AbilityHud implements HudElement {
     }
 
     /** The V perk's slot shows the wooden version of its tool, so it reads apart from the ability above it. */
-    private static final Map<Skill, ItemStack> PERK_ICONS = Map.of(
-            Skill.MINING, new ItemStack(Items.WOODEN_PICKAXE),
-            Skill.WOODCUTTING, new ItemStack(Items.WOODEN_AXE),
-            Skill.EXCAVATION, new ItemStack(Items.WOODEN_SHOVEL),
-            Skill.SWORDSMANSHIP, new ItemStack(Items.WOODEN_SWORD));
+    private static final Map<Skill, Item> PERK_ICONS = Map.of(
+            Skill.MINING, Items.WOODEN_PICKAXE,
+            Skill.WOODCUTTING, Items.WOODEN_AXE,
+            Skill.EXCAVATION, Items.WOODEN_SHOVEL,
+            Skill.SWORDSMANSHIP, Items.WOODEN_SWORD);
+    /** Built on first draw: an ItemStack can't be made while the mod is still starting up. */
+    private static final Map<Skill, ItemStack> PERK_STACKS = new java.util.EnumMap<>(Skill.class);
 
     /**
      * The held tool's V perk (Detonate, Hurl, Ground Pound or Whirlwind), if the player owns it,
@@ -155,7 +158,8 @@ public final class AbilityHud implements HudElement {
         drawFrame(graphics, left, top);
         int iconLeft = left + ICON_INSET;
         int iconTop = top + ICON_INSET;
-        graphics.item(PERK_ICONS.get(info.skill()), iconLeft, iconTop);
+        graphics.item(PERK_STACKS.computeIfAbsent(info.skill(), skill -> new ItemStack(PERK_ICONS.get(skill))),
+                iconLeft, iconTop);
         if (cooling) {
             graphics.nextStratum();
             graphics.fill(iconLeft, iconTop, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x70303030);
