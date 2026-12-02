@@ -7,10 +7,16 @@ import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Optional;
@@ -62,6 +68,7 @@ public final class LuckyStrikeDropHandler {
         }
         LootTable bonus = context.getLevel().getServer().reloadableRegistries().getLootTable(list.get().lootTable());
         bonus.getRandomItems(context, drops::add);
+        glint(context.getLevel(), broken.pos());
     }
 
     /** The first list whose block tag contains the broken block. */
@@ -72,5 +79,14 @@ public final class LuckyStrikeDropHandler {
             }
         }
         return Optional.empty();
+    }
+
+    /** A golden glint and a chime from the block, so a lucky strike doesn't go unnoticed. */
+    private static void glint(ServerLevel level, BlockPos pos) {
+        Vec3 centre = Vec3.atCenterOf(pos);
+        level.sendParticles(ParticleTypes.WAX_ON, centre.x, centre.y, centre.z, 10, 0.35, 0.35, 0.35, 0.5);
+        level.sendParticles(ParticleTypes.END_ROD, centre.x, centre.y, centre.z, 3, 0.2, 0.2, 0.2, 0.03);
+        level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS,
+                1.0f, 1.5f);
     }
 }

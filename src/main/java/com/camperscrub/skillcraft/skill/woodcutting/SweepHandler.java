@@ -7,8 +7,12 @@ import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +20,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -79,6 +86,10 @@ public final class SweepHandler {
         } finally {
             sweeping = false;
         }
+
+        if (!toBreak.isEmpty()) {
+            leafBurst(serverLevel, toBreak);
+        }
     }
 
     /** A log the search may follow: in the Woodcutting tag, not placed, and not part of a generated structure. */
@@ -109,5 +120,16 @@ public final class SweepHandler {
             }
         }
         return false;
+    }
+
+    /** Leaves shaken loose from the top of the felled tree, in the biome's leaf colour, with a rustle. */
+    private static void leafBurst(ServerLevel level, List<BlockPos> logs) {
+        BlockPos top = Collections.max(logs, Comparator.comparingInt(BlockPos::getY));
+        Vec3 centre = Vec3.atCenterOf(top).add(0, 1, 0);
+        int colour = 0xFF000000 | level.getBiome(top).value().getFoliageColor();
+        level.sendParticles(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, colour),
+                centre.x, centre.y, centre.z, 30, 1.5, 0.8, 1.5, 0);
+        level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.BLOCKS,
+                1.0f, 0.8f);
     }
 }

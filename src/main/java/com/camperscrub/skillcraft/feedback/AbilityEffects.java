@@ -5,6 +5,7 @@ import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Ability messages, sounds and particles. Activation is the big moment and is heard by players
@@ -32,7 +35,11 @@ public final class AbilityEffects implements AbilityFeedback {
     public void readied(ServerPlayer player, SuperAbility ability) {
         message(player, Component.translatable("skillcraft.ability.readied", ability.name()), ChatFormatting.GREEN);
         playToPlayer(player, SoundEvents.ARMOR_EQUIP_IRON, 0.8f, 1.3f);
-        ring(player, ability, 12, 0.6, 0.1, 0.8f);
+        playToPlayer(player, holder(SoundEvents.ENCHANTMENT_TABLE_USE), 0.5f, 1.4f);
+        if (player.level() instanceof ServerLevel level) {
+            gatherIntoTool(level, player);
+            spiral(level, player, ability);
+        }
     }
 
     @Override
@@ -100,6 +107,29 @@ public final class AbilityEffects implements AbilityFeedback {
         for (ParticleRing.Offset offset : ParticleRing.points(count, radius)) {
             level.sendParticles(dust, player.getX() + offset.x(), player.getY() + height, player.getZ() + offset.z(),
                     1, 0, 0, 0, 0);
+        }
+    }
+
+    /** Enchanting glyphs from all around, flying into the held tool. */
+    private static void gatherIntoTool(ServerLevel level, ServerPlayer player) {
+        Vec3 tool = player.getEyePosition().add(player.getLookAngle().scale(0.5)).subtract(0, 0.5, 0);
+        RandomSource random = player.getRandom();
+        for (int glyph = 0; glyph < 16; glyph++) {
+            // A random direction, 1.5 blocks out. A glyph starts at its spawn point plus its
+            // "speed" and flies into the spawn point, so spawning at the tool brings it in.
+            Vec3 from = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian())
+                    .normalize().scale(1.5);
+            level.sendParticles(ParticleTypes.ENCHANT, tool.x, tool.y, tool.z, 0, from.x, from.y, from.z, 1.0);
+        }
+    }
+
+    /** Swirls in the skill's colour, winding twice round the player from feet to head. */
+    private static void spiral(ServerLevel level, ServerPlayer player, SuperAbility ability) {
+        ColorParticleOption swirl = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT,
+                0xFF000000 | SkillPalette.of(ability.skill()).fill());
+        for (ParticleRing.Point point : ParticleRing.helix(24, 0.7, 2.0, 2)) {
+            level.sendParticles(swirl, player.getX() + point.x(), player.getY() + point.y(),
+                    player.getZ() + point.z(), 1, 0, 0, 0, 0);
         }
     }
 }
