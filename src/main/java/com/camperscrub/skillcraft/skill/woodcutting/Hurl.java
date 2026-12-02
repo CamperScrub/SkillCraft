@@ -69,6 +69,16 @@ public final class Hurl implements KeyActive {
     }
 
     @Override
+    public void restoreCooldown(ServerPlayer player, long now, long ticks) {
+        cooldowns.start(player.getUUID(), now, ticks);
+    }
+
+    @Override
+    public void forget(ServerPlayer player) {
+        cooldowns.forget(player.getUUID());
+    }
+
+    @Override
     public boolean usableWith(ServerPlayer player, ItemStack held) {
         return held.is(ItemTags.AXES) && trees.rank(player, Skill.WOODCUTTING, WoodcuttingNodes.HURL) > 0;
     }

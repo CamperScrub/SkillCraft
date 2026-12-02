@@ -67,6 +67,16 @@ public final class Whirlwind implements KeyActive {
     }
 
     @Override
+    public void restoreCooldown(ServerPlayer player, long now, long ticks) {
+        cooldowns.start(player.getUUID(), now, ticks);
+    }
+
+    @Override
+    public void forget(ServerPlayer player) {
+        cooldowns.forget(player.getUUID());
+    }
+
+    @Override
     public boolean usableWith(ServerPlayer player, ItemStack held) {
         return held.is(ItemTags.SWORDS) && trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.WHIRLWIND) > 0;
     }

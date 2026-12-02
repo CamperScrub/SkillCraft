@@ -120,6 +120,7 @@ public final class SkillAttachments {
      * Call once from onInitialize so the attachment is registered at startup.
      */
     public static void init() {
+        SavedCooldowns.SAVED.toString(); // loads the class, registering its attachment at startup
     }
 
     private static List<Long> toOrderedList(PlayerSkills skills) {
@@ -147,4 +148,4 @@ public final class SkillAttachments {
         }
         return new PlayerSkills(map);
     }
-}
+}

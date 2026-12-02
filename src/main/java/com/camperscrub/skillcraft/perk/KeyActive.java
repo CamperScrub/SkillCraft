@@ -20,4 +20,10 @@ public interface KeyActive {
 
     /** Ticks until the player can use it again: 0 if it's ready. {@code now} is the server's tick count. */
     long cooldownTicksLeft(ServerPlayer player, long now);
+
+    /** Sets the player's cooldown to {@code ticks} from {@code now}, after they rejoin. */
+    void restoreCooldown(ServerPlayer player, long now, long ticks);
+
+    /** Drops the player's cooldown from memory when they leave (it's saved on them first). */
+    void forget(ServerPlayer player);
 }

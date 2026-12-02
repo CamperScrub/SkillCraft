@@ -3,6 +3,8 @@ package com.camperscrub.skillcraft;
 import com.camperscrub.skillcraft.xp.ConfiguredXpCurve;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.config.ConfigSync;
+import com.camperscrub.skillcraft.perk.KeyActive;
+import com.camperscrub.skillcraft.data.SavedCooldowns;
 import com.camperscrub.skillcraft.ability.*;
 import com.camperscrub.skillcraft.command.SkillCraftCommand;
 import com.camperscrub.skillcraft.data.*;
@@ -217,13 +219,14 @@ public class SkillCraft implements ModInitializer {
         DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.SWORDSMANSHIP, SwordsmanshipNodes.HARDENED_BLADES,
                 SwordsmanshipNodes::hardenedBladesSave, ItemTags.SWORDS));
 
-        new KeyActiveService(List.of(
+        List<KeyActive> keyActives = List.of(
                 new Detonate(trees, chain, placedBlocks, actionBar),
                 new Hurl(trees, sweep, placedBlocks, actionBar),
                 new GroundPound(trees, chain, placedBlocks, actionBar),
-                new Whirlwind(trees, rupture, actionBar)
-        )).register();
-
+                new Whirlwind(trees, rupture, actionBar));
+        // Before KeyActiveService, so a rejoining player's cooldowns are back before they're sent.
+        SavedCooldowns.register(abilities, keyActives);
+        new KeyActiveService(keyActives).register();
 
         ConfigSync.register();
         new SkillCraftCommand(xpService, curve, trees).register();

@@ -86,6 +86,18 @@ public final class AbilityTimer {
         return true;
     }
 
+    /** Ticks until it can be readied again: what's left of the run plus the cooldown. 0 if it already can. */
+    public long ticksUntilReady(long now) {
+        return Math.max(0, cooldownUntil - now);
+    }
+
+    /** Puts it on a {@code ticks}-long cooldown from {@code now}, for a player rejoining mid-cooldown. */
+    public void restoreCooldown(long now, long ticks) {
+        readiedUntil = 0;
+        activeUntil = 0;
+        cooldownUntil = now + ticks;
+    }
+
     /** Ticks until the current phase ends. 0 when READY. */
     public long ticksLeft(long now) {
         return switch (phase(now)) {

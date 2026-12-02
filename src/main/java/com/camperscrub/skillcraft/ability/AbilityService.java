@@ -234,6 +234,48 @@ public final class AbilityService {
         return Math.round(cooldownTicks() * tuning.cooldownMultiplier(player, ability));
     }
 
+    /**
+     * The player is leaving: returns each ability's ticks until ready and its full cooldown, so
+     * they can be saved on the player, then forgets them. An ability still running ends now; the
+     * rest of its run counts toward the wait, so leaving mid-ability skips nothing.
+     */
+    public Map<String, long[]> saveAndForget(ServerPlayer player) {
+        Map<String, Tracked> mine = timers.remove(player.getUUID());
+        Map<String, long[]> saved = new HashMap<>();
+        if (mine == null) {
+            return saved;
+        }
+        long now = now(player);
+        for (SuperAbility ability : abilities) {
+            Tracked tracked = mine.get(ability.id());
+            if (tracked == null) {
+                continue;
+            }
+            if (tracked.timer.phase(now) == AbilityPhase.ACTIVE) {
+                ability.end(player);
+            }
+            long left = tracked.timer.ticksUntilReady(now);
+            if (left > 0) {
+                saved.put(ability.id(), new long[]{left, tracked.cooldownTicks});
+            }
+        }
+        return saved;
+    }
+
+    /** A rejoining player's saved cooldown: puts it back and tells their client. */
+    public void restore(ServerPlayer player, String abilityId, long ticksLeft, long fullCooldown) {
+        for (SuperAbility ability : abilities) {
+            if (ability.id().equals(abilityId)) {
+                Tracked tracked = tracked(player, ability);
+                long now = now(player);
+                tracked.timer.restoreCooldown(now, ticksLeft);
+                tracked.activeTicks = 0;
+                tracked.cooldownTicks = Math.max(fullCooldown, ticksLeft);
+                changed(player, ability, tracked, now);
+            }
+        }
+    }
+
     private Optional<SuperAbility> abilityForHeldTool(ServerPlayer player) {
         for (SuperAbility ability : abilities) {
             if (ability.isTool(player.getMainHandItem())) {

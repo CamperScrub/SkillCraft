@@ -29,7 +29,7 @@ public final class KeyActiveService {
         PayloadTypeRegistry.clientboundPlay().register(ActiveCooldownPayload.TYPE, ActiveCooldownPayload.CODEC);
         // Fabric runs play payload handlers on the server thread.
         ServerPlayNetworking.registerGlobalReceiver(UseActivePayload.TYPE, (payload, context) -> use(context.player()));
-        // Cooldowns last until the server restarts, so a relog must show what's left.
+        // A rejoining player's cooldowns are restored first (SavedCooldowns), so show what's left.
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             for (KeyActive active : actives) {
                 sendCooldown(handler.getPlayer(), active);
