@@ -1,10 +1,12 @@
 package com.camperscrub.skillcraft.client.screen;
 
 import com.camperscrub.skillcraft.data.PlayerSkills;
+import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.feedback.SkillStyle;
 import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.tree.SkillPointRules;
+import com.camperscrub.skillcraft.tree.SkillTrees;
+import com.camperscrub.skillcraft.tree.TreeRules;
 import com.camperscrub.skillcraft.xp.XpCurve;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,12 +28,12 @@ public final class SkillsScreen extends Screen {
     private static final int GREEN = 0xFF55FF55;
 
     private final XpCurve curve;
-    private final SkillPointRules pointRules;
+    private final TreeRules treeRules;
 
-    public SkillsScreen(XpCurve curve, SkillPointRules pointRules) {
+    public SkillsScreen(XpCurve curve, TreeRules treeRules) {
         super(Component.translatable("skillcraft.screen.skills.title"));
         this.curve = curve;
-        this.pointRules = pointRules;
+        this.treeRules = treeRules;
     }
 
     @Override
@@ -46,6 +48,7 @@ public final class SkillsScreen extends Screen {
             return;
         }
         PlayerSkills skills = minecraft.player.getAttachedOrElse(SkillAttachments.PLAYER_SKILLS, PlayerSkills.EMPTY);
+        PlayerTrees trees = minecraft.player.getAttachedOrElse(SkillAttachments.PLAYER_TREES, PlayerTrees.EMPTY);
 
         Skill[] all = Skill.values();
         int listHeight = all.length * ROW_HEIGHT + (all.length - 1) * ROW_GAP;
@@ -57,7 +60,7 @@ public final class SkillsScreen extends Screen {
         int totalLevel = 0;
         for (int i = 0; i < all.length; i++) {
             int y = top + i * (ROW_HEIGHT + ROW_GAP);
-            totalLevel += drawRow(graphics, all[i], skills.xp(all[i]), left, y);
+            totalLevel += drawRow(graphics, all[i], skills.xp(all[i]), trees, left, y);
         }
 
         graphics.centeredText(font, Component.translatable("skillcraft.screen.skills.total", totalLevel),
@@ -65,7 +68,7 @@ public final class SkillsScreen extends Screen {
     }
 
     /** Draws one skill's row and returns its level. */
-    private int drawRow(GuiGraphicsExtractor graphics, Skill skill, long xp, int left, int y) {
+    private int drawRow(GuiGraphicsExtractor graphics, Skill skill, long xp, PlayerTrees trees, int left, int y) {
         int level = curve.levelForXp(xp);
         boolean maxed = level == curve.maxLevel();
         int colour = 0xFF000000 | SkillStyle.rgb(skill);
@@ -88,13 +91,14 @@ public final class SkillsScreen extends Screen {
         int filled = Math.round(barWidth * curve.progressToNextLevel(xp));
         graphics.fill(barLeft, barY, barLeft + filled, barY + BAR_HEIGHT, colour);
 
-        // Line 3: XP detail (left) and skill points (right)
+        // Line 3: XP detail (left) and unspent skill points (right)
         Component detail = maxed
                 ? Component.translatable("skillcraft.screen.skills.maxed", formatted(xp))
                 : Component.translatable("skillcraft.screen.skills.progress",
                 formatted(curve.xpIntoLevel(xp)), formatted(curve.xpSpanOfLevel(xp)));
         graphics.text(font, detail, barLeft, y + 26, GREY);
-        Component points = Component.translatable("skillcraft.screen.skills.points", pointRules.pointsAt(level));
+        int unspent = Math.max(treeRules.pointsAvailable(SkillTrees.of(skill), trees.ranks(skill), level), 0);
+        Component points = Component.translatable("skillcraft.screen.skills.points", unspent);
         graphics.text(font, points, right - PADDING - font.width(points), y + 26, GREEN);
 
         return level;

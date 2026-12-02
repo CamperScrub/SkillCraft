@@ -15,16 +15,16 @@ class SkillPointRulesTest {
         assertEquals(0, rules.pointsAt(0));
         assertEquals(0, rules.pointsAt(9));
         assertEquals(1, rules.pointsAt(10));
-        assertEquals(26, rules.pointsAt(250));   // 25 regular + 1 milestone
-        assertEquals(104, rules.pointsAt(1000)); // 100 regular + 4 milestones
+        assertEquals(25, rules.pointsAt(250));   // milestones give no points any more
+        assertEquals(100, rules.pointsAt(1000));
     }
 
     @Test
     void pointsEarnedAcrossLevels() {
         assertEquals(0, rules.pointsEarned(11, 12));
         assertEquals(1, rules.pointsEarned(9, 10));
-        assertEquals(2, rules.pointsEarned(249, 250)); // regular point + milestone
-        assertEquals(104, rules.pointsEarned(0, 1000));
+        assertEquals(1, rules.pointsEarned(249, 250)); // just the regular point
+        assertEquals(100, rules.pointsEarned(0, 1000));
     }
 
     @Test

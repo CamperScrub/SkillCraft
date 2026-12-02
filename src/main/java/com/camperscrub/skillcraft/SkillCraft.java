@@ -5,6 +5,7 @@ import com.camperscrub.skillcraft.command.SkillCraftCommand;
 import com.camperscrub.skillcraft.data.*;
 import com.camperscrub.skillcraft.event.*;
 import com.camperscrub.skillcraft.feedback.AbilityEffects;
+import com.camperscrub.skillcraft.feedback.CapstoneMessages;
 import com.camperscrub.skillcraft.feedback.LevelUpFeedback;
 import com.camperscrub.skillcraft.feedback.MilestoneFireworks;
 import com.camperscrub.skillcraft.feedback.PassiveMessages;
@@ -24,6 +25,8 @@ import com.camperscrub.skillcraft.skill.swordsmanship.StabHandler;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.woodcutting.*;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
+import com.camperscrub.skillcraft.tree.TreeRules;
+import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.xp.*;
 import com.camperscrub.skillcraft.yield.LevelYield;
 import com.camperscrub.skillcraft.yield.YieldDropHandler;
@@ -66,10 +69,12 @@ public class SkillCraft implements ModInitializer {
         List<SuperAbility> superAbilities = SuperAbilities.ALL;
         XpService xpService = new XpService(new XpRules(curve), List.of(
                 levelUpFeedback, new PassiveMessages(SteppedPassives.all(), actionBar),
-                new AbilityMessages(superAbilities, actionBar)));
+                new AbilityMessages(superAbilities, actionBar), new CapstoneMessages(actionBar)));
         SkillLevels levels = (player, skill) -> curve.levelForXp(xpService.skillsOf(player).xp(skill));
         AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender(), new AbilityEffects());
         new AbilityEventHandler(abilities).register();
+        TreeService trees = new TreeService(new TreeRules(pointRules), levels);
+        new TreeEventHandler(trees, actionBar).register();
         BreakSpeedBoosts.register((player, state) ->
                 player instanceof ServerPlayer serverPlayer ? abilities.breakSpeedMultiplier(serverPlayer, state) : 1);
 
@@ -119,6 +124,6 @@ public class SkillCraft implements ModInitializer {
         new RuptureHandler(levels, procs, abilities, SuperAbilities.SERRATED_STRIKES).register();
         new StabHandler(levels).register();
 
-        new SkillCraftCommand(xpService, curve).register();
+        new SkillCraftCommand(xpService, curve, trees).register();
     }
 }

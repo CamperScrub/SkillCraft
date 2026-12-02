@@ -1,0 +1,85 @@
+package com.camperscrub.skillcraft.tree;
+
+import com.camperscrub.skillcraft.data.PlayerTrees;
+import com.camperscrub.skillcraft.data.SkillAttachments;
+import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.xp.SkillLevels;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * Applies {@link TreeRules} to real players and saves the result. The attachment syncs itself to
+ * the player's client, so the skills screen always shows what the server has.
+ *
+ * <p>Node effects (task 11) ask this class what a player owns: {@link #rank} for a bought node and
+ * {@link #hasCapstone} for the milestone track.
+ */
+public final class TreeService {
+
+    private final TreeRules rules;
+    private final SkillLevels levels;
+
+    public TreeService(TreeRules rules, SkillLevels levels) {
+        this.rules = rules;
+        this.levels = levels;
+    }
+
+    public PlayerTrees treesOf(Player player) {
+        return player.getAttachedOrCreate(SkillAttachments.PLAYER_TREES);
+    }
+
+    /** Buys the next rank of {@code nodeId} if the rules allow it. Nothing changes otherwise. */
+    public BuyResult buy(Player player, Skill skill, String nodeId) {
+        PlayerTrees trees = treesOf(player);
+        BuyResult result = rules.check(SkillTrees.of(skill), trees.ranks(skill), levels.level(player, skill), nodeId);
+        if (result.ok()) {
+            player.setAttached(SkillAttachments.PLAYER_TREES,
+                    trees.withRank(skill, nodeId, trees.rank(skill, nodeId) + 1));
+        }
+        return result;
+    }
+
+    /**
+     * Resets one skill's tree, refunding every point, for {@link TreeRules#RESPEC_LEVEL_COST}
+     * vanilla levels (free in creative). Other skills' trees are untouched.
+     */
+    public RespecResult respec(Player player, Skill skill) {
+        PlayerTrees trees = treesOf(player);
+        if (trees.ranks(skill).isEmpty()) {
+            return RespecResult.NOTHING_TO_REFUND;
+        }
+        boolean free = player.hasInfiniteMaterials();
+        if (!free && player.experienceLevel < TreeRules.RESPEC_LEVEL_COST) {
+            return RespecResult.NOT_ENOUGH_LEVELS;
+        }
+        if (!free) {
+            player.giveExperienceLevels(-TreeRules.RESPEC_LEVEL_COST);
+        }
+        player.setAttached(SkillAttachments.PLAYER_TREES, trees.cleared(skill));
+        return RespecResult.OK;
+    }
+
+    /** Ranks owned in a node: 0 if not bought. */
+    public int rank(Player player, Skill skill, String nodeId) {
+        return treesOf(player).rank(skill, nodeId);
+    }
+
+    /** True once the skill's level has reached the capstone's milestone. */
+    public boolean hasCapstone(Player player, Skill skill, String capstoneId) {
+        int level = levels.level(player, skill);
+        return SkillTrees.of(skill).capstone(capstoneId)
+                .map(capstone -> capstone.unlockedAt(level))
+                .orElse(false);
+    }
+
+    public int pointsSpent(Player player, Skill skill) {
+        return rules.pointsSpent(SkillTrees.of(skill), treesOf(player).ranks(skill));
+    }
+
+    public int pointsAvailable(Player player, Skill skill) {
+        return rules.pointsAvailable(SkillTrees.of(skill), treesOf(player).ranks(skill), levels.level(player, skill));
+    }
+
+    public int level(Player player, Skill skill) {
+        return levels.level(player, skill);
+    }
+}

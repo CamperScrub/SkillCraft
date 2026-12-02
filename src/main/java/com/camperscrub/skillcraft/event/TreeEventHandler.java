@@ -1,0 +1,47 @@
+package com.camperscrub.skillcraft.event;
+
+import com.camperscrub.skillcraft.feedback.ActionBar;
+import com.camperscrub.skillcraft.feedback.TreeMessages;
+import com.camperscrub.skillcraft.network.BuyNodePayload;
+import com.camperscrub.skillcraft.network.RespecPayload;
+import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.tree.BuyResult;
+import com.camperscrub.skillcraft.tree.RespecResult;
+import com.camperscrub.skillcraft.tree.TreeService;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Connects the tree service to the client's buy and respec packets. */
+public final class TreeEventHandler {
+
+    private final TreeService trees;
+    private final ActionBar actionBar;
+
+    public TreeEventHandler(TreeService trees, ActionBar actionBar) {
+        this.trees = trees;
+        this.actionBar = actionBar;
+    }
+
+    public void register() {
+        // Registered here, in common code, so both sides know them.
+        PayloadTypeRegistry.serverboundPlay().register(BuyNodePayload.TYPE, BuyNodePayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(RespecPayload.TYPE, RespecPayload.CODEC);
+        // Fabric runs play payload handlers on the server thread. An unknown skill id is ignored.
+        ServerPlayNetworking.registerGlobalReceiver(BuyNodePayload.TYPE, (payload, context) ->
+                Skill.byId(payload.skillId()).ifPresent(skill -> buy(context.player(), skill, payload.nodeId())));
+        ServerPlayNetworking.registerGlobalReceiver(RespecPayload.TYPE, (payload, context) ->
+                Skill.byId(payload.skillId()).ifPresent(skill -> respec(context.player(), skill)));
+    }
+
+    private void buy(ServerPlayer player, Skill skill, String nodeId) {
+        BuyResult result = trees.buy(player, skill, nodeId);
+        actionBar.show(player, TreeMessages.buy(trees, player, skill, nodeId, result));
+    }
+
+    private void respec(ServerPlayer player, Skill skill) {
+        int refunded = trees.pointsSpent(player, skill);
+        RespecResult result = trees.respec(player, skill);
+        actionBar.show(player, TreeMessages.respec(skill, result, refunded));
+    }
+}

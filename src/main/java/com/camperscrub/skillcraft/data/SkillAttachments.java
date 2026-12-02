@@ -49,6 +49,29 @@ public final class SkillAttachments {
                     .copyOnDeath()
                     .syncWith(SYNC_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+    // --- Skill trees: node id → rank, per skill ---
+
+    private static final Codec<PlayerTrees> TREES_SAVE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.unboundedMap(SKILL_CODEC, Codec.unboundedMap(Codec.STRING, Codec.INT))
+                    .optionalFieldOf("ranks", Map.of())
+                    .forGetter(PlayerTrees::ranks)
+    ).apply(instance, PlayerTrees::new));
+
+    /** One node id → rank map per skill, in enum order. */
+    private static final StreamCodec<ByteBuf, PlayerTrees> TREES_SYNC_CODEC =
+            ByteBufCodecs.<ByteBuf, String, Integer, Map<String, Integer>>map(HashMap::new,
+                            ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)
+                    .apply(ByteBufCodecs.list())
+                    .map(SkillAttachments::treesFromOrderedList, SkillAttachments::treesToOrderedList);
+
+    public static final AttachmentType<PlayerTrees> PLAYER_TREES = AttachmentRegistry.create(
+            SkillCraft.id("player_trees"),
+            builder -> builder
+                    .initializer(() -> PlayerTrees.EMPTY)
+                    .persistent(TREES_SAVE_CODEC)
+                    .copyOnDeath()
+                    .syncWith(TREES_SYNC_CODEC, AttachmentSyncPredicate.targetOnly()));
+
     // --- Placed blocks (per chunk, server only) ---
 
     private static final Codec<PlacedBlocks> PLACED_BLOCKS_CODEC = Codec.LONG.listOf().xmap(
@@ -81,6 +104,19 @@ public final class SkillAttachments {
 
     private static List<Long> toOrderedList(PlayerSkills skills) {
         return Arrays.stream(Skill.values()).map(skills::xp).toList();
+    }
+
+    private static List<Map<String, Integer>> treesToOrderedList(PlayerTrees trees) {
+        return Arrays.stream(Skill.values()).map(trees::ranks).toList();
+    }
+
+    private static PlayerTrees treesFromOrderedList(List<Map<String, Integer>> values) {
+        Skill[] skills = Skill.values();
+        Map<Skill, Map<String, Integer>> map = new EnumMap<>(Skill.class);
+        for (int i = 0; i < Math.min(skills.length, values.size()); i++) {
+            map.put(skills[i], values.get(i));
+        }
+        return new PlayerTrees(map);
     }
 
     private static PlayerSkills fromOrderedList(List<Long> values) {

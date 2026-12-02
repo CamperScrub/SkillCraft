@@ -13,6 +13,7 @@ import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.network.ReadyAbilityPayload;
 import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
+import com.camperscrub.skillcraft.tree.TreeRules;
 import com.camperscrub.skillcraft.xp.LinearTailSettings;
 import com.camperscrub.skillcraft.xp.LinearTailXpCurve;
 import com.camperscrub.skillcraft.xp.XpChangeTracker;
@@ -37,6 +38,7 @@ public class SkillCraftClient implements ClientModInitializer {
         // Shared logic (later the server will send its curve settings instead of using the defaults)
         XpCurve curve = new LinearTailXpCurve(LinearTailSettings.DEFAULTS);
         SkillPointRules pointRules = new SkillPointRules();
+        TreeRules treeRules = new TreeRules(pointRules);
         XpChangeTracker tracker = new XpChangeTracker();
         LevelUpToasts levelUpToasts = new LevelUpToasts(curve, pointRules);
 
@@ -63,7 +65,7 @@ public class SkillCraftClient implements ClientModInitializer {
             tracker.tick(client.player.getAttachedOrElse(SkillAttachments.PLAYER_SKILLS, PlayerSkills.EMPTY));
 
             while (openSkills.consumeClick()) {
-                client.gui.setScreen(new SkillsScreen(curve, pointRules));
+                client.gui.setScreen(new SkillsScreen(curve, treeRules));
             }
             while (readyAbility.consumeClick()) {
                 ClientPlayNetworking.send(ReadyAbilityPayload.INSTANCE);
