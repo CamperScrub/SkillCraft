@@ -12,6 +12,6 @@ public final class OreSenseRenderer {
         outlines.register();
         // Handlers run on the client thread.
         ClientPlayNetworking.registerGlobalReceiver(OreSensePayload.TYPE, (payload, context) ->
-                outlines.receive(payload.ores(), context.client().level.getGameTime()));
+                outlines.receive(payload.ores(), ClientClock.now()));
     }
 }

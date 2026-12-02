@@ -150,7 +150,8 @@ public final class SkillCraftConfig {
         public int clayCollectorBallsPerRank = 1;
         public int momentumTicksPerBlock = 2;
         public int momentumMaxTicks = 200;
-        public int groundPoundRadius = 5;
+        /** The crater's width in blocks (a disc this many blocks across). */
+        public int groundPoundWidth = 5;
         public int groundPoundDepth = 3;
         public double groundPoundRange = 20;
         public int groundPoundCooldownSeconds = 60;

@@ -48,8 +48,6 @@ public final class RuptureHandler {
     private static final double SPREAD_RADIUS = 4;
 
     private static final Identifier CRIPPLED = SkillCraft.id("crippling_cuts");
-    private static final AttributeModifier CRIPPLED_SLOW = new AttributeModifier(CRIPPLED,
-            -SwordsmanshipNodes.cripplingCutsSlow(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     private final SkillLevels levels;
     private final ProcRoller procs;
@@ -196,7 +194,9 @@ public final class RuptureHandler {
         for (LivingEntity target : shouldBe) {
             AttributeInstance speed = target.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null && !speed.hasModifier(CRIPPLED)) {
-                speed.addTransientModifier(CRIPPLED_SLOW);
+                // Built each time so a config reload applies to the next target slowed.
+                speed.addTransientModifier(new AttributeModifier(CRIPPLED,
+                        -SwordsmanshipNodes.cripplingCutsSlow(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
         }
         for (LivingEntity target : crippled) {

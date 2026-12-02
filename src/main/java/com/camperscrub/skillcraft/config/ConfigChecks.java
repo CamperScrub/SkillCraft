@@ -38,7 +38,7 @@ final class ConfigChecks {
         // Big areas are expensive: keep the active perks and searches to sane sizes.
         between("mining.detonateRadius", config.mining.detonateRadius, 1, 8);
         between("mining.veinMinerMaxOres", config.mining.veinMinerMaxOres, 1, 256);
-        between("excavation.groundPoundRadius", config.excavation.groundPoundRadius, 1, 10);
+        between("excavation.groundPoundWidth", config.excavation.groundPoundWidth, 1, 10);
         between("excavation.groundPoundDepth", config.excavation.groundPoundDepth, 1, 8);
         between("excavation.dowsingRadius", config.excavation.dowsingRadius, 1, 32);
         between("woodcutting.greenThumbRadius", config.woodcutting.greenThumbRadius, 1, 16);

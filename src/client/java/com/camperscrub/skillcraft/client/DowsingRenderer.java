@@ -18,7 +18,7 @@ public final class DowsingRenderer {
         outlines.register();
         // Handlers run on the client thread.
         ClientPlayNetworking.registerGlobalReceiver(DowsingPayload.TYPE, (payload, context) ->
-                outlines.receive(payload.blocks(), context.client().level.getGameTime()));
+                outlines.receive(payload.blocks(), ClientClock.now()));
     }
 
     /** 0 once the block has been brushed or dug since the last scan. */

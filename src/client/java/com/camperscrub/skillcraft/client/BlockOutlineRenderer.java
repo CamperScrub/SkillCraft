@@ -74,7 +74,7 @@ public final class BlockOutlineRenderer {
             return;
         }
         long now = Util.getMillis();
-        if (receiving && level.getGameTime() - receivedAt > STALE_TICKS) {
+        if (receiving && ClientClock.now() - receivedAt > STALE_TICKS) {
             fades.update(Set.of(), now);
             receiving = false;
         }

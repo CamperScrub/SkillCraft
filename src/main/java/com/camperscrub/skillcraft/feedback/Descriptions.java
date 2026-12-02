@@ -108,7 +108,7 @@ public final class Descriptions {
             case "hardened_shovels" -> args(percent(e.hardenedShovelsSavePerRank));
             case "power_dig" -> args(number(e.powerDigYieldPerRank));
             case "momentum" -> args(seconds(e.momentumTicksPerBlock), seconds(e.momentumMaxTicks));
-            case "ground_pound" -> args(e.groundPoundRadius, e.groundPoundDepth, number(e.groundPoundRange),
+            case "ground_pound" -> args(e.groundPoundWidth, e.groundPoundDepth, number(e.groundPoundRange),
                     e.groundPoundCooldownSeconds);
             case "rich_soil" -> args(number(e.richSoilYieldPerRank));
             case "clay_collector" -> args(e.clayCollectorBallsPerRank);

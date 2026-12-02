@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.client.hud;
 
+import com.camperscrub.skillcraft.client.ClientClock;
 import com.camperscrub.skillcraft.ability.AbilityDisplay;
 import com.camperscrub.skillcraft.ability.AbilityMirror;
 import com.camperscrub.skillcraft.ability.AbilityPhase;
@@ -110,7 +111,7 @@ public final class AbilityHud implements HudElement {
             return;
         }
 
-        long now = player.level().getGameTime();
+        long now = ClientClock.now();
         AbilityMirror.Status status = mirror.status(ability.id(), now);
         SkillPalette palette = SkillPalette.of(ability.skill());
         int left = MARGIN;

@@ -43,7 +43,7 @@ import java.util.UUID;
 public final class GroundPound implements KeyActive {
 
     public static int radius() {
-        return Config.get().excavation.groundPoundRadius;
+        return Config.get().excavation.groundPoundWidth;
     }
 
     public static int depth() {

@@ -32,7 +32,7 @@ public final class ClientAbilities {
     public void register() {
         // Handlers run on the client thread.
         ClientPlayNetworking.registerGlobalReceiver(AbilityStatusPayload.TYPE, (payload, context) ->
-                mirror.update(payload.abilityId(), payload.phase(), context.client().level.getGameTime(),
+                mirror.update(payload.abilityId(), payload.phase(), ClientClock.now(),
                         payload.ticksLeft(), payload.activeTicks(), payload.cooldownTicks()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> mirror.clear());
 
@@ -41,7 +41,7 @@ public final class ClientAbilities {
                 BlockState state = level.getBlockState(pos);
                 for (SuperAbility ability : abilities) {
                     if (ability.isTool(player.getMainHandItem()) && ability.activatesOn(state)) {
-                        mirror.predictActivation(ability.id(), level.getGameTime());
+                        mirror.predictActivation(ability.id(), ClientClock.now());
                     }
                 }
             }
@@ -55,7 +55,7 @@ public final class ClientAbilities {
         if (!(player instanceof LocalPlayer)) {
             return 1;
         }
-        long now = player.level().getGameTime();
+        long now = ClientClock.now();
         float multiplier = 1;
         for (SuperAbility ability : abilities) {
             if (mirror.isActive(ability.id(), now)) {

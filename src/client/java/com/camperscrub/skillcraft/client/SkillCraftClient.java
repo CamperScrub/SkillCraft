@@ -43,7 +43,8 @@ public class SkillCraftClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // Shared logic (later the server will send its curve settings instead of using the defaults)
+        ClientClock.register();
+        // Shared logic. The curve follows the config, which the server sends on join.
         XpCurve curve = new ConfiguredXpCurve();
         SkillPointRules pointRules = new SkillPointRules();
         TreeRules treeRules = new TreeRules(pointRules);
@@ -68,7 +69,7 @@ public class SkillCraftClient implements ClientModInitializer {
         ActiveCooldownMirror activeCooldowns = new ActiveCooldownMirror();
         // Handlers run on the client thread.
         ClientPlayNetworking.registerGlobalReceiver(ActiveCooldownPayload.TYPE, (payload, context) ->
-                activeCooldowns.update(payload.active(), context.client().level.getGameTime(),
+                activeCooldowns.update(payload.active(), ClientClock.now(),
                         payload.ticksLeft(), payload.totalTicks()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> activeCooldowns.clear());
         // The server's config, so screens and the client's break speed match it. Back to the
