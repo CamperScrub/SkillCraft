@@ -26,6 +26,7 @@ import com.camperscrub.skillcraft.tree.TreeLayout;
 import com.camperscrub.skillcraft.tree.TreeNode;
 import com.camperscrub.skillcraft.tree.TreeRules;
 import com.camperscrub.skillcraft.xp.XpCurve;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -470,9 +471,9 @@ public final class SkillScreen extends Screen {
                 continue;
             }
             TreeNode node = box.node();
-            if (event.button() == 0) {
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 ClientPlayNetworking.send(new BuyNodePayload(skill.id(), node.id()));
-            } else if (event.button() == 1 && node.switchable() && ranks().getOrDefault(node.id(), 0) > 0) {
+            } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && node.switchable() && ranks().getOrDefault(node.id(), 0) > 0) {
                 ClientPlayNetworking.send(new TogglePerkPayload(skill.id(), node.id()));
             } else {
                 return false;

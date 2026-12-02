@@ -11,6 +11,7 @@ import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeRules;
 import com.camperscrub.skillcraft.xp.XpCurve;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -75,7 +76,7 @@ public final class SkillsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        Skill clicked = event.button() == 0 ? cardAt(event.x(), event.y()) : null;
+        Skill clicked = event.button() == InputConstants.MOUSE_BUTTON_LEFT ? cardAt(event.x(), event.y()) : null;
         if (clicked != null && minecraft != null) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
             minecraft.gui.setScreen(new SkillScreen(this, clicked, curve, treeRules));
