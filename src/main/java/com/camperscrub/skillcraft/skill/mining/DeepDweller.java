@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -16,8 +17,14 @@ import net.minecraft.server.level.ServerPlayer;
 public final class DeepDweller {
 
     /** One extra tick every 4: 1.25× speed. */
-    public static final int EVERY_TICKS = 4;
-    public static final double BELOW_Y = 0;
+    public static int everyTicks() {
+        return Config.get().mining.deepDwellerEveryTicks;
+    }
+
+    public static double belowY() {
+        return Config.get().mining.deepDwellerBelowY;
+    }
+
     private static final int RESYNC_TICKS = 20;
 
     private final AbilityService abilities;
@@ -36,12 +43,12 @@ public final class DeepDweller {
 
     private void tick(MinecraftServer server) {
         int tick = server.getTickCount();
-        if (tick % EVERY_TICKS != 0) {
+        if (tick % everyTicks() != 0) {
             return;
         }
         boolean resync = tick % RESYNC_TICKS == 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.getY() < BELOW_Y && trees.rank(player, Skill.MINING, MiningNodes.DEEP_DWELLER) > 0) {
+            if (player.getY() < belowY() && trees.rank(player, Skill.MINING, MiningNodes.DEEP_DWELLER) > 0) {
                 abilities.shortenCooldown(player, superBreaker, 1, resync);
             }
         }

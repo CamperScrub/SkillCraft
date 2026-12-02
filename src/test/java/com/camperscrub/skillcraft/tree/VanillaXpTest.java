@@ -13,7 +13,7 @@ class VanillaXpTest {
         assertEquals(112, VanillaXp.toNextLevel(30));
         assertEquals(352, VanillaXp.totalForLevel(16));
         assertEquals(1395, VanillaXp.totalForLevel(30));
-        assertEquals(1395, TreeRules.RESPEC_XP_COST);
+        assertEquals(1395, TreeRules.respecXpCost());
     }
 
     @Test
@@ -24,7 +24,7 @@ class VanillaXpTest {
     @Test
     void aHighLevelPlayerLosesFewerThanThirtyLevels() {
         long points = VanillaXp.totalForLevel(50);
-        long left = points - TreeRules.RESPEC_XP_COST;
+        long left = points - TreeRules.respecXpCost();
         int level = 0;
         while (VanillaXp.totalForLevel(level + 1) <= left) {
             level++;

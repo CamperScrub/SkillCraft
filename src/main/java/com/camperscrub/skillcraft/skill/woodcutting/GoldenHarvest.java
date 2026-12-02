@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -20,8 +21,14 @@ import net.minecraft.world.level.block.Block;
  */
 public final class GoldenHarvest implements TreeFelledListener {
 
-    public static final double APPLE_CHANCE_PER_RANK = 0.05;
-    public static final double GOLDEN_APPLE_CHANCE_PER_RANK = 0.005;
+    public static double appleChancePerRank() {
+        return Config.get().woodcutting.goldenHarvestAppleChancePerRank;
+    }
+
+    public static double goldenAppleChancePerRank() {
+        return Config.get().woodcutting.goldenHarvestGoldenAppleChancePerRank;
+    }
+
     private static final ProcKey APPLE = new ProcKey("golden_harvest", "apple");
     private static final ProcKey GOLDEN_APPLE = new ProcKey("golden_harvest", "golden_apple");
 
@@ -39,10 +46,10 @@ public final class GoldenHarvest implements TreeFelledListener {
         if (rank == 0) {
             return;
         }
-        if (procs.roll(player.getUUID(), APPLE, rank * APPLE_CHANCE_PER_RANK)) {
+        if (procs.roll(player.getUUID(), APPLE, rank * appleChancePerRank())) {
             Block.popResource(level, tree.top(), new ItemStack(Items.APPLE));
         }
-        if (procs.roll(player.getUUID(), GOLDEN_APPLE, rank * GOLDEN_APPLE_CHANCE_PER_RANK)) {
+        if (procs.roll(player.getUUID(), GOLDEN_APPLE, rank * goldenAppleChancePerRank())) {
             Block.popResource(level, tree.top(), new ItemStack(Items.GOLDEN_APPLE));
             level.sendParticles(ParticleTypes.WAX_OFF, tree.top().getX() + 0.5, tree.top().getY() + 0.5,
                     tree.top().getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0);

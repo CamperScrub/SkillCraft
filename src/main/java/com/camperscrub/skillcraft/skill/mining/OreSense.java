@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
@@ -29,7 +30,10 @@ import java.util.function.ToIntFunction;
  */
 public final class OreSense {
 
-    public static final int RADIUS = 12;
+    public static int radius() {
+        return Config.get().abilities.oreSenseRadius;
+    }
+
     public static final int MAX_ORES = 200;
     public static final int REFRESH_TICKS = 20;
 
@@ -40,7 +44,7 @@ public final class OreSense {
     private final ToIntFunction<ServerPlayer> extraRadius;
     private final Set<UUID> showing = new HashSet<>(); // server thread only
 
-    /** @param extraRadius blocks added to {@link #RADIUS} for a player (Deep Sense) */
+    /** @param extraRadius blocks added to {@link #radius()} for a player (Deep Sense) */
     public OreSense(AbilityService abilities, SuperAbility superBreaker, PlacedBlockTracker placedBlocks,
                     BiConsumer<ServerPlayer, List<BlockPos>> send, ToIntFunction<ServerPlayer> extraRadius) {
         this.abilities = abilities;
@@ -74,7 +78,7 @@ public final class OreSense {
     private List<BlockPos> scan(ServerPlayer player) {
         Level level = player.level();
         BlockPos centre = player.blockPosition();
-        int radius = RADIUS + extraRadius.applyAsInt(player);
+        int radius = radius() + extraRadius.applyAsInt(player);
         List<BlockPos> found = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-radius, -radius, -radius), centre.offset(radius, radius, radius))) {
             if (pos.distSqr(centre) <= (double) radius * radius
@@ -85,4 +89,4 @@ public final class OreSense {
         }
         return OreSenseScan.nearest(centre, found, MAX_ORES);
     }
-}
+}

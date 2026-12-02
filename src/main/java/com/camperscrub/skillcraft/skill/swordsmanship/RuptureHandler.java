@@ -49,7 +49,7 @@ public final class RuptureHandler {
 
     private static final Identifier CRIPPLED = SkillCraft.id("crippling_cuts");
     private static final AttributeModifier CRIPPLED_SLOW = new AttributeModifier(CRIPPLED,
-            -SwordsmanshipNodes.CRIPPLING_CUTS_SLOW, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            -SwordsmanshipNodes.cripplingCutsSlow(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     private final SkillLevels levels;
     private final ProcRoller procs;
@@ -119,13 +119,13 @@ public final class RuptureHandler {
     /** Rupture's chance plus Deep Cuts. */
     private double ruptureChance(ServerPlayer player, int level) {
         return Rupture.chance(level)
-                + trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.DEEP_CUTS) * SwordsmanshipNodes.DEEP_CUTS_CHANCE;
+                + trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.DEEP_CUTS) * SwordsmanshipNodes.deepCutsChance();
     }
 
     /** Open Wounds' multiplier on bleed damage against mobs. */
     private double openWounds(ServerPlayer player) {
         return 1 + trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.OPEN_WOUNDS)
-                * SwordsmanshipNodes.OPEN_WOUNDS_DAMAGE;
+                * SwordsmanshipNodes.openWoundsDamage();
     }
 
     private long bleedDuration(ServerPlayer player) {
@@ -141,7 +141,7 @@ public final class RuptureHandler {
         for (UUID ownerId : bleeds.owners(target)) {
             ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
             if (owner != null && trees.rank(owner, Skill.SWORDSMANSHIP, SwordsmanshipNodes.THIN_BLOOD) > 0) {
-                return damage * (float) (1 + SwordsmanshipNodes.THIN_BLOOD_DAMAGE);
+                return damage * (float) (1 + SwordsmanshipNodes.thinBloodDamage());
             }
         }
         return damage;
@@ -174,7 +174,7 @@ public final class RuptureHandler {
      */
     private void exsanguinate(LivingEntity target, ServerPlayer owner) {
         if (!target.isAlive() || target instanceof Player || target.typeHolder().is(ConventionalEntityTypeTags.BOSSES)
-                || target.getHealth() >= target.getMaxHealth() * SwordsmanshipNodes.EXSANGUINATE_HEALTH
+                || target.getHealth() >= target.getMaxHealth() * SwordsmanshipNodes.exsanguinateHealth()
                 || !trees.hasCapstone(owner, Skill.SWORDSMANSHIP, SwordsmanshipNodes.EXSANGUINATE)) {
             return;
         }
@@ -244,18 +244,18 @@ public final class RuptureHandler {
         int swords = levels.level(owner, Skill.SWORDSMANSHIP);
         double damage = Rupture.mobTickDamage(swords) * (1 + Hemorrhage.bonusDamage(swords)) * openWounds(owner);
         int wideSpread = trees.rank(owner, Skill.SWORDSMANSHIP, SwordsmanshipNodes.WIDE_SPREAD);
-        double radius = SPREAD_RADIUS + wideSpread * SwordsmanshipNodes.WIDE_SPREAD_REACH;
+        double radius = SPREAD_RADIUS + wideSpread * SwordsmanshipNodes.wideSpreadReach();
         level.getEntitiesOfClass(LivingEntity.class, dying.getBoundingBox().inflate(radius),
                         nearby -> nearby != dying && nearby instanceof Enemy && nearby.isAlive()
                                 && nearby.distanceToSqr(dying) <= radius * radius)
                 .stream()
                 .sorted(Comparator.<LivingEntity>comparingInt(bleeds::count)
                         .thenComparingDouble(nearby -> nearby.distanceToSqr(dying)))
-                .limit(Hemorrhage.spreadTargets(swords) + (long) wideSpread * SwordsmanshipNodes.WIDE_SPREAD_TARGETS)
+                .limit(Hemorrhage.spreadTargets(swords) + (long) wideSpread * SwordsmanshipNodes.wideSpreadTargets())
                 .forEach(nearby -> {
                     bleeds.applyAbility(nearby, owner.getUUID(), damage, Hemorrhage.maxStacks(swords), timeLeft, now,
                             BloodArc.FLIGHT_TICKS);
                     BloodArc.fling(level, dying, nearby);
                 });
     }
-}
+}

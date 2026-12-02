@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -26,7 +27,9 @@ import java.util.function.Predicate;
  */
 public final class LeafBonus {
 
-    public static final int EXTRA_ROLLS = 2;
+    public static int extraRolls() {
+        return Config.get().woodcutting.leafBonusExtraRolls;
+    }
 
     private static final Predicate<ItemStack> APPLES = stack -> stack.is(Items.APPLE);
     private static final Predicate<ItemStack> STICKS_AND_SAPLINGS =
@@ -65,7 +68,7 @@ public final class LeafBonus {
         List<ItemStack> extra = new ArrayList<>();
         rolling = true;
         try {
-            for (int i = 0; i < EXTRA_ROLLS; i++) {
+            for (int i = 0; i < extraRolls(); i++) {
                 table.value().getRandomItemsRaw(context, stack -> {
                     if (keep.test(stack)) {
                         extra.add(stack);

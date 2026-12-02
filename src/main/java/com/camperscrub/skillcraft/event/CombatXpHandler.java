@@ -120,8 +120,8 @@ public final class CombatXpHandler {
                 && target instanceof Mob mob
                 && mob.getTarget() != null
                 && mob.getTarget().getType() == EntityTypes.ENDERMITE) {
-            factor = Math.min(factor, CombatXpRules.FARM_FACTOR); // End farm lure
+            factor = Math.min(factor, CombatXpRules.farmFactor()); // End farm lure
         }
         return factor;
     }
-}
+}

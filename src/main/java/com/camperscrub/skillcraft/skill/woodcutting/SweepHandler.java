@@ -83,7 +83,7 @@ public final class SweepHandler {
     /** The logs a player's chop sweeps: their Sweep plus Wider Sweep, or 0 before Sweep unlocks. Pure logic. */
     public static int sweepLogs(int level, int widerSweepRank) {
         int base = Sweep.logsAtLevel(level);
-        return base == 0 ? 0 : base + widerSweepRank * WoodcuttingNodes.WIDER_SWEEP_LOGS;
+        return base == 0 ? 0 : base + widerSweepRank * WoodcuttingNodes.widerSweepLogs();
     }
 
     /**
@@ -154,7 +154,7 @@ public final class SweepHandler {
         List<BlockPos> fallen = new ArrayList<>(felled);
         List<BlockPos> broken = new ArrayList<>();
         for (int i = 0; i < MAX_EXTRA_TREES && budget > 0 && player.getMainHandItem().is(ItemTags.AXES); i++) {
-            BlockPos next = nearestLogWithin(level, fallen, done, WoodcuttingNodes.FOREST_WALKER_REACH);
+            BlockPos next = nearestLogWithin(level, fallen, done, WoodcuttingNodes.forestWalkerReach());
             if (next == null) {
                 break;
             }

@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.skill.Skill;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +17,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class LumberFrenzy implements SuperAbility {
 
     /** 45× chopping speed, the same as Super Breaker. */
-    private static final float SPEED_MULTIPLIER = 45;
+    private static float speedMultiplier() {
+        return (float) Config.get().abilities.speedMultiplier;
+    }
 
     @Override
     public String id() {
@@ -40,7 +43,7 @@ public final class LumberFrenzy implements SuperAbility {
 
     @Override
     public float breakSpeedMultiplier(BlockState state) {
-        return activatesOn(state) ? SPEED_MULTIPLIER : 1;
+        return activatesOn(state) ? speedMultiplier() : 1;
     }
 
     @Override
@@ -50,4 +53,4 @@ public final class LumberFrenzy implements SuperAbility {
     @Override
     public void end(ServerPlayer player) {
     }
-}
+}

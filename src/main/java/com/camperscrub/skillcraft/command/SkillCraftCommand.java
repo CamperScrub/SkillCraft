@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.command;
 
+import com.camperscrub.skillcraft.config.ConfigSync;
 import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.feedback.SkillStyle;
@@ -61,6 +62,7 @@ public final class SkillCraftCommand {
                 literal("skillcraft")
                         .requires(PermissionPredicates.require(SkillCraft.id("command/debug"), PermissionLevel.GAMEMASTERS))
                         .then(literal("show").executes(this::show))
+                        .then(literal("reload").executes(this::reload))
                         .then(literal("addxp")
                                 .then(argument("skill", StringArgumentType.word()).suggests(this::suggestSkills)
                                         .then(argument("amount", LongArgumentType.longArg(0)).executes(this::addXp))))
@@ -223,5 +225,16 @@ public final class SkillCraftCommand {
     private static Skill skillArgument(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         String id = StringArgumentType.getString(context, "skill");
         return Skill.byId(id).orElseThrow(() -> UNKNOWN_SKILL.create(id));
+    }
+
+    /** Reads config/skillcraft.json again and sends it to every player. */
+    private int reload(CommandContext<CommandSourceStack> context) {
+        String problem = ConfigSync.reload(context.getSource().getServer());
+        if (problem != null) {
+            context.getSource().sendFailure(Component.literal("Couldn't read config/skillcraft.json, so the defaults are in use: " + problem));
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> Component.literal("Reloaded config/skillcraft.json"), true);
+        return 1;
     }
 }

@@ -33,8 +33,8 @@ class WoodcuttingPerksTest {
 
     @Test
     void momentumAddsAQuarterSecondPerLogUpToTenSeconds() {
-        long per = WoodcuttingNodes.MOMENTUM_TICKS_PER_LOG;
-        long max = WoodcuttingNodes.MOMENTUM_MAX_TICKS;
+        long per = WoodcuttingNodes.momentumTicksPerLog();
+        long max = WoodcuttingNodes.momentumMaxTicks();
         assertEquals(5, AbilityExtender.ticksToAdd(0, per, max));
         assertEquals(3, AbilityExtender.ticksToAdd(197, per, max));
         assertEquals(0, AbilityExtender.ticksToAdd(200, per, max));
@@ -50,7 +50,7 @@ class WoodcuttingPerksTest {
 
     @Test
     void sawmillAlwaysGivesFivePlanksPerLog() {
-        assertEquals(5, Sawmill.PLANKS_PER_LOG);
+        assertEquals(5, Sawmill.planksPerLog());
     }
 
     @Test

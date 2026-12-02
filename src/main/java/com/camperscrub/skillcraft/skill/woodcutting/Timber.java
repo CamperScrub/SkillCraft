@@ -23,6 +23,6 @@ public final class Timber implements YieldSource {
                 || !trees.hasCapstone(player, Skill.WOODCUTTING, WoodcuttingNodes.TIMBER)) {
             return 0;
         }
-        return WoodcuttingNodes.TIMBER_YIELD;
+        return WoodcuttingNodes.timberYield();
     }
 }

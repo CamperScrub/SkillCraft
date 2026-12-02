@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.perk;
 
+import java.util.function.DoubleSupplier;
 import com.camperscrub.skillcraft.ability.BreakSpeedBoost;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -21,11 +22,11 @@ public final class NodeSpeedBoost implements BreakSpeedBoost {
     private final TreeService trees;
     private final Skill skill;
     private final String node;
-    private final float speedPerRank;
+    private final DoubleSupplier speedPerRank;
     private final TagKey<Item> tools;
     private final TagKey<Block> blocks;
 
-    public NodeSpeedBoost(TreeService trees, Skill skill, String node, float speedPerRank, TagKey<Item> tools,
+    public NodeSpeedBoost(TreeService trees, Skill skill, String node, DoubleSupplier speedPerRank, TagKey<Item> tools,
                           TagKey<Block> blocks) {
         this.trees = trees;
         this.skill = skill;
@@ -40,6 +41,6 @@ public final class NodeSpeedBoost implements BreakSpeedBoost {
         if (!player.getMainHandItem().is(tools) || !state.is(blocks)) {
             return 1;
         }
-        return 1 + speedPerRank * trees.rank(player, skill, node);
+        return (float) (1 + speedPerRank.getAsDouble() * trees.rank(player, skill, node));
     }
 }

@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.skill.Skill;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,10 +18,14 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class GigaDrillBreaker implements SuperAbility {
 
     /** 45× digging speed, the same as the other gathering abilities. */
-    private static final float SPEED_MULTIPLIER = 45;
+    private static float speedMultiplier() {
+        return (float) Config.get().abilities.speedMultiplier;
+    }
 
     /** Treasure Find while active: +100 doubles every tier's chance. */
-    public static final double TREASURE_FIND = 100;
+    public static double treasureFind() {
+        return Config.get().abilities.gigaDrillTreasureFind;
+    }
 
     @Override
     public String id() {
@@ -44,7 +49,7 @@ public final class GigaDrillBreaker implements SuperAbility {
 
     @Override
     public float breakSpeedMultiplier(BlockState state) {
-        return activatesOn(state) ? SPEED_MULTIPLIER : 1;
+        return activatesOn(state) ? speedMultiplier() : 1;
     }
 
     @Override
@@ -54,4 +59,4 @@ public final class GigaDrillBreaker implements SuperAbility {
     @Override
     public void end(ServerPlayer player) {
     }
-}
+}

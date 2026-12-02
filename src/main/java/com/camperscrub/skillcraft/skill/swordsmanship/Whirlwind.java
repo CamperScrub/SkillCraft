@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.perk.Cooldowns;
@@ -36,8 +37,13 @@ import java.util.UUID;
  */
 public final class Whirlwind implements KeyActive {
 
-    public static final double RADIUS = 4;
-    public static final long COOLDOWN_TICKS = KeyActiveInfo.WHIRLWIND.cooldownTicks();
+    public static double radius() {
+        return Config.get().swordsmanship.whirlwindRadius;
+    }
+
+    public static long cooldownTicks() {
+        return KeyActiveInfo.WHIRLWIND.cooldownTicks();
+    }
 
     private final TreeService trees;
     private final RuptureHandler rupture;
@@ -78,14 +84,14 @@ public final class Whirlwind implements KeyActive {
         }
         ServerLevel level = player.level();
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(RADIUS),
+                player.getBoundingBox().inflate(radius()),
                 mob -> mob != player && mob instanceof Enemy && mob.isAlive()
-                        && mob.distanceToSqr(player) <= RADIUS * RADIUS);
+                        && mob.distanceToSqr(player) <= radius() * radius());
         if (targets.isEmpty()) {
             actionBar.show(player, Component.translatable("skillcraft.active.no_target").withStyle(ChatFormatting.GRAY));
             return;
         }
-        cooldowns.start(player.getUUID(), now, COOLDOWN_TICKS);
+        cooldowns.start(player.getUUID(), now, cooldownTicks());
         spinEffects(level, player);
         rupture.withGuaranteedRupture(() -> {
             for (LivingEntity target : targets) {

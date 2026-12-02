@@ -16,7 +16,7 @@ public final class Bloodrush {
 
     public Bloodrush(AbilityService abilities, SuperAbility serratedStrikes, TreeService trees) {
         this.extender = new AbilityExtender(abilities, serratedStrikes, trees, SwordsmanshipNodes.BLOODRUSH,
-                SwordsmanshipNodes.BLOODRUSH_TICKS_PER_HIT, SwordsmanshipNodes.BLOODRUSH_MAX_TICKS);
+                SwordsmanshipNodes::bloodrushTicksPerHit, SwordsmanshipNodes::bloodrushMaxTicks);
     }
 
     public void register() {

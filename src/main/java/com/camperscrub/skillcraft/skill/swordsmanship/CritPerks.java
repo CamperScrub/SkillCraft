@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,8 +26,14 @@ import java.util.UUID;
 public final class CritPerks {
 
     public static final double VANILLA_CRIT = 1.5;
-    public static final double BLADE_DANCER_CRIT = 2.0;
-    public static final int BLADE_DANCER_EVERY = 3;
+
+    public static double bladeDancerCrit() {
+        return Config.get().swordsmanship.bladeDancerCrit;
+    }
+
+    public static int bladeDancerEvery() {
+        return Config.get().swordsmanship.bladeDancerEvery;
+    }
 
     /** Which target a player has been hitting and how many hits in a row. */
     private record Streak(UUID target, int hits) {
@@ -71,13 +78,13 @@ public final class CritPerks {
 
     /** The crit multiplier for a Blade Dancer hit or a normal one, with Keen Edge. Pure logic. */
     public static double multiplier(boolean bladeDancer, int keenEdgeRank) {
-        double base = bladeDancer ? BLADE_DANCER_CRIT : VANILLA_CRIT;
-        return base + keenEdgeRank * SwordsmanshipNodes.KEEN_EDGE_CRIT;
+        double base = bladeDancer ? bladeDancerCrit() : VANILLA_CRIT;
+        return base + keenEdgeRank * SwordsmanshipNodes.keenEdgeCrit();
     }
 
     /** True for the 3rd, 6th, 9th… hit in a row. Pure logic. */
     public static boolean isDanceHit(int hitsInARow) {
-        return hitsInARow > 0 && hitsInARow % BLADE_DANCER_EVERY == 0;
+        return hitsInARow > 0 && hitsInARow % bladeDancerEvery() == 0;
     }
 
     public static void forget(UUID player) {

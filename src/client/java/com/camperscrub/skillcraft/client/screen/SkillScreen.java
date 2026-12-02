@@ -222,7 +222,7 @@ public final class SkillScreen extends Screen {
     private Component respecLabel() {
         return Util.getMillis() < respecArmedUntil
                 ? Component.translatable("skillcraft.screen.respec.confirm").withStyle(ChatFormatting.RED)
-                : Component.translatable("skillcraft.screen.respec", String.format("%,d", TreeRules.RESPEC_XP_COST));
+                : Component.translatable("skillcraft.screen.respec", String.format("%,d", TreeRules.respecXpCost()));
     }
 
     /** Respec needs two clicks within 3 seconds, so it can't happen by accident. */
@@ -370,10 +370,10 @@ public final class SkillScreen extends Screen {
             return;
         }
         Map<String, Integer> ranks = ranks();
-        int seconds = AbilityTimings.durationSeconds(level) + TreeAbilityTuning.EXTRA_SECONDS_PER_RANK
+        int seconds = AbilityTimings.durationSeconds(level) + TreeAbilityTuning.extraSecondsPerRank()
                 * ranks.getOrDefault(TreeAbilityTuning.extendedNode(skill), 0);
         boolean mastered = tree.capstone(TreeAbilityTuning.MASTERY).map(c -> c.unlockedAt(level)).orElse(false);
-        long cooldown = Math.round(AbilityTimings.COOLDOWN_SECONDS * TreeAbilityTuning.cooldownMultiplier(
+        long cooldown = Math.round(AbilityTimings.cooldownSeconds() * TreeAbilityTuning.cooldownMultiplier(
                 ranks.getOrDefault(TreeAbilityTuning.QUICK_RECOVERY, 0), mastered));
         y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.timing", seconds,
                 AbilityTimings.minutesAndSeconds(cooldown)), x + 4, y, width - 4, WHITE);

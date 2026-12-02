@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.ability;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import com.camperscrub.skillcraft.yield.YieldSource;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,7 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class AbilityYield implements YieldSource {
 
-    public static final int YIELD_PER_STEP = 5;
+    public static double yieldPerStep() {
+        return Config.get().abilities.yieldPerStep;
+    }
 
     private final SuperAbility ability;
     private final TagKey<Block> blocks;
@@ -33,6 +36,6 @@ public final class AbilityYield implements YieldSource {
         if (!state.is(blocks) || !abilities.isActive(player, ability)) {
             return 0;
         }
-        return YIELD_PER_STEP * AbilityTimings.steps(levels.level(player, ability.skill()));
+        return yieldPerStep() * AbilityTimings.steps(levels.level(player, ability.skill()));
     }
-}
+}

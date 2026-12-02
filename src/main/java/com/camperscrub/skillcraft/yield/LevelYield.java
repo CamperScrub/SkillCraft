@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.yield;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +30,7 @@ public final class LevelYield implements YieldSource {
      * multiplying by 0.1, so every level gives the exact tenth.
      */
     public static double yieldAtLevel(int level) {
-        return level / 10.0;
+        return level / (1 / Config.get().passives.yieldPerLevel);
     }
 
     @Override
@@ -39,4 +40,4 @@ public final class LevelYield implements YieldSource {
         }
         return yieldAtLevel(levels.level(player, skill));
     }
-}
+}

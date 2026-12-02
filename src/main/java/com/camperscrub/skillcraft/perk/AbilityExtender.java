@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.perk;
 
+import java.util.function.LongSupplier;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
@@ -36,13 +37,13 @@ public final class AbilityExtender {
     private final TreeService trees;
     private final String node;
     private final TagKey<Block> blocks;
-    private final long ticksPerBlock;
-    private final long maxTicks;
+    private final LongSupplier ticksPerBlock;
+    private final LongSupplier maxTicks;
     private final PlacedBlockTracker placedBlocks;
     private final Map<UUID, Extension> extensions = new HashMap<>(); // server thread only
 
     public AbilityExtender(AbilityService abilities, SuperAbility ability, TreeService trees, String node,
-                           TagKey<Block> blocks, long ticksPerBlock, long maxTicks, PlacedBlockTracker placedBlocks) {
+                           TagKey<Block> blocks, LongSupplier ticksPerBlock, LongSupplier maxTicks, PlacedBlockTracker placedBlocks) {
         this.abilities = abilities;
         this.ability = ability;
         this.trees = trees;
@@ -55,7 +56,7 @@ public final class AbilityExtender {
 
     /** A version for perks that count something other than blocks: call {@link #extend} yourself. */
     public AbilityExtender(AbilityService abilities, SuperAbility ability, TreeService trees, String node,
-                           long ticksPerUse, long maxTicks) {
+                           LongSupplier ticksPerUse, LongSupplier maxTicks) {
         this(abilities, ability, trees, node, null, ticksPerUse, maxTicks, null);
     }
 
@@ -83,7 +84,7 @@ public final class AbilityExtender {
         }
         Extension extension = extensions.get(serverPlayer.getUUID());
         long added = extension != null && extension.activatedAt() == activatedAt ? extension.added() : 0;
-        long ticks = ticksToAdd(added, ticksPerBlock, maxTicks);
+        long ticks = ticksToAdd(added, ticksPerBlock.getAsLong(), maxTicks.getAsLong());
         if (ticks > 0 && abilities.extendActive(serverPlayer, ability, ticks)) {
             extensions.put(serverPlayer.getUUID(), new Extension(activatedAt, added + ticks));
         }

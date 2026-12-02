@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.perk;
 
+import java.util.function.DoubleSupplier;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -16,11 +17,11 @@ public final class ActiveNodeYield implements YieldSource {
     private final SuperAbility ability;
     private final TreeService trees;
     private final String node;
-    private final double yieldPerRank;
+    private final DoubleSupplier yieldPerRank;
     private final TagKey<Block> blocks;
 
     public ActiveNodeYield(AbilityService abilities, SuperAbility ability, TreeService trees, String node,
-                           double yieldPerRank, TagKey<Block> blocks) {
+                           DoubleSupplier yieldPerRank, TagKey<Block> blocks) {
         this.abilities = abilities;
         this.ability = ability;
         this.trees = trees;
@@ -34,6 +35,6 @@ public final class ActiveNodeYield implements YieldSource {
         if (!state.is(blocks) || !abilities.isActive(player, ability)) {
             return 0;
         }
-        return trees.rank(player, ability.skill(), node) * yieldPerRank;
+        return trees.rank(player, ability.skill(), node) * yieldPerRank.getAsDouble();
     }
 }

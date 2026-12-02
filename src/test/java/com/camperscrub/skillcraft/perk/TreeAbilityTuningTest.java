@@ -28,6 +28,6 @@ class TreeAbilityTuningTest {
     void bothMultiplyToSixtyFivePercentOff() {
         double multiplier = TreeAbilityTuning.cooldownMultiplier(3, true);
         assertEquals(0.35, multiplier, DELTA);
-        assertEquals(84, AbilityTimings.COOLDOWN_SECONDS * multiplier, DELTA); // 240 s → 84 s
+        assertEquals(84, AbilityTimings.cooldownSeconds() * multiplier, DELTA); // 240 s → 84 s
     }
 }

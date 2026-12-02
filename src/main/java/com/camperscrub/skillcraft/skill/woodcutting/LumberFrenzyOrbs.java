@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
@@ -22,7 +23,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class LumberFrenzyOrbs {
 
-    private static final double CHANCE = 0.15;
+    private static double chance() {
+        return Config.get().abilities.lumberFrenzyOrbChance;
+    }
+
     private static final int MIN_XP = 3;
     private static final int MAX_XP = 5;
     private static final ProcKey KEY = ProcKey.of("lumber_frenzy_orbs");
@@ -52,9 +56,9 @@ public final class LumberFrenzyOrbs {
                 || !abilities.isActive(serverPlayer, lumberFrenzy)) {
             return;
         }
-        if (procs.roll(player.getUUID(), KEY, CHANCE)) {
+        if (procs.roll(player.getUUID(), KEY, chance())) {
             int xp = serverLevel.getRandom().nextIntBetweenInclusive(MIN_XP, MAX_XP);
             ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), xp);
         }
     }
-}
+}

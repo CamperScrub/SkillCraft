@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.proc.ChanceSource;
 
 import java.util.Optional;
@@ -26,12 +27,12 @@ public final class RefinedFinds {
 
     /** The second find chance (0 to 1): 0 below level 400, then 20% plus 5% per whole 100 levels. */
     public static double secondFindChance(int level) {
-        return level < UNLOCK_LEVEL ? 0 : 0.2 + 0.05 * steps(level);
+        return level < UNLOCK_LEVEL ? 0 : Config.get().passives.refinedSecondFindBase + Config.get().passives.refinedSecondFindPerStep * steps(level);
     }
 
     /** The upgrade chance (0 to 1): 0 below level 400, then 10% plus 2.5% per whole 100 levels. */
     public static double upgradeChance(int level) {
-        return level < UNLOCK_LEVEL ? 0 : 0.1 + 0.025 * steps(level);
+        return level < UNLOCK_LEVEL ? 0 : Config.get().passives.refinedUpgradeBase + Config.get().passives.refinedUpgradePerStep * steps(level);
     }
 
     /** Whole 100s past level 400: 0 at 400–499, 6 at 1000. */
@@ -69,4 +70,4 @@ public final class RefinedFinds {
     public static boolean improvedBetween(int oldLevel, int newLevel) {
         return oldLevel >= UNLOCK_LEVEL && secondFindChance(newLevel) > secondFindChance(oldLevel);
     }
-}
+}

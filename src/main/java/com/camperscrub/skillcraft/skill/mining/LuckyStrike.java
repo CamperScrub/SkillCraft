@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 /**
  * Lucky Strike numbers. Pure logic: no Minecraft classes.
  *
@@ -23,7 +24,7 @@ public final class LuckyStrike {
             return 0;
         }
         int jumps = (level - UNLOCK_LEVEL) / 100;
-        return 0.01 + 0.005 * jumps;
+        return Config.get().passives.luckyStrikeBase + Config.get().passives.luckyStrikePerStep * jumps;
     }
 
     public static boolean unlockedBetween(int oldLevel, int newLevel) {
@@ -34,4 +35,4 @@ public final class LuckyStrike {
     public static boolean improvedBetween(int oldLevel, int newLevel) {
         return oldLevel >= UNLOCK_LEVEL && chanceAtLevel(newLevel) > chanceAtLevel(oldLevel);
     }
-}
+}

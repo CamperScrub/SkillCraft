@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.perk;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.AbilityTuning;
 import com.camperscrub.skillcraft.ability.SuperAbility;
@@ -16,9 +17,18 @@ import java.util.Map;
  */
 public final class TreeAbilityTuning implements AbilityTuning {
 
-    public static final int EXTRA_SECONDS_PER_RANK = 3;
-    public static final double QUICK_RECOVERY_PER_RANK = 0.10;
-    public static final double MASTERY_MULTIPLIER = 0.5;
+    public static int extraSecondsPerRank() {
+        return Config.get().abilities.extendedSecondsPerRank;
+    }
+
+    public static double quickRecoveryPerRank() {
+        return Config.get().abilities.quickRecoveryPerRank;
+    }
+
+    public static double masteryMultiplier() {
+        return Config.get().abilities.masteryCooldownMultiplier;
+    }
+
     public static final String QUICK_RECOVERY = "quick_recovery";
     public static final String MASTERY = "mastery";
 
@@ -41,7 +51,7 @@ public final class TreeAbilityTuning implements AbilityTuning {
         if (extended == null) {
             return 0;
         }
-        return (long) trees.rank(player, ability.skill(), extended) * EXTRA_SECONDS_PER_RANK
+        return (long) trees.rank(player, ability.skill(), extended) * extraSecondsPerRank()
                 * AbilityTimings.TICKS_PER_SECOND;
     }
 
@@ -58,7 +68,7 @@ public final class TreeAbilityTuning implements AbilityTuning {
     }
 
     public static double cooldownMultiplier(int quickRecoveryRanks, boolean mastered) {
-        double multiplier = 1 - QUICK_RECOVERY_PER_RANK * quickRecoveryRanks;
-        return mastered ? multiplier * MASTERY_MULTIPLIER : multiplier;
+        double multiplier = 1 - quickRecoveryPerRank() * quickRecoveryRanks;
+        return mastered ? multiplier * masteryMultiplier() : multiplier;
     }
 }

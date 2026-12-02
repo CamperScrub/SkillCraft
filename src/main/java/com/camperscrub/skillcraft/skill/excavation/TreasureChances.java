@@ -1,11 +1,15 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
+import com.camperscrub.skillcraft.config.Config;
 /** Treasure Hunter's chance for one tier. Pure logic: no Minecraft classes. */
 public final class TreasureChances {
 
     public static final int MAX_LEVEL = 1000;
+
     /** How strong a fading tier is at level 0: 10% of its full chance. */
-    public static final double START_FRACTION = 0.1;
+    public static double startFraction() {
+        return Config.get().passives.treasureStartFraction;
+    }
 
     private TreasureChances() {
     }
@@ -22,10 +26,10 @@ public final class TreasureChances {
     public static double chance(TreasureTier tier, int level, double treasureFind) {
         double baseChance;
         if (tier.fadesIn()) {
-            baseChance = tier.fullChance() * (0.1 + 0.9 * level / 1000.0);
+            baseChance = tier.fullChance() * (startFraction() + (1 - startFraction()) * level / 1000.0);
         } else {
             baseChance = tier.fullChance();
         }
         return baseChance * (1 + treasureFind / 100);
     }
-}
+}

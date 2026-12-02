@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.skill.Skill;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +19,9 @@ public final class SuperBreaker implements SuperAbility {
      * 45× break speed: stone, deepslate and ores break instantly even with a wooden pickaxe,
      * while obsidian with a diamond pickaxe still takes about a quarter of a second.
      */
-    private static final float SPEED_MULTIPLIER = 45;
+    private static float speedMultiplier() {
+        return (float) Config.get().abilities.speedMultiplier;
+    }
 
     @Override
     public String id() {
@@ -42,7 +45,7 @@ public final class SuperBreaker implements SuperAbility {
 
     @Override
     public float breakSpeedMultiplier(BlockState state) {
-        return activatesOn(state) ? SPEED_MULTIPLIER : 1;
+        return activatesOn(state) ? speedMultiplier() : 1;
     }
 
     @Override

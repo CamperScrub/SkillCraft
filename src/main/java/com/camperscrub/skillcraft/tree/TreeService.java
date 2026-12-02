@@ -54,11 +54,11 @@ public final class TreeService {
         }
         boolean free = player.hasInfiniteMaterials();
         long points = VanillaXp.total(player.experienceLevel, player.experienceProgress);
-        if (!free && points < TreeRules.RESPEC_XP_COST) {
+        if (!free && points < TreeRules.respecXpCost()) {
             return RespecResult.NOT_ENOUGH_XP;
         }
         if (!free) {
-            takeExperience(player, points, TreeRules.RESPEC_XP_COST);
+            takeExperience(player, points, TreeRules.respecXpCost());
         }
         player.setAttached(SkillAttachments.PLAYER_TREES, trees.cleared(skill));
         return RespecResult.OK;

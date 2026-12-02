@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.feedback.ActionBar;
@@ -34,8 +35,14 @@ import java.util.UUID;
  */
 public final class Hurl implements KeyActive {
 
-    public static final double RANGE = 20;
-    public static final long COOLDOWN_TICKS = KeyActiveInfo.HURL.cooldownTicks();
+    public static double range() {
+        return Config.get().woodcutting.hurlRange;
+    }
+
+    public static long cooldownTicks() {
+        return KeyActiveInfo.HURL.cooldownTicks();
+    }
+
     private static final double STEP = 0.25;
 
     private final TreeService trees;
@@ -84,7 +91,7 @@ public final class Hurl implements KeyActive {
             actionBar.show(player, Component.translatable("skillcraft.active.no_target").withStyle(ChatFormatting.GRAY));
             return;
         }
-        cooldowns.start(player.getUUID(), now, COOLDOWN_TICKS);
+        cooldowns.start(player.getUUID(), now, cooldownTicks());
         trail(level, from, Vec3.atCenterOf(target));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THROW,
                 SoundSource.PLAYERS, 1.0f, 0.8f);
@@ -99,7 +106,7 @@ public final class Hurl implements KeyActive {
      */
     private BlockPos firstLog(ServerLevel level, Vec3 from, Vec3 direction) {
         BlockPos last = null;
-        for (double distance = 0; distance <= RANGE; distance += STEP) {
+        for (double distance = 0; distance <= range(); distance += STEP) {
             BlockPos pos = BlockPos.containing(from.add(direction.scale(distance)));
             if (pos.equals(last)) {
                 continue;

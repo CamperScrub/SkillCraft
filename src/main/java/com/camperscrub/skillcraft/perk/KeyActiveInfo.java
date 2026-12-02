@@ -1,5 +1,8 @@
 package com.camperscrub.skillcraft.perk;
 
+import java.util.function.ToIntFunction;
+import com.camperscrub.skillcraft.config.SkillCraftConfig;
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.skill.Skill;
 import net.minecraft.tags.ItemTags;
@@ -18,14 +21,16 @@ import java.util.Optional;
  * @param tools         the tools that use it
  * @param cooldownTicks how long it rests after a use
  */
-public record KeyActiveInfo(Skill skill, String node, TagKey<Item> tools, long cooldownTicks) {
+public record KeyActiveInfo(Skill skill, String node, TagKey<Item> tools, ToIntFunction<SkillCraftConfig> cooldownSeconds) {
 
-    public static final KeyActiveInfo DETONATE = new KeyActiveInfo(Skill.MINING, "detonate", ItemTags.PICKAXES, seconds(60));
-    public static final KeyActiveInfo HURL = new KeyActiveInfo(Skill.WOODCUTTING, "hurl", ItemTags.AXES, seconds(30));
+    public static final KeyActiveInfo DETONATE = new KeyActiveInfo(Skill.MINING, "detonate", ItemTags.PICKAXES,
+            config -> config.mining.detonateCooldownSeconds);
+    public static final KeyActiveInfo HURL = new KeyActiveInfo(Skill.WOODCUTTING, "hurl", ItemTags.AXES,
+            config -> config.woodcutting.hurlCooldownSeconds);
     public static final KeyActiveInfo GROUND_POUND = new KeyActiveInfo(Skill.EXCAVATION, "ground_pound",
-            ItemTags.SHOVELS, seconds(60));
+            ItemTags.SHOVELS, config -> config.excavation.groundPoundCooldownSeconds);
     public static final KeyActiveInfo WHIRLWIND = new KeyActiveInfo(Skill.SWORDSMANSHIP, "whirlwind", ItemTags.SWORDS,
-            seconds(60));
+            config -> config.swordsmanship.whirlwindCooldownSeconds);
 
     public static final List<KeyActiveInfo> ALL = List.of(DETONATE, HURL, GROUND_POUND, WHIRLWIND);
 
@@ -43,7 +48,8 @@ public record KeyActiveInfo(Skill skill, String node, TagKey<Item> tools, long c
         return ALL.stream().filter(info -> info.skill() == skill).findFirst().orElseThrow();
     }
 
-    private static long seconds(int seconds) {
-        return (long) seconds * AbilityTimings.TICKS_PER_SECOND;
+    /** The cooldown in ticks, from the config. */
+    public long cooldownTicks() {
+        return (long) cooldownSeconds.applyAsInt(Config.get()) * AbilityTimings.TICKS_PER_SECOND;
     }
 }

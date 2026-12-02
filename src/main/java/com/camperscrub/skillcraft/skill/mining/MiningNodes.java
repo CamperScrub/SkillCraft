@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
+
 /**
  * The ids of Mining's tree nodes and capstones (see {@code SkillTrees.MINING}), and the numbers
  * the simpler ones use. The bigger perks keep their numbers in their own class.
@@ -29,12 +31,31 @@ public final class MiningNodes {
     public static final String SPELUNKER = "spelunker";
     public static final String DEEP_DWELLER = "deep_dweller";
 
-    public static final double RICH_VEINS_YIELD = 5;
-    public static final double GEM_SENSE_YIELD = 10;
-    public static final double DEEPSLATE_RICHES_YIELD = 10;
-    public static final double HARDENED_PICKS_SAVE = 0.15;
-    public static final float SWIFT_STRIKES_SPEED = 0.05f;
-    public static final int DEEP_SENSE_BLOCKS = 4;
+    // Numbers from config/skillcraft.json, read fresh each time so /skillcraft reload applies.
+
+    public static double richVeinsYield() {
+        return Config.get().mining.richVeinsYieldPerRank;
+    }
+
+    public static double gemSenseYield() {
+        return Config.get().mining.gemSenseYieldPerRank;
+    }
+
+    public static double deepslateRichesYield() {
+        return Config.get().mining.deepslateRichesYieldPerRank;
+    }
+
+    public static double hardenedPicksSave() {
+        return Config.get().mining.hardenedPicksSavePerRank;
+    }
+
+    public static double swiftStrikesSpeed() {
+        return Config.get().mining.swiftStrikesSpeedPerRank;
+    }
+
+    public static int deepSenseBlocks() {
+        return Config.get().mining.deepSenseBlocksPerRank;
+    }
 
     private MiningNodes() {
     }

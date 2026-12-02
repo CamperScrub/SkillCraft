@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
+import com.camperscrub.skillcraft.config.Config;
+
 /**
  * The ids of Excavation's tree nodes and capstones (see {@code SkillTrees.EXCAVATION}), and the
  * numbers the simpler ones use. The bigger perks keep their numbers in their own class.
@@ -30,16 +32,43 @@ public final class ExcavationNodes {
     public static final String PATH_MAKER = "path_maker";
     public static final String FOSSIL_HUNTER = "fossil_hunter";
 
-    public static final double TREASURE_SENSE_FIND = 10;
-    public static final double KEEN_EYE_SECOND_FIND = 0.05;
-    public static final double BURIED_RICHES_MULTIPLIER = 2;
-    public static final double HARDENED_SHOVELS_SAVE = 0.15;
-    public static final double POWER_DIG_YIELD = 10;
-    public static final double RICH_SOIL_YIELD = 10;
-    public static final int CLAY_COLLECTOR_BALLS = 1;
-    /** Momentum: +0.1 s per block, up to +10 s per activation. */
-    public static final long MOMENTUM_TICKS_PER_BLOCK = 2;
-    public static final long MOMENTUM_MAX_TICKS = 200;
+    // Numbers from config/skillcraft.json, read fresh each time so /skillcraft reload applies.
+
+    public static double treasureSenseFind() {
+        return Config.get().excavation.treasureSenseFindPerRank;
+    }
+
+    public static double keenEyeSecondFind() {
+        return Config.get().excavation.keenEyeSecondFindPerRank;
+    }
+
+    public static double buriedRichesMultiplier() {
+        return Config.get().excavation.buriedRichesMultiplier;
+    }
+
+    public static double hardenedShovelsSave() {
+        return Config.get().excavation.hardenedShovelsSavePerRank;
+    }
+
+    public static double powerDigYield() {
+        return Config.get().excavation.powerDigYieldPerRank;
+    }
+
+    public static double richSoilYield() {
+        return Config.get().excavation.richSoilYieldPerRank;
+    }
+
+    public static int clayCollectorBalls() {
+        return Config.get().excavation.clayCollectorBallsPerRank;
+    }
+
+    public static long momentumTicksPerBlock() {
+        return Config.get().excavation.momentumTicksPerBlock;
+    }
+
+    public static long momentumMaxTicks() {
+        return Config.get().excavation.momentumMaxTicks;
+    }
 
     private ExcavationNodes() {
     }

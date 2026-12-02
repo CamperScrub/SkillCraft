@@ -43,7 +43,7 @@ public final class SwiftBlade {
             }
             int rank = player.getMainHandItem().is(ItemTags.SWORDS)
                     ? trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.SWIFT_BLADE) : 0;
-            double bonus = rank * SwordsmanshipNodes.SWIFT_BLADE_SPEED;
+            double bonus = rank * SwordsmanshipNodes.swiftBladeSpeed();
             AttributeModifier current = speed.getModifier(ID);
             if (bonus == 0) {
                 if (current != null) {

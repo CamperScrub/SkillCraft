@@ -1,5 +1,8 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
+import com.camperscrub.skillcraft.config.Config;
+
+import java.util.function.DoubleSupplier;
 import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -21,17 +24,20 @@ import java.util.Set;
  * <p>"Joining" a tier's table works like one more option in it: a find of that tier uses this
  * table instead with a 25% chance (the ground tables have three or so options each).
  */
-public record TreasureTableSwap(TreeService trees, String node, Set<TreasureTier> tiers, double chance) {
+public record TreasureTableSwap(TreeService trees, String node, Set<TreasureTier> tiers, DoubleSupplier chance) {
 
-    public static final double JOIN_CHANCE = 0.25;
+    /** The chance from the config (25% by default). */
+    public static double joinChance() {
+        return Config.get().excavation.treasureSwapChance;
+    }
 
     public static TreasureTableSwap of(TreeService trees, String node, Set<TreasureTier> tiers) {
-        return new TreasureTableSwap(trees, node, Set.copyOf(tiers), JOIN_CHANCE);
+        return new TreasureTableSwap(trees, node, Set.copyOf(tiers), TreasureTableSwap::joinChance);
     }
 
     /** The table to use instead for this find, if the player owns the node and the roll hits. */
     public Optional<ResourceKey<LootTable>> tableFor(ServerPlayer player, TreasureTier tier, RandomSource random) {
-        if (!tiers.contains(tier) || trees.rank(player, Skill.EXCAVATION, node) == 0 || random.nextDouble() >= chance) {
+        if (!tiers.contains(tier) || trees.rank(player, Skill.EXCAVATION, node) == 0 || random.nextDouble() >= chance.getAsDouble()) {
             return Optional.empty();
         }
         return Optional.of(ResourceKey.create(Registries.LOOT_TABLE, SkillCraft.id("treasure/" + node + "/" + tier.id())));

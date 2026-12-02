@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.xp;
 
+import java.util.function.DoubleSupplier;
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.SpawnOrigin;
 
 import static java.lang.Math.min;
@@ -12,14 +14,22 @@ public final class CombatXpRules {
 
     public static final double HEALTH_CAP = 100;   // most health that counts per hit, and for normal kill bonuses
     public static final double XP_PER_HEALTH = 10;
-    public static final double FARM_FACTOR = 0.5;
 
-    private final double killBonusFactor;
+    public static double farmFactor() {
+        return Config.get().xp.farmXpFactor;
+    }
+
+    private final DoubleSupplier killBonusFactor;
 
     public CombatXpRules(double killBonusFactor) {
         if (killBonusFactor < 0) {
             throw new IllegalArgumentException("killBonusFactor cannot be negative, got " + killBonusFactor);
         }
+        this.killBonusFactor = () -> killBonusFactor;
+    }
+
+    /** Reads the factor each kill, so a config reload applies. */
+    public CombatXpRules(DoubleSupplier killBonusFactor) {
         this.killBonusFactor = killBonusFactor;
     }
 
@@ -39,9 +49,9 @@ public final class CombatXpRules {
      */
     public long killBonus(double maxHealth, double multiplier, boolean boss) {
         if (boss) {
-            return round(maxHealth * multiplier * XP_PER_HEALTH * killBonusFactor);
+            return round(maxHealth * multiplier * XP_PER_HEALTH * killBonusFactor.getAsDouble());
         }
-        return round(min(maxHealth, HEALTH_CAP) * multiplier * XP_PER_HEALTH * killBonusFactor);
+        return round(min(maxHealth, HEALTH_CAP) * multiplier * XP_PER_HEALTH * killBonusFactor.getAsDouble());
     }
 
     /**
@@ -50,8 +60,8 @@ public final class CombatXpRules {
     public double originFactor(SpawnOrigin origin) {
         return switch (origin) {
             case NATURAL -> 1.0;
-            case SPAWNER, NETHER_PORTAL -> FARM_FACTOR;
+            case SPAWNER, NETHER_PORTAL -> farmFactor();
             case SPAWN_EGG -> 0;
         };
     }
-}
+}

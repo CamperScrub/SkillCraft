@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.feedback;
 
+import com.camperscrub.skillcraft.config.SkillCraftConfig;
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.xp.XpAward;
@@ -27,14 +29,11 @@ public final class LevelUpFeedback implements XpListener {
     private final SkillPointRules pointRules;
     private final MilestoneFireworks fireworks;
     private final int maxLevel;
-    private final boolean announceMilestones;
 
-    public LevelUpFeedback(SkillPointRules pointRules, MilestoneFireworks fireworks, int maxLevel,
-                           boolean announceMilestones) {
+    public LevelUpFeedback(SkillPointRules pointRules, MilestoneFireworks fireworks, int maxLevel) {
         this.pointRules = pointRules;
         this.fireworks = fireworks;
         this.maxLevel = maxLevel;
-        this.announceMilestones = announceMilestones;
     }
 
     @Override
@@ -56,10 +55,13 @@ public final class LevelUpFeedback implements XpListener {
         if (player instanceof ServerPlayer serverPlayer) {
             showTitle(serverPlayer, award.skill(), milestone, mastery);
         }
-        fireworks.launch(player, award.skill(), milestone);
+        SkillCraftConfig.General general = Config.get().general;
+        if (general.milestoneFireworks) {
+            fireworks.launch(player, award.skill(), milestone);
+        }
 
         MinecraftServer server = player.level().getServer();
-        if (!announceMilestones || server == null) {
+        if (server == null || !(mastery ? general.masteryAnnouncements : general.milestoneAnnouncements)) {
             return;
         }
         Component name = player.getDisplayName().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD);

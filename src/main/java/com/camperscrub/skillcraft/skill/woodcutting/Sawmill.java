@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -32,7 +33,9 @@ import java.util.Optional;
  */
 public final class Sawmill {
 
-    public static final int PLANKS_PER_LOG = 5;
+    public static int planksPerLog() {
+        return Config.get().woodcutting.sawmillPlanksPerLog;
+    }
 
     private final TreeService trees;
     private final PlacedBlockTracker placedBlocks;
@@ -63,7 +66,7 @@ public final class Sawmill {
             ItemStack drop = drops.get(i);
             Optional<Item> plank = planksFor(level, drop.getItem());
             if (plank.isPresent()) {
-                drops.set(i, new ItemStack(plank.get(), drop.getCount() * PLANKS_PER_LOG));
+                drops.set(i, new ItemStack(plank.get(), drop.getCount() * planksPerLog()));
             }
         }
     }

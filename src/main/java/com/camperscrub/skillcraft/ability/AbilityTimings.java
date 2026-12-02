@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.ability;
 
+import com.camperscrub.skillcraft.config.Config;
 /**
  * Numbers shared by every super ability. Pure logic: no Minecraft classes.
  *
@@ -10,8 +11,14 @@ public final class AbilityTimings {
 
     public static final int UNLOCK_LEVEL = 50;
     public static final int TICKS_PER_SECOND = 20;
-    public static final int READIED_SECONDS = 4;
-    public static final int COOLDOWN_SECONDS = 240;
+
+    public static int readiedSeconds() {
+        return Config.get().abilities.readiedSeconds;
+    }
+
+    public static int cooldownSeconds() {
+        return Config.get().abilities.cooldownSeconds;
+    }
 
     private AbilityTimings() {
     }
@@ -53,4 +60,4 @@ public final class AbilityTimings {
     public static boolean improvedBetween(int oldLevel, int newLevel) {
         return oldLevel >= UNLOCK_LEVEL && steps(newLevel) > steps(oldLevel);
     }
-}
+}

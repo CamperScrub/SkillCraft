@@ -60,16 +60,16 @@ public final class DuelistPerks {
             float max = target.getMaxHealth();
             double multiplier = 1;
             int executioner = trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.EXECUTIONER);
-            if (executioner > 0 && health < max * SwordsmanshipNodes.EXECUTIONER_HEALTH) {
-                multiplier += executioner * SwordsmanshipNodes.EXECUTIONER_DAMAGE;
+            if (executioner > 0 && health < max * SwordsmanshipNodes.executionerHealth()) {
+                multiplier += executioner * SwordsmanshipNodes.executionerDamage();
             }
             if (trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.RIPOSTE) > 0 && hitMeRecently(player, target)) {
-                multiplier += SwordsmanshipNodes.RIPOSTE_DAMAGE;
+                multiplier += SwordsmanshipNodes.riposteDamage();
             }
             float result = damage * (float) multiplier;
             if (trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.LUNGE) > 0
-                    && health > max * SwordsmanshipNodes.LUNGE_HEALTH) {
-                result += (float) SwordsmanshipNodes.LUNGE_DAMAGE;
+                    && health > max * SwordsmanshipNodes.lungeHealth()) {
+                result += (float) SwordsmanshipNodes.lungeDamage();
             }
             return result;
         }).orElse(damage);
@@ -78,6 +78,6 @@ public final class DuelistPerks {
     private boolean hitMeRecently(ServerPlayer player, LivingEntity target) {
         Map<UUID, Long> attackers = hitBy.get(player.getUUID());
         Long at = attackers == null ? null : attackers.get(target.getUUID());
-        return at != null && now - at <= SwordsmanshipNodes.RIPOSTE_WINDOW_TICKS;
+        return at != null && now - at <= SwordsmanshipNodes.riposteWindowTicks();
     }
 }

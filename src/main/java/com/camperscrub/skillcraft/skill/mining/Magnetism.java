@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -15,7 +16,10 @@ import net.minecraft.world.entity.item.ItemEntity;
  */
 public final class Magnetism {
 
-    public static final double RADIUS = 6;
+    public static double radius() {
+        return Config.get().mining.magnetismRadius;
+    }
+
     private static final int EVERY_TICKS = 2;
 
     private final TreeService trees;
@@ -38,8 +42,8 @@ public final class Magnetism {
                 continue;
             }
             for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class,
-                    player.getBoundingBox().inflate(RADIUS),
-                    item -> item.isAlive() && item.getOwner() == null && item.distanceToSqr(player) <= RADIUS * RADIUS)) {
+                    player.getBoundingBox().inflate(radius()),
+                    item -> item.isAlive() && item.getOwner() == null && item.distanceToSqr(player) <= radius() * radius())) {
                 item.teleportTo(player.getX(), player.getY(), player.getZ());
                 item.setNoPickUpDelay(); // vanilla picks it up next tick, with the usual sound
             }

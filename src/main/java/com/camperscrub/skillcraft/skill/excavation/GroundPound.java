@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.feedback.ActionBar;
@@ -41,10 +42,21 @@ import java.util.UUID;
  */
 public final class GroundPound implements KeyActive {
 
-    public static final int RADIUS = 5;
-    public static final int DEPTH = 3;
-    public static final double RANGE = 20;
-    public static final long COOLDOWN_TICKS = KeyActiveInfo.GROUND_POUND.cooldownTicks();
+    public static int radius() {
+        return Config.get().excavation.groundPoundRadius;
+    }
+
+    public static int depth() {
+        return Config.get().excavation.groundPoundDepth;
+    }
+
+    public static double range() {
+        return Config.get().excavation.groundPoundRange;
+    }
+
+    public static long cooldownTicks() {
+        return KeyActiveInfo.GROUND_POUND.cooldownTicks();
+    }
 
     private final TreeService trees;
     private final ChainBreaker chain;
@@ -85,7 +97,7 @@ public final class GroundPound implements KeyActive {
                     AbilityTimings.minutesAndSeconds(seconds)).withStyle(ChatFormatting.RED));
             return;
         }
-        HitResult hit = player.pick(RANGE, 1.0f, false);
+        HitResult hit = player.pick(range(), 1.0f, false);
         if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) {
             actionBar.show(player, Component.translatable("skillcraft.active.no_target").withStyle(ChatFormatting.GRAY));
             return;
@@ -96,7 +108,7 @@ public final class GroundPound implements KeyActive {
             centre = centre.below(); // looking at grass or snow on top: pound the ground under it
         }
         List<BlockPos> targets = new ArrayList<>();
-        for (BlockPos pos : crater(centre, RADIUS, DEPTH)) {
+        for (BlockPos pos : crater(centre, radius(), depth())) {
             BlockState state = level.getBlockState(pos);
             if (state.is(ExcavationTags.GROUND_POUNDABLE) && !state.hasBlockEntity()
                     && !placedBlocks.isPlaced(level, pos)) {
@@ -107,7 +119,7 @@ public final class GroundPound implements KeyActive {
             actionBar.show(player, Component.translatable("skillcraft.active.no_target").withStyle(ChatFormatting.GRAY));
             return;
         }
-        cooldowns.start(player.getUUID(), now, COOLDOWN_TICKS);
+        cooldowns.start(player.getUUID(), now, cooldownTicks());
         slam(level, centre, level.getBlockState(centre));
         chain.breakAll(player, targets, held -> held.is(ItemTags.SHOVELS));
     }
@@ -117,7 +129,7 @@ public final class GroundPound implements KeyActive {
         Vec3 at = Vec3.atCenterOf(centre).add(0, 0.6, 0);
         if (!ground.isAir()) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y, at.z,
-                    120, RADIUS * 0.5, 0.3, RADIUS * 0.5, 0.2);
+                    120, radius() * 0.5, 0.3, radius() * 0.5, 0.2);
         }
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 3, 1.5, 0.2, 1.5, 0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.0f, 0.8f);

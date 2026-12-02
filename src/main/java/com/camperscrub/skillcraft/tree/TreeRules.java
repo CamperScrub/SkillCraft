@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.tree;
 
+import com.camperscrub.skillcraft.config.Config;
+
 import java.util.Map;
 import java.util.Optional;
 
@@ -10,10 +12,14 @@ import java.util.Optional;
 public final class TreeRules {
 
     /** A respec costs this many vanilla levels' worth of experience points (free in creative). */
-    public static final int RESPEC_LEVELS_WORTH = 30;
+    public static int respecLevelsWorth() {
+        return Config.get().general.respecLevelsWorth;
+    }
 
     /** What a respec costs in vanilla experience points: 30 levels' worth from zero, 1,395. */
-    public static final long RESPEC_XP_COST = VanillaXp.totalForLevel(RESPEC_LEVELS_WORTH);
+    public static long respecXpCost() {
+        return VanillaXp.totalForLevel(respecLevelsWorth());
+    }
 
     private final SkillPointRules pointRules;
 

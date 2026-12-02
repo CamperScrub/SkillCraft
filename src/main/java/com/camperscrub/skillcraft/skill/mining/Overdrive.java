@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
@@ -12,8 +13,14 @@ import com.camperscrub.skillcraft.tree.TreeService;
  */
 public final class Overdrive {
 
-    public static final long TICKS_PER_ORE = 10;
-    public static final long MAX_EXTRA_TICKS = 200;
+    /** Ticks per ore, from the config. */
+    public static long ticksPerOre() {
+        return Config.get().mining.overdriveTicksPerOre;
+    }
+
+    public static long maxExtraTicks() {
+        return Config.get().mining.overdriveMaxTicks;
+    }
 
     private Overdrive() {
     }
@@ -21,11 +28,11 @@ public final class Overdrive {
     public static AbilityExtender create(AbilityService abilities, SuperAbility superBreaker, TreeService trees,
                                          PlacedBlockTracker placedBlocks) {
         return new AbilityExtender(abilities, superBreaker, trees, MiningNodes.OVERDRIVE, MiningTags.MINING_YIELD,
-                TICKS_PER_ORE, MAX_EXTRA_TICKS, placedBlocks);
+                Overdrive::ticksPerOre, Overdrive::maxExtraTicks, placedBlocks);
     }
 
     /** Ticks one more ore adds when {@code alreadyAdded} have been added this activation. Pure logic. */
     public static long ticksToAdd(long alreadyAdded) {
-        return AbilityExtender.ticksToAdd(alreadyAdded, TICKS_PER_ORE, MAX_EXTRA_TICKS);
+        return AbilityExtender.ticksToAdd(alreadyAdded, ticksPerOre(), maxExtraTicks());
     }
 }

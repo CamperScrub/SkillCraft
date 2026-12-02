@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.feedback.ActionBar;
@@ -39,9 +40,17 @@ import java.util.UUID;
  */
 public final class Detonate implements KeyActive {
 
-    public static final int RADIUS = 4;
-    public static final double RANGE = 20;
-    public static final long COOLDOWN_TICKS = KeyActiveInfo.DETONATE.cooldownTicks();
+    public static int radius() {
+        return Config.get().mining.detonateRadius;
+    }
+
+    public static double range() {
+        return Config.get().mining.detonateRange;
+    }
+
+    public static long cooldownTicks() {
+        return KeyActiveInfo.DETONATE.cooldownTicks();
+    }
 
     private final TreeService trees;
     private final ChainBreaker chain;
@@ -82,7 +91,7 @@ public final class Detonate implements KeyActive {
                     AbilityTimings.minutesAndSeconds(seconds)).withStyle(ChatFormatting.RED));
             return;
         }
-        HitResult hit = player.pick(RANGE, 1.0f, false);
+        HitResult hit = player.pick(range(), 1.0f, false);
         if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) {
             actionBar.show(player, Component.translatable("skillcraft.active.no_target").withStyle(ChatFormatting.GRAY));
             return;
@@ -90,13 +99,13 @@ public final class Detonate implements KeyActive {
         ServerLevel level = player.level();
         BlockPos centre = blockHit.getBlockPos();
         List<BlockPos> targets = new ArrayList<>();
-        for (BlockPos pos : ball(centre, RADIUS)) {
+        for (BlockPos pos : ball(centre, radius())) {
             BlockState state = level.getBlockState(pos);
             if (state.is(MiningTags.DETONATABLE) && !state.hasBlockEntity() && !placedBlocks.isPlaced(level, pos)) {
                 targets.add(pos);
             }
         }
-        cooldowns.start(player.getUUID(), now, COOLDOWN_TICKS);
+        cooldowns.start(player.getUUID(), now, cooldownTicks());
         boom(level, centre);
         chain.breakAll(player, targets, held -> held.is(ItemTags.PICKAXES));
     }

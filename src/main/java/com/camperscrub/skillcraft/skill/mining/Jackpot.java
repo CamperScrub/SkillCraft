@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
@@ -20,8 +21,14 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class Jackpot implements YieldSource {
 
-    public static final double CHANCE = 0.05;
-    public static final double YIELD = 200;
+    public static double chance() {
+        return Config.get().mining.jackpotChance;
+    }
+
+    public static double yieldAmount() {
+        return Config.get().mining.jackpotYield;
+    }
+
     private static final ProcKey KEY = new ProcKey("jackpot", "ore");
 
     private final TreeService trees;
@@ -37,12 +44,12 @@ public final class Jackpot implements YieldSource {
     @Override
     public double yieldFor(ServerPlayer player, BlockState state) {
         if (!state.is(MiningTags.MINING_YIELD) || !trees.hasCapstone(player, Skill.MINING, MiningNodes.JACKPOT)
-                || !procs.roll(player.getUUID(), KEY, CHANCE)) {
+                || !procs.roll(player.getUUID(), KEY, chance())) {
             return 0;
         }
         actionBar.show(player, Component.translatable("skillcraft.mining.jackpot").withStyle(ChatFormatting.GOLD));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 0.8f);
-        return YIELD;
+        return yieldAmount();
     }
 }

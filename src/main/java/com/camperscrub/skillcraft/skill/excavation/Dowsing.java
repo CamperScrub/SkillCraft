@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.network.DowsingPayload;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.mining.OreSenseScan;
@@ -27,7 +28,10 @@ import java.util.UUID;
  */
 public final class Dowsing {
 
-    public static final int RADIUS = 16;
+    public static int radius() {
+        return Config.get().excavation.dowsingRadius;
+    }
+
     public static final int MAX_BLOCKS = 100;
     private static final int REFRESH_TICKS = 20;
 
@@ -65,9 +69,9 @@ public final class Dowsing {
         Level level = player.level();
         BlockPos centre = player.blockPosition();
         List<BlockPos> found = new ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-RADIUS, -RADIUS, -RADIUS),
-                centre.offset(RADIUS, RADIUS, RADIUS))) {
-            if (pos.distSqr(centre) <= (double) RADIUS * RADIUS
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-radius(), -radius(), -radius()),
+                centre.offset(radius(), radius(), radius()))) {
+            if (pos.distSqr(centre) <= (double) radius() * radius()
                     && level.getBlockState(pos).getBlock() instanceof BrushableBlock) {
                 found.add(pos.immutable());
             }

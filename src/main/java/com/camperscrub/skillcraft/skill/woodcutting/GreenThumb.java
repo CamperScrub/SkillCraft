@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -18,8 +19,14 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class GreenThumb {
 
-    public static final int RADIUS = 8;
-    public static final double FASTER_PER_RANK = 0.25;
+    public static int radius() {
+        return Config.get().woodcutting.greenThumbRadius;
+    }
+
+    public static double fasterPerRank() {
+        return Config.get().woodcutting.greenThumbFasterPerRank;
+    }
+
     private static final int EVERY_TICKS = 20;
     /** Vanilla's chance per game tick that a given block gets a random tick, at random tick speed 3. */
     private static final double VANILLA_TICK_CHANCE = 3.0 / 4096.0;
@@ -36,7 +43,7 @@ public final class GreenThumb {
 
     /** The chance each sapling gets a bonus random tick in one check, at a rank. Pure logic. */
     public static double bonusChance(int rank) {
-        return rank * FASTER_PER_RANK * VANILLA_TICK_CHANCE * EVERY_TICKS;
+        return rank * fasterPerRank() * VANILLA_TICK_CHANCE * EVERY_TICKS;
     }
 
     private void tick(MinecraftServer server) {
@@ -56,8 +63,8 @@ public final class GreenThumb {
 
     private static void boost(ServerLevel level, BlockPos centre, double chance) {
         RandomSource random = level.getRandom();
-        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-RADIUS, -RADIUS, -RADIUS),
-                centre.offset(RADIUS, RADIUS, RADIUS))) {
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-radius(), -radius(), -radius()),
+                centre.offset(radius(), radius(), radius()))) {
             if (!level.isLoaded(pos)) {
                 continue;
             }

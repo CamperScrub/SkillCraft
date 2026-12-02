@@ -47,7 +47,7 @@ public interface SuperAbility {
      */
     default Component improvement(int level) {
         return Component.translatable("skillcraft.ability.bonus_yield",
-                AbilityYield.YIELD_PER_STEP * AbilityTimings.steps(level));
+                AbilityYield.yieldPerStep() * AbilityTimings.steps(level));
     }
 
     /** Called once when the ability starts. */

@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
+import com.camperscrub.skillcraft.config.Config;
+
 /**
  * The ids of Swordsmanship's tree nodes and capstones (see {@code SkillTrees.SWORDSMANSHIP}), and
  * the numbers the simpler ones use. The bigger perks keep their numbers in their own class.
@@ -30,34 +32,90 @@ public final class SwordsmanshipNodes {
     public static final String BLOODRUSH = "bloodrush";
     public static final String WHIRLWIND = "whirlwind";
 
-    /** Crippling Cuts: bleeding targets move 20% slower. */
-    public static final double CRIPPLING_CUTS_SLOW = 0.2;
-    /** Exsanguinate: a bleed tick finishes off a mob below 15% health. */
-    public static final double EXSANGUINATE_HEALTH = 0.15;
-    public static final double DEEP_CUTS_CHANCE = 0.03;
-    public static final double OPEN_WOUNDS_DAMAGE = 0.2;
-    public static final double LINGERING_WOUNDS_LONGER = 0.5;
-    public static final double THIN_BLOOD_DAMAGE = 0.1;
-    public static final double HARDENED_BLADES_SAVE = 0.15;
-    public static final double KEEN_EDGE_CRIT = 0.05;
-    public static final double SWIFT_BLADE_SPEED = 0.03;
-    public static final double EXECUTIONER_DAMAGE = 0.05;
-    public static final double EXECUTIONER_HEALTH = 0.3;
-    public static final double RIPOSTE_DAMAGE = 0.15;
-    public static final long RIPOSTE_WINDOW_TICKS = 100;
-    public static final double LUNGE_DAMAGE = 2;
-    public static final double LUNGE_HEALTH = 0.8;
-    public static final int WIDE_SPREAD_TARGETS = 1;
-    public static final double WIDE_SPREAD_REACH = 1;
-    /** Bloodrush: +0.5 s per hit, up to +10 s per activation. */
-    public static final long BLOODRUSH_TICKS_PER_HIT = 10;
-    public static final long BLOODRUSH_MAX_TICKS = 200;
+    // Numbers from config/skillcraft.json, read fresh each time so /skillcraft reload applies.
+
+    public static double cripplingCutsSlow() {
+        return Config.get().swordsmanship.cripplingCutsSlow;
+    }
+
+    public static double exsanguinateHealth() {
+        return Config.get().swordsmanship.exsanguinateHealth;
+    }
+
+    public static double deepCutsChance() {
+        return Config.get().swordsmanship.deepCutsChancePerRank;
+    }
+
+    public static double openWoundsDamage() {
+        return Config.get().swordsmanship.openWoundsDamagePerRank;
+    }
+
+    public static double lingeringWoundsLonger() {
+        return Config.get().swordsmanship.lingeringWoundsLonger;
+    }
+
+    public static double thinBloodDamage() {
+        return Config.get().swordsmanship.thinBloodDamage;
+    }
+
+    public static double hardenedBladesSave() {
+        return Config.get().swordsmanship.hardenedBladesSavePerRank;
+    }
+
+    public static double keenEdgeCrit() {
+        return Config.get().swordsmanship.keenEdgeCritPerRank;
+    }
+
+    public static double swiftBladeSpeed() {
+        return Config.get().swordsmanship.swiftBladeSpeedPerRank;
+    }
+
+    public static double executionerDamage() {
+        return Config.get().swordsmanship.executionerDamagePerRank;
+    }
+
+    public static double executionerHealth() {
+        return Config.get().swordsmanship.executionerHealth;
+    }
+
+    public static double riposteDamage() {
+        return Config.get().swordsmanship.riposteDamage;
+    }
+
+    /** In ticks (the config has seconds). */
+    public static long riposteWindowTicks() {
+        return Config.get().swordsmanship.riposteWindowSeconds * 20L;
+    }
+
+    public static double lungeDamage() {
+        return Config.get().swordsmanship.lungeDamage;
+    }
+
+    public static double lungeHealth() {
+        return Config.get().swordsmanship.lungeHealth;
+    }
+
+    public static int wideSpreadTargets() {
+        return Config.get().swordsmanship.wideSpreadTargetsPerRank;
+    }
+
+    public static double wideSpreadReach() {
+        return Config.get().swordsmanship.wideSpreadReachPerRank;
+    }
+
+    public static long bloodrushTicksPerHit() {
+        return Config.get().swordsmanship.bloodrushTicksPerHit;
+    }
+
+    public static long bloodrushMaxTicks() {
+        return Config.get().swordsmanship.bloodrushMaxTicks;
+    }
 
     private SwordsmanshipNodes() {
     }
 
     /** How long a bleed lasts with or without Lingering Wounds. Pure logic. */
     public static long bleedDuration(boolean lingering) {
-        return lingering ? Math.round(Rupture.DURATION_TICKS * (1 + LINGERING_WOUNDS_LONGER)) : Rupture.DURATION_TICKS;
+        return lingering ? Math.round(Rupture.DURATION_TICKS * (1 + lingeringWoundsLonger())) : Rupture.DURATION_TICKS;
     }
 }

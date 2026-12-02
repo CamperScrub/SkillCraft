@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.perk.BlockXpBoost;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -13,7 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class Spelunker implements BlockXpBoost {
 
-    public static final double BONUS_PER_RANK = 0.20;
+    public static double bonusPerRank() {
+        return Config.get().mining.spelunkerXpPerRank;
+    }
 
     private final TreeService trees;
 
@@ -26,6 +29,6 @@ public final class Spelunker implements BlockXpBoost {
         if (!state.is(ConventionalBlockTags.ORES)) {
             return 1;
         }
-        return 1 + BONUS_PER_RANK * trees.rank(player, Skill.MINING, MiningNodes.SPELUNKER);
+        return 1 + bonusPerRank() * trees.rank(player, Skill.MINING, MiningNodes.SPELUNKER);
     }
 }

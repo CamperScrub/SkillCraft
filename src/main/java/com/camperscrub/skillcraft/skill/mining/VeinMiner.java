@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.ConnectedBlocks;
 import com.camperscrub.skillcraft.perk.ChainBreaker;
@@ -26,7 +27,9 @@ import java.util.List;
 public final class VeinMiner {
 
     /** Most ores broken at once, including the one mined. */
-    public static final int MAX_ORES = 32;
+    public static int maxOres() {
+        return Config.get().mining.veinMinerMaxOres;
+    }
 
     private final TreeService trees;
     private final VeinMinerKeys keys;
@@ -61,7 +64,7 @@ public final class VeinMiner {
         // The mined ore is already gone, so search from it as if it were still there.
         List<BlockPos> vein = ConnectedBlocks.find(pos, candidate -> candidate.equals(pos)
                 || (serverLevel.getBlockState(candidate).is(ore) && !placedBlocks.isPlaced(serverLevel, candidate)),
-                MAX_ORES);
+                maxOres());
         chain.breakAll(serverPlayer, vein.subList(1, vein.size()), held -> held.is(ItemTags.PICKAXES));
     }
 }

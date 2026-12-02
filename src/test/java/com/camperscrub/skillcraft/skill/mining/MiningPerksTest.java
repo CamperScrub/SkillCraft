@@ -33,7 +33,7 @@ class MiningPerksTest {
     @Test
     void detonateBallIsRoundAndNearestFirst() {
         BlockPos centre = new BlockPos(10, 64, 10);
-        List<BlockPos> ball = Detonate.ball(centre, Detonate.RADIUS);
+        List<BlockPos> ball = Detonate.ball(centre, Detonate.radius());
 
         assertEquals(centre, ball.getFirst());
         assertTrue(ball.contains(centre.offset(4, 0, 0)), "reaches 4 blocks along an axis");

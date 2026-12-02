@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
 /**
  * Sweep numbers. Pure logic: no Minecraft classes.
  *
@@ -21,7 +22,7 @@ public final class Sweep {
         if (level < UNLOCK_LEVEL) {
             return 0;
         }
-        return 10 * (1 + (level - UNLOCK_LEVEL) / 100);
+        return Config.get().passives.sweepBaseLogs + Config.get().passives.sweepLogsPerStep * ((level - UNLOCK_LEVEL) / 100);
     }
 
     /** True if a level-up from {@code oldLevel} to {@code newLevel} crosses level 400. */
@@ -33,4 +34,4 @@ public final class Sweep {
     public static boolean improvedBetween(int oldLevel, int newLevel) {
         return oldLevel >= UNLOCK_LEVEL && logsAtLevel(newLevel) > logsAtLevel(oldLevel);
     }
-}
+}

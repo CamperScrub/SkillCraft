@@ -1,7 +1,10 @@
 package com.camperscrub.skillcraft.client;
 
+import com.camperscrub.skillcraft.xp.ConfiguredXpCurve;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.network.ActiveCooldownPayload;
+import com.camperscrub.skillcraft.network.ConfigPayload;
 import com.camperscrub.skillcraft.perk.ActiveCooldownMirror;
 import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.ability.AbilityMirror;
@@ -41,7 +44,7 @@ public class SkillCraftClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         // Shared logic (later the server will send its curve settings instead of using the defaults)
-        XpCurve curve = new LinearTailXpCurve(LinearTailSettings.DEFAULTS);
+        XpCurve curve = new ConfiguredXpCurve();
         SkillPointRules pointRules = new SkillPointRules();
         TreeRules treeRules = new TreeRules(pointRules);
         XpChangeTracker tracker = new XpChangeTracker();
@@ -68,6 +71,10 @@ public class SkillCraftClient implements ClientModInitializer {
                 activeCooldowns.update(payload.active(), context.client().level.getGameTime(),
                         payload.ticksLeft(), payload.totalTicks()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> activeCooldowns.clear());
+        // The server's config, so screens and the client's break speed match it. Back to the
+        // defaults on leaving: the next server sends its own.
+        ClientPlayNetworking.registerGlobalReceiver(ConfigPayload.TYPE, (payload, context) -> Config.apply(payload.json()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Config.reset());
         new OreSenseRenderer().register();
         new DowsingRenderer().register();
         ParticleProviderRegistry.getInstance().register(SkillCraftParticles.BLOOD_DROP, BloodDropParticle.Provider::new);

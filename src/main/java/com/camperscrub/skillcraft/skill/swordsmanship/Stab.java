@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
+import com.camperscrub.skillcraft.config.Config;
 /**
  * Stab numbers. Pure logic: no Minecraft classes.
  *
@@ -16,7 +17,9 @@ public final class Stab {
     public static final int UNLOCK_LEVEL = 400;
 
     /** Players take three quarters of the bonus, to keep PvP fair. */
-    public static final double PLAYER_FACTOR = 0.75;
+    public static double playerFactor() {
+        return Config.get().passives.stabPlayerFactor;
+    }
 
     private Stab() {
     }
@@ -26,12 +29,12 @@ public final class Stab {
         if (level < UNLOCK_LEVEL) {
             return 0;
         }
-        return 1 + 0.5 * ((level - UNLOCK_LEVEL) / 100);
+        return Config.get().passives.stabBase + Config.get().passives.stabPerStep * ((level - UNLOCK_LEVEL) / 100);
     }
 
-    /** The bonus against players: {@link #bonusDamage} scaled by {@link #PLAYER_FACTOR}. */
+    /** The bonus against players: {@link #bonusDamage} scaled by {@link #playerFactor()}. */
     public static double bonusAgainstPlayers(int level) {
-        return bonusDamage(level) * PLAYER_FACTOR;
+        return bonusDamage(level) * playerFactor();
     }
 
     public static boolean unlockedBetween(int oldLevel, int newLevel) {
@@ -42,4 +45,4 @@ public final class Stab {
     public static boolean improvedBetween(int oldLevel, int newLevel) {
         return oldLevel >= UNLOCK_LEVEL && bonusDamage(newLevel) > bonusDamage(oldLevel);
     }
-}
+}

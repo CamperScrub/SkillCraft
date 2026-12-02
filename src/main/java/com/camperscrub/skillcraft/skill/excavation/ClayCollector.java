@@ -43,7 +43,7 @@ public final class ClayCollector {
         }
         int rank = trees.rank(found.get().player(), Skill.EXCAVATION, ExcavationNodes.CLAY_COLLECTOR);
         if (rank > 0) {
-            drops.add(new ItemStack(Items.CLAY_BALL, rank * ExcavationNodes.CLAY_COLLECTOR_BALLS));
+            drops.add(new ItemStack(Items.CLAY_BALL, rank * ExcavationNodes.clayCollectorBalls()));
         }
     }
 }

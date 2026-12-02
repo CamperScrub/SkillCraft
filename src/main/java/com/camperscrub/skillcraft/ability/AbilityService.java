@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.ability;
 
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,8 +32,13 @@ public final class AbilityService {
         long activatedAt = -1;
     }
 
-    private static final long READIED_TICKS = (long) AbilityTimings.READIED_SECONDS * AbilityTimings.TICKS_PER_SECOND;
-    private static final long COOLDOWN_TICKS = (long) AbilityTimings.COOLDOWN_SECONDS * AbilityTimings.TICKS_PER_SECOND;
+    private static long readiedTicks() {
+        return (long) AbilityTimings.readiedSeconds() * AbilityTimings.TICKS_PER_SECOND;
+    }
+
+    private static long cooldownTicks() {
+        return (long) AbilityTimings.cooldownSeconds() * AbilityTimings.TICKS_PER_SECOND;
+    }
 
     private final List<SuperAbility> abilities;
     private final SkillLevels levels;
@@ -65,7 +71,7 @@ public final class AbilityService {
         long now = now(player);
         switch (tracked.timer.phase(now)) {
             case READY -> {
-                tracked.timer.ready(now, READIED_TICKS);
+                tracked.timer.ready(now, readiedTicks());
                 changed(player, ability, tracked, now);
                 feedback.readied(player, ability);
             }
@@ -225,7 +231,7 @@ public final class AbilityService {
     }
 
     private long tunedCooldownTicks(ServerPlayer player, SuperAbility ability) {
-        return Math.round(COOLDOWN_TICKS * tuning.cooldownMultiplier(player, ability));
+        return Math.round(cooldownTicks() * tuning.cooldownMultiplier(player, ability));
     }
 
     private Optional<SuperAbility> abilityForHeldTool(ServerPlayer player) {

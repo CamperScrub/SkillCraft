@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.config.Config;
+
 /**
  * The ids of Woodcutting's tree nodes and capstones (see {@code SkillTrees.WOODCUTTING}), and the
  * numbers the simpler ones use. The bigger perks keep their numbers in their own class.
@@ -30,16 +32,39 @@ public final class WoodcuttingNodes {
     public static final String MUSHROOM_LOGGER = "mushroom_logger";
     public static final String SAWMILL = "sawmill";
 
-    public static final double BOUNTIFUL_LOGS_YIELD = 5;
-    public static final double TIMBER_YIELD = 50;
-    public static final double HARDENED_AXES_SAVE = 0.15;
-    public static final float SHARP_AXES_SPEED = 0.05f;
-    public static final int WIDER_SWEEP_LOGS = 10;
-    /** How far Forest Walker looks for the next tree, from any log of the one just felled. */
-    public static final int FOREST_WALKER_REACH = 5;
-    /** Momentum: +0.25 s per log, up to +10 s per activation. */
-    public static final long MOMENTUM_TICKS_PER_LOG = 5;
-    public static final long MOMENTUM_MAX_TICKS = 200;
+    // Numbers from config/skillcraft.json, read fresh each time so /skillcraft reload applies.
+
+    public static double bountifulLogsYield() {
+        return Config.get().woodcutting.bountifulLogsYieldPerRank;
+    }
+
+    public static double timberYield() {
+        return Config.get().woodcutting.timberYield;
+    }
+
+    public static double hardenedAxesSave() {
+        return Config.get().woodcutting.hardenedAxesSavePerRank;
+    }
+
+    public static double sharpAxesSpeed() {
+        return Config.get().woodcutting.sharpAxesSpeedPerRank;
+    }
+
+    public static int widerSweepLogs() {
+        return Config.get().woodcutting.widerSweepLogsPerRank;
+    }
+
+    public static int forestWalkerReach() {
+        return Config.get().woodcutting.forestWalkerReach;
+    }
+
+    public static long momentumTicksPerLog() {
+        return Config.get().woodcutting.momentumTicksPerLog;
+    }
+
+    public static long momentumMaxTicks() {
+        return Config.get().woodcutting.momentumMaxTicks;
+    }
 
     private WoodcuttingNodes() {
     }
