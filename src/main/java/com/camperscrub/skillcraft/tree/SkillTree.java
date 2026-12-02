@@ -109,8 +109,17 @@ public final class SkillTree {
         }
 
         public Builder node(String id, int minLevel, int maxRank, int costPerRank) {
+            return node(id, minLevel, maxRank, costPerRank, false);
+        }
+
+        /** A node the player can switch off and on again once bought, such as Sawmill. */
+        public Builder switchable(String id, int minLevel, int maxRank, int costPerRank) {
+            return node(id, minLevel, maxRank, costPerRank, true);
+        }
+
+        private Builder node(String id, int minLevel, int maxRank, int costPerRank, boolean switchable) {
             add(new TreeNode(id, branch(), minLevel, maxRank, costPerRank,
-                    Optional.ofNullable(previous), Optional.empty()));
+                    Optional.ofNullable(previous), Optional.empty(), switchable));
             previous = id;
             return this;
         }
@@ -118,8 +127,8 @@ public final class SkillTree {
         /** An either/or pair in one slot: same parent, same gate and cost, and each locks the other. */
         public Builder choice(String first, String second, int minLevel, int maxRank, int costPerRank) {
             Optional<String> parent = Optional.ofNullable(previous);
-            add(new TreeNode(first, branch(), minLevel, maxRank, costPerRank, parent, Optional.of(second)));
-            add(new TreeNode(second, branch(), minLevel, maxRank, costPerRank, parent, Optional.of(first)));
+            add(new TreeNode(first, branch(), minLevel, maxRank, costPerRank, parent, Optional.of(second), false));
+            add(new TreeNode(second, branch(), minLevel, maxRank, costPerRank, parent, Optional.of(first), false));
             previous = first; // a node below a choice needs either side (see TreeRules)
             return this;
         }

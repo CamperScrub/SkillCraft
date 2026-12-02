@@ -34,6 +34,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import static net.minecraft.commands.Commands.argument;
@@ -73,6 +74,9 @@ public final class SkillCraftCommand {
                                         .then(literal("buy")
                                                 .then(argument("node", StringArgumentType.word())
                                                         .suggests(this::suggestNodes).executes(this::buyNode)))
+                                        .then(literal("toggle")
+                                                .then(argument("node", StringArgumentType.word())
+                                                        .suggests(this::suggestSwitchable).executes(this::toggleNode)))
                                         .then(literal("respec").executes(this::respec))))));
     }
 
@@ -161,6 +165,21 @@ public final class SkillCraftCommand {
         return 0;
     }
 
+    private int toggleNode(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        Skill skill = skillArgument(context);
+        String nodeId = StringArgumentType.getString(context, "node");
+
+        Optional<Boolean> on = trees.toggle(player, skill, nodeId);
+        Component message = TreeMessages.toggle(skill, nodeId, on);
+        if (on.isPresent()) {
+            context.getSource().sendSuccess(() -> message, false);
+            return Command.SINGLE_SUCCESS;
+        }
+        context.getSource().sendFailure(message);
+        return 0;
+    }
+
     private int respec(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         Skill skill = skillArgument(context);
@@ -183,6 +202,16 @@ public final class SkillCraftCommand {
         return Skill.byId(id)
                 .map(skill -> SharedSuggestionProvider.suggest(
                         SkillTrees.of(skill).nodes().stream().map(TreeNode::id), builder))
+                .orElseGet(builder::buildFuture);
+    }
+
+    /** Suggests the nodes of the typed skill that can be switched off and on. */
+    private CompletableFuture<Suggestions> suggestSwitchable(CommandContext<CommandSourceStack> context,
+                                                             SuggestionsBuilder builder) {
+        String id = StringArgumentType.getString(context, "skill");
+        return Skill.byId(id)
+                .map(skill -> SharedSuggestionProvider.suggest(SkillTrees.of(skill).nodes().stream()
+                        .filter(TreeNode::switchable).map(TreeNode::id), builder))
                 .orElseGet(builder::buildFuture);
     }
 

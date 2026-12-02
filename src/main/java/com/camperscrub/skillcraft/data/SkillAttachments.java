@@ -72,6 +72,26 @@ public final class SkillAttachments {
                     .copyOnDeath()
                     .syncWith(TREES_SYNC_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+    // --- Switchable perks that are turned off ---
+
+    private static final Codec<PerkToggles> TOGGLES_SAVE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.STRING.listOf()
+                    .optionalFieldOf("off", List.of())
+                    .forGetter(toggles -> List.copyOf(toggles.off()))
+    ).apply(instance, off -> new PerkToggles(Set.copyOf(off))));
+
+    private static final StreamCodec<ByteBuf, PerkToggles> TOGGLES_SYNC_CODEC =
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())
+                    .map(off -> new PerkToggles(Set.copyOf(off)), toggles -> List.copyOf(toggles.off()));
+
+    public static final AttachmentType<PerkToggles> PERK_TOGGLES = AttachmentRegistry.create(
+            SkillCraft.id("perk_toggles"),
+            builder -> builder
+                    .initializer(() -> PerkToggles.EMPTY)
+                    .persistent(TOGGLES_SAVE_CODEC)
+                    .copyOnDeath()
+                    .syncWith(TOGGLES_SYNC_CODEC, AttachmentSyncPredicate.targetOnly()));
+
     // --- Placed blocks (per chunk, server only) ---
 
     private static final Codec<PlacedBlocks> PLACED_BLOCKS_CODEC = Codec.LONG.listOf().xmap(

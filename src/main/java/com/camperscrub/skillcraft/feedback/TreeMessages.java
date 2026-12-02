@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.Optional;
+
 /** The text shown after buying a node, a respec, or unlocking a capstone. */
 public final class TreeMessages {
 
@@ -59,6 +61,24 @@ public final class TreeMessages {
             case NOT_ENOUGH_LEVELS -> Component.translatable("skillcraft.tree.respec_cost",
                     TreeRules.RESPEC_LEVEL_COST).withStyle(ChatFormatting.RED);
         };
+    }
+
+    /**
+     * What happened after switching a perk: "Sawmill: on" in green or "Sawmill: off" in gray, or in
+     * red that it can't be switched. {@code on} is {@link TreeService#toggle}'s answer.
+     */
+    public static Component toggle(Skill skill, String nodeId, Optional<Boolean> on) {
+        SkillTree tree = SkillTrees.of(skill);
+        if (tree.node(nodeId).isEmpty()) {
+            return Component.translatable("skillcraft.tree.unknown", nodeId).withStyle(ChatFormatting.RED);
+        }
+        MutableComponent name = nodeName(tree, nodeId);
+        if (on.isEmpty()) {
+            return Component.translatable("skillcraft.tree.not_switchable", name).withStyle(ChatFormatting.RED);
+        }
+        return on.get()
+                ? Component.translatable("skillcraft.tree.switched_on", name).withStyle(ChatFormatting.GREEN)
+                : Component.translatable("skillcraft.tree.switched_off", name).withStyle(ChatFormatting.GRAY);
     }
 
     /** "✦ Vein Miner unlocked!" in gold. */

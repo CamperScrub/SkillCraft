@@ -87,7 +87,6 @@ public class SkillCraft implements ModInitializer {
         ChainBreaker chain = new ChainBreaker();
         BlockPlacedCallback.EVENT.register(placedBlocks::markPlaced);
         new PlacedBlockCleanup(placedBlocks).register();
-        new SweepHandler(levels, placedBlocks).register();
         new TreasureHunterHandler(List.of(
                 TreasureGround.of("farmland"), TreasureGround.of("forest_floor"), TreasureGround.of("desert"),
                 TreasureGround.of("riverbed"), TreasureGround.of("clay"), TreasureGround.of("swamp"),
@@ -113,6 +112,10 @@ public class SkillCraft implements ModInitializer {
         ProcRoller procs = new PseudoRandomProcRoller(ChanceSource.of(RandomSource.create()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> procs.forget(handler.getPlayer().getUUID()));
 
+        SweepHandler sweep = new SweepHandler(levels, trees, chain, placedBlocks, List.of(
+                new Replanter(trees), new GoldenHarvest(trees, procs)));
+        sweep.register();
+
         new SmeltersTouch(trees, placedBlocks).register(); // before Yield, so Yield copies the ingots
         new YieldDropHandler(List.of(
                 new LevelYield(Skill.MINING, MiningTags.MINING_YIELD, levels),        // Bountiful Veins
@@ -122,10 +125,14 @@ public class SkillCraft implements ModInitializer {
                         MiningTags.DEEPSLATE_ORES),
                 new Jackpot(trees, procs, actionBar),
                 new LevelYield(Skill.WOODCUTTING, WoodcuttingTags.WOODCUTTING_YIELD, levels), // Timber Yield
+                new NodeYield(trees, Skill.WOODCUTTING, WoodcuttingNodes.BOUNTIFUL_LOGS,
+                        WoodcuttingNodes.BOUNTIFUL_LOGS_YIELD, WoodcuttingTags.WOODCUTTING_YIELD),
+                new Timber(trees, sweep),
                 new AbilityYield(superBreaker, MiningTags.MINING_YIELD, abilities, levels),
                 new AbilityYield(lumberFrenzy, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels),
                 new AbilityYield(gigaDrillBreaker, ExcavationTags.EXCAVATION_YIELD, abilities, levels)
         ), new YieldRoller(procs), placedBlocks).register();
+        new Sawmill(trees, placedBlocks).register(); // after Yield, so Yield's extra logs become planks
         new LumberFrenzyOrbs(abilities, lumberFrenzy, placedBlocks, procs).register();
 
         new LuckyStrikeDropHandler(List.of(
@@ -139,7 +146,7 @@ public class SkillCraft implements ModInitializer {
         veinMinerKeys.register();
         new VeinMiner(trees, veinMinerKeys, chain, placedBlocks).register();
         new TunnelBore(abilities, superBreaker, trees, chain, placedBlocks).register();
-        new Overdrive(abilities, superBreaker, trees, placedBlocks).register();
+        Overdrive.create(abilities, superBreaker, trees, placedBlocks).register();
         new Magnetism(trees).register();
         new DeepDweller(abilities, superBreaker, trees).register();
         BlockXpBoosts.register(new Spelunker(trees));
@@ -148,8 +155,23 @@ public class SkillCraft implements ModInitializer {
         // Common code, so the client works out the same mining speed as the server.
         BreakSpeedBoosts.register(new NodeSpeedBoost(trees, Skill.MINING, MiningNodes.SWIFT_STRIKES,
                 MiningNodes.SWIFT_STRIKES_SPEED, ItemTags.PICKAXES, BlockTags.MINEABLE_WITH_PICKAXE));
+
+        // Woodcutting tree (Bountiful Logs, Timber! and Sawmill are with the drop handlers above,
+        // Wider Sweep, Forest Walker, Replanter and Golden Harvest are part of Sweep)
+        new LeafFall(trees, placedBlocks).register();
+        new LeafBonus(trees, placedBlocks).register();
+        new MushroomLogger(trees, chain, placedBlocks).register();
+        new GreenThumb(trees).register();
+        new AbilityExtender(abilities, lumberFrenzy, trees, WoodcuttingNodes.MOMENTUM, WoodcuttingTags.WOODCUTTING_YIELD,
+                WoodcuttingNodes.MOMENTUM_TICKS_PER_LOG, WoodcuttingNodes.MOMENTUM_MAX_TICKS, placedBlocks).register();
+        DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.WOODCUTTING, WoodcuttingNodes.HARDENED_AXES,
+                WoodcuttingNodes.HARDENED_AXES_SAVE, ItemTags.AXES));
+        BreakSpeedBoosts.register(new NodeSpeedBoost(trees, Skill.WOODCUTTING, WoodcuttingNodes.SHARP_AXES,
+                WoodcuttingNodes.SHARP_AXES_SPEED, ItemTags.AXES, BlockTags.MINEABLE_WITH_AXE));
+
         new KeyActiveService(List.of(
-                new Detonate(trees, chain, placedBlocks, actionBar)
+                new Detonate(trees, chain, placedBlocks, actionBar),
+                new Hurl(trees, sweep, placedBlocks, actionBar)
         )).register();
 
         new RuptureHandler(levels, procs, abilities, SuperAbilities.SERRATED_STRIKES).register();

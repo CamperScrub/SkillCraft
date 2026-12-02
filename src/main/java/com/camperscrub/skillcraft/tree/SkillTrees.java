@@ -50,7 +50,7 @@ public final class SkillTrees {
             .branch("forester")
             .node("green_thumb", 75, 2, 4)
             .node("mushroom_logger", 200, 1, 9)
-            .node("sawmill", 400, 1, 12)
+            .switchable("sawmill", 400, 1, 12)
             .build();
 
     public static final SkillTree EXCAVATION = SkillTree.builder(Skill.EXCAVATION)
@@ -67,7 +67,7 @@ public final class SkillTrees {
             .choice("momentum", "ground_pound", 400, 1, 12)
             .branch("utility")
             .node("rich_soil", 75, 3, 4)
-            .node("glassblower", 150, 1, 8)
+            .switchable("glassblower", 150, 1, 8)
             .node("clay_collector", 200, 2, 4)
             .node("path_maker", 300, 1, 8)
             .node("fossil_hunter", 600, 1, 10)

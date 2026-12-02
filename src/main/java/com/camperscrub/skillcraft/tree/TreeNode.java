@@ -14,9 +14,10 @@ import java.util.Optional;
  * @param parent      the node that must be owned first (the one above it in its branch), if any
  * @param excludes    the other side of an either/or pair, if this node is one: owning either
  *                    side locks the other until a respec
+ * @param switchable  true for a perk the player can turn off and on again (Sawmill, Glassblower)
  */
 public record TreeNode(String id, String branch, int minLevel, int maxRank, int costPerRank,
-                       Optional<String> parent, Optional<String> excludes) {
+                       Optional<String> parent, Optional<String> excludes, boolean switchable) {
 
     public TreeNode {
         if (maxRank < 1) throw new IllegalArgumentException("A node needs at least one rank: " + id);

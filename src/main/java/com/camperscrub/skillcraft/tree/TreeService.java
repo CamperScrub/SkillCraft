@@ -1,10 +1,13 @@
 package com.camperscrub.skillcraft.tree;
 
+import com.camperscrub.skillcraft.data.PerkToggles;
 import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.minecraft.world.entity.player.Player;
+
+import java.util.Optional;
 
 /**
  * Applies {@link TreeRules} to real players and saves the result. The attachment syncs itself to
@@ -62,6 +65,28 @@ public final class TreeService {
     /** Ranks owned in a node: 0 if not bought. */
     public int rank(Player player, Skill skill, String nodeId) {
         return treesOf(player).rank(skill, nodeId);
+    }
+
+    /** True if the player owns {@code nodeId} and hasn't switched it off (Sawmill, Glassblower). */
+    public boolean isOn(Player player, Skill skill, String nodeId) {
+        return rank(player, skill, nodeId) > 0
+                && player.getAttachedOrElse(SkillAttachments.PERK_TOGGLES, PerkToggles.EMPTY).isOn(skill, nodeId);
+    }
+
+    /**
+     * Switches an owned switchable perk the other way.
+     *
+     * @return the new state (true = on), or empty if it isn't switchable or isn't owned
+     */
+    public Optional<Boolean> toggle(Player player, Skill skill, String nodeId) {
+        boolean switchable = SkillTrees.of(skill).node(nodeId).map(TreeNode::switchable).orElse(false);
+        if (!switchable || rank(player, skill, nodeId) == 0) {
+            return Optional.empty();
+        }
+        PerkToggles toggles = player.getAttachedOrElse(SkillAttachments.PERK_TOGGLES, PerkToggles.EMPTY)
+                .flipped(skill, nodeId);
+        player.setAttached(SkillAttachments.PERK_TOGGLES, toggles);
+        return Optional.of(toggles.isOn(skill, nodeId));
     }
 
     /** True once the skill's level has reached the capstone's milestone. */
