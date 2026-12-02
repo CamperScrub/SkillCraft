@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Woodcutting's Replanter node: when a player brings a whole tree down, a free sapling of the same
+ * Woodcutting's Replanter node, which the player can switch off and on: when a player brings a whole tree down, a free sapling of the same
  * wood is planted where its lowest log stood, if it can grow there. Giant trees (dark oak, 2×2
  * spruce and jungle) get one sapling, so they come back as a normal-sized tree unless the player
  * plants three more.
@@ -35,7 +35,7 @@ public final class Replanter implements TreeFelledListener {
 
     @Override
     public void onFelled(ServerPlayer player, ServerLevel level, FelledTree tree) {
-        if (trees.rank(player, Skill.WOODCUTTING, WoodcuttingNodes.REPLANTER) == 0) {
+        if (!trees.isOn(player, Skill.WOODCUTTING, WoodcuttingNodes.REPLANTER)) {
             return;
         }
         BlockPos at = tree.base();

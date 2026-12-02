@@ -4,7 +4,6 @@ import com.camperscrub.skillcraft.perk.AbilityExtender;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeNode;
-import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -50,19 +49,16 @@ class WoodcuttingPerksTest {
     }
 
     @Test
-    void sawmillGivesFourPlanksPerLogPlusAQuarterOnAverage() {
-        RandomSource random = RandomSource.create(42);
-        int logs = 10_000;
-        int planks = Sawmill.planksFor(logs, random);
-        assertTrue(planks >= logs * 4 && planks <= logs * 5);
-        assertEquals(4.25, (double) planks / logs, 0.03);
+    void sawmillAlwaysGivesFivePlanksPerLog() {
+        assertEquals(5, Sawmill.PLANKS_PER_LOG);
     }
 
     @Test
-    void onlySawmillAndGlassblowerCanBeSwitched() {
+    void onlyReplanterSawmillAndGlassblowerCanBeSwitched() {
         for (Skill skill : Skill.values()) {
             for (TreeNode node : SkillTrees.of(skill).nodes()) {
-                boolean expected = node.id().equals("sawmill") || node.id().equals("glassblower");
+                boolean expected = node.id().equals("sawmill") || node.id().equals("glassblower")
+                        || node.id().equals("replanter");
                 assertEquals(expected, node.switchable(), node.id());
             }
         }

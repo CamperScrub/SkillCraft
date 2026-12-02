@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Client → server: "switch this perk the other way" (Sawmill, Glassblower). The server checks the
+ * Client → server: "switch this perk the other way" (Replanter, Sawmill, Glassblower). The server checks the
  * player owns it and that it can be switched.
  */
 public record TogglePerkPayload(String skillId, String nodeId) implements CustomPacketPayload {

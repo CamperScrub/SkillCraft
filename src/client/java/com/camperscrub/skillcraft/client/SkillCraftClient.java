@@ -112,7 +112,16 @@ public class SkillCraftClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, SkillCraft.id("xp_bar"), xpBar);
 
         // HUD: the held tool's ability, bottom-left
-        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, SkillCraft.id("ability"),
-                new AbilityHud(SuperAbilities.ALL, abilityMirror, curve, readyAbility, activeCooldowns, useActive));
+        AbilityHud abilityHud = new AbilityHud(SuperAbilities.ALL, abilityMirror, curve, readyAbility,
+                activeCooldowns, useActive);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, SkillCraft.id("ability"), abilityHud);
+        // Chat shares the bottom-left corner: lift it just clear of the ability HUD while that shows.
+        HudElementRegistry.replaceElement(VanillaHudElements.CHAT, original -> (graphics, deltaTracker) -> {
+            int lift = abilityHud.chatOffset();
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(0, -lift);
+            original.extractRenderState(graphics, deltaTracker);
+            graphics.pose().popMatrix();
+        });
     }
 }

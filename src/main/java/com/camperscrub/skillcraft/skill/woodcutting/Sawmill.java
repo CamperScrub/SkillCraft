@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -24,7 +23,7 @@ import java.util.Optional;
 
 /**
  * Woodcutting's Sawmill node, which the player can switch off and on: natural logs and stems
- * (Nether ones included) drop planks instead, 4 per log with a 25% chance of a 5th each.
+ * (Nether ones included) drop planks instead, 5 per log (one more than crafting gives).
  *
  * <p>Which planks a log makes comes from the crafting recipes, so it's data-driven: modded logs
  * and datapack recipes work, and anything with no planks recipe (mushroom blocks) drops normally.
@@ -33,8 +32,7 @@ import java.util.Optional;
  */
 public final class Sawmill {
 
-    public static final int PLANKS_PER_LOG = 4;
-    public static final double BONUS_PLANK_CHANCE = 0.25;
+    public static final int PLANKS_PER_LOG = 5;
 
     private final TreeService trees;
     private final PlacedBlockTracker placedBlocks;
@@ -65,20 +63,9 @@ public final class Sawmill {
             ItemStack drop = drops.get(i);
             Optional<Item> plank = planksFor(level, drop.getItem());
             if (plank.isPresent()) {
-                drops.set(i, new ItemStack(plank.get(), planksFor(drop.getCount(), level.getRandom())));
+                drops.set(i, new ItemStack(plank.get(), drop.getCount() * PLANKS_PER_LOG));
             }
         }
-    }
-
-    /** How many planks {@code logs} logs make: 4 each, plus a 25% chance of one more each. */
-    public static int planksFor(int logs, RandomSource random) {
-        int planks = logs * PLANKS_PER_LOG;
-        for (int i = 0; i < logs; i++) {
-            if (random.nextDouble() < BONUS_PLANK_CHANCE) {
-                planks++;
-            }
-        }
-        return planks;
     }
 
     private Optional<Item> planksFor(ServerLevel level, Item log) {

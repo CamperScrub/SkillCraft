@@ -37,7 +37,7 @@ public final class SkillTrees {
             .capstones("leaf_fall", "timber", "forest_walker", "mastery")
             .branch("lumberjack")
             .node("bountiful_logs", 30, 5, 3)
-            .node("replanter", 150, 1, 8)
+            .switchable("replanter", 150, 1, 8)
             .node("golden_harvest", 200, 3, 4)
             .choice("orchardist", "forager", 300, 1, 10)
             .branch("frenzy")

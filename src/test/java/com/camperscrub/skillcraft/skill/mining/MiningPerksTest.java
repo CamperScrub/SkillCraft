@@ -36,9 +36,13 @@ class MiningPerksTest {
         List<BlockPos> ball = Detonate.ball(centre, Detonate.RADIUS);
 
         assertEquals(centre, ball.getFirst());
-        assertTrue(ball.contains(centre.offset(3, 0, 0)), "reaches 3 blocks along an axis");
-        assertFalse(ball.contains(centre.offset(3, 3, 3)), "but not the cube's corners");
-        assertTrue(ball.size() > 100 && ball.size() < 343, "a ball, not a 7×7×7 cube: " + ball.size());
+        assertTrue(ball.contains(centre.offset(4, 0, 0)), "reaches 4 blocks along an axis");
+        assertTrue(ball.contains(centre.offset(4, 2, 0)), "with a full face, not a single block sticking out");
+        assertFalse(ball.contains(centre.offset(3, 3, 2)), "and round at the corners");
+        for (BlockPos pos : ball) {
+            assertTrue(pos.distSqr(centre) <= 4.5 * 4.5, "nothing past 4.5 blocks");
+        }
+        assertTrue(ball.size() > 200 && ball.size() < 729, "a ball, not a 9×9×9 cube: " + ball.size());
         for (int i = 1; i < ball.size(); i++) {
             assertTrue(ball.get(i - 1).distSqr(centre) <= ball.get(i).distSqr(centre));
         }

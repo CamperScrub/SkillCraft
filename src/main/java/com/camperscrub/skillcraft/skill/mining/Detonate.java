@@ -32,14 +32,14 @@ import java.util.UUID;
 
 /**
  * Mining's Detonate node (an either/or with Overdrive). Press the active key (V) with a pickaxe to
- * blow up a 3-block-radius ball where you're looking, up to 20 blocks away. Only blocks in
+ * blow up a 4-block-radius ball where you're looking, up to 20 blocks away. Only blocks in
  * {@code skillcraft:detonatable} break, never ones a player placed or ones with contents, and the
  * blast hurts no one. Every block breaks through {@link ChainBreaker}, so it drops and gives XP as
  * if mined (it costs pickaxe durability too). 60 seconds between uses.
  */
 public final class Detonate implements KeyActive {
 
-    public static final int RADIUS = 3;
+    public static final int RADIUS = 4;
     public static final double RANGE = 20;
     public static final long COOLDOWN_TICKS = KeyActiveInfo.DETONATE.cooldownTicks();
 

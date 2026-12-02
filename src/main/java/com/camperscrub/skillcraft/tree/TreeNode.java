@@ -14,7 +14,7 @@ import java.util.Optional;
  * @param parent      the node that must be owned first (the one above it in its branch), if any
  * @param excludes    the other side of an either/or pair, if this node is one: owning either
  *                    side locks the other until a respec
- * @param switchable  true for a perk the player can turn off and on again (Sawmill, Glassblower)
+ * @param switchable  true for a perk the player can turn off and on again (Replanter, Sawmill, Glassblower)
  */
 public record TreeNode(String id, String branch, int minLevel, int maxRank, int costPerRank,
                        Optional<String> parent, Optional<String> excludes, boolean switchable) {

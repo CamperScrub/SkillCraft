@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Which switchable perks (Sawmill, Glassblower) a player has turned off. Perks are on unless
+ * Which switchable perks (Replanter, Sawmill, Glassblower) a player has turned off. Perks are on unless
  * listed, so buying one turns it on. Stored as "skill:node" keys. Immutable.
  */
 public record PerkToggles(Set<String> off) {

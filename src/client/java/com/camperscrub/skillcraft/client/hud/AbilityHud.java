@@ -19,11 +19,15 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import java.util.Map;
+import net.minecraft.world.item.Items;
+import com.camperscrub.skillcraft.skill.Skill;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +37,8 @@ import java.util.Optional;
  * Ready shows "Press R"; Readied makes the slot glow; Active drains a bar; Cooldown greys out and
  * refills the bar and slot. Hidden if the held item has no ability or it isn't unlocked yet.
  *
- * <p>Above it, the tool's V perk if the player owns it, with its cooldown.
+ * <p>Above it, the tool's V perk if the player owns it, with its cooldown. Hidden while the chat
+ * box is open; otherwise chat is moved up just enough to clear it (see {@link #chatOffset()}).
  */
 public final class AbilityHud implements HudElement {
 
@@ -54,7 +59,6 @@ public final class AbilityHud implements HudElement {
     private static final int BEVEL_LIGHT = 0xFF8B8B8B;
     private static final int BEVEL_DARK = 0xFF555555;
 
-    private static final int GREEN = 0x55FF55;
     private static final int PERK_GAP = 4;
 
     private final List<SuperAbility> abilities;
@@ -63,6 +67,8 @@ public final class AbilityHud implements HudElement {
     private final KeyMapping readyKey;
     private final ActiveCooldownMirror activeCooldowns;
     private final KeyMapping activeKey;
+    /** How far up from the bottom of the screen this frame's HUD reaches: 0 when hidden. */
+    private int reach;
 
     public AbilityHud(List<SuperAbility> abilities, AbilityMirror mirror, XpCurve curve, KeyMapping readyKey,
                       ActiveCooldownMirror activeCooldowns, KeyMapping activeKey) {
@@ -74,12 +80,23 @@ public final class AbilityHud implements HudElement {
         this.activeKey = activeKey;
     }
 
+    /**
+     * How many pixels the chat must move up so it doesn't overlap this frame's HUD (vanilla draws
+     * chat upwards from 40 pixels above the bottom of the screen). 0 when the HUD is hidden.
+     */
+    public int chatOffset() {
+        return Math.max(0, reach + 2 - VANILLA_CHAT_BOTTOM);
+    }
+
+    private static final int VANILLA_CHAT_BOTTOM = 40;
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        reach = 0;
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
-        if (player == null) {
-            return;
+        if (player == null || client.gui.screen() instanceof ChatScreen) {
+            return; // the chat box uses this corner while it's open
         }
         ItemStack held = player.getMainHandItem();
         Optional<SuperAbility> found = abilities.stream().filter(ability -> ability.isTool(held)).findFirst();
@@ -99,41 +116,84 @@ public final class AbilityHud implements HudElement {
         int top = graphics.guiHeight() - MARGIN - SLOT;
         drawSlot(graphics, held, status, palette, left, top, now);
         drawText(graphics, client.font, ability, status, palette, left + SLOT + TEXT_GAP, top);
-        drawKeyActive(graphics, client.font, player, held, palette, left, top - PERK_GAP - 12, now);
+        reach = MARGIN + SLOT;
+        if (drawKeyActive(graphics, client.font, player, held, palette, left, top - PERK_GAP - SLOT, now)) {
+            reach += PERK_GAP + SLOT;
+        }
     }
 
+    /** The V perk's slot shows the wooden version of its tool, so it reads apart from the ability above it. */
+    private static final Map<Skill, ItemStack> PERK_ICONS = Map.of(
+            Skill.MINING, new ItemStack(Items.WOODEN_PICKAXE),
+            Skill.WOODCUTTING, new ItemStack(Items.WOODEN_AXE),
+            Skill.EXCAVATION, new ItemStack(Items.WOODEN_SHOVEL),
+            Skill.SWORDSMANSHIP, new ItemStack(Items.WOODEN_SWORD));
+
     /**
-     * The held tool's V perk (Detonate, Hurl, Ground Pound or Whirlwind), if the player owns it:
-     * "[V] Detonate Ready" in green, or its name, the time left and a grey bar refilling.
+     * The held tool's V perk (Detonate, Hurl, Ground Pound or Whirlwind), if the player owns it,
+     * drawn like the super ability: a slot with a wooden tool, the name, then "Press V" when ready
+     * or the time left and a grey bar refilling while it cools down.
+     *
+     * @return true if it was drawn
      */
-    private void drawKeyActive(GuiGraphicsExtractor graphics, Font font, LocalPlayer player, ItemStack held,
-                               SkillPalette palette, int left, int top, long now) {
+    private boolean drawKeyActive(GuiGraphicsExtractor graphics, Font font, LocalPlayer player, ItemStack held,
+                                  SkillPalette palette, int left, int top, long now) {
         Optional<KeyActiveInfo> found = KeyActiveInfo.ALL.stream().filter(info -> held.is(info.tools())).findFirst();
         if (found.isEmpty()) {
-            return;
+            return false;
         }
         KeyActiveInfo info = found.get();
         PlayerTrees trees = player.getAttachedOrElse(SkillAttachments.PLAYER_TREES, PlayerTrees.EMPTY);
         if (trees.rank(info.skill(), info.node()) == 0) {
-            return;
+            return false;
         }
         long ticksLeft = activeCooldowns.ticksLeft(info.key(), now);
-        MutableComponent line = Component.literal("[").withColor(GREY)
-                .append(activeKey.getTranslatedKeyMessage().copy().withColor(KEY_YELLOW))
-                .append(Component.literal("] ").withColor(GREY))
-                .append(Component.translatable(SkillTrees.of(info.skill()).translationKey(info.node()))
-                        .withColor(ticksLeft > 0 ? GREY : WHITE));
-        if (ticksLeft > 0) {
+        boolean cooling = ticksLeft > 0;
+        float refilled = activeCooldowns.refilled(info.key(), now);
+
+        // The slot, as the ability's: dimmed and filling back up while it cools down
+        drawFrame(graphics, left, top);
+        int iconLeft = left + ICON_INSET;
+        int iconTop = top + ICON_INSET;
+        graphics.item(PERK_ICONS.get(info.skill()), iconLeft, iconTop);
+        if (cooling) {
+            graphics.nextStratum();
+            graphics.fill(iconLeft, iconTop, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x70303030);
+            int filled = Math.round(ICON_SIZE * refilled);
+            graphics.fill(iconLeft, iconTop + ICON_SIZE - filled, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x60FFFFFF);
+        }
+
+        // Line 1: the name, then the time left while it cools down
+        int x = left + SLOT + TEXT_GAP;
+        MutableComponent line = Component.translatable(SkillTrees.of(info.skill()).translationKey(info.node()))
+                .withColor(cooling ? GREY : WHITE);
+        if (cooling) {
             long seconds = Math.ceilDiv(ticksLeft, AbilityTimings.TICKS_PER_SECOND);
             line.append(Component.literal(" " + AbilityTimings.minutesAndSeconds(seconds)).withColor(PALE));
+        }
+        graphics.text(font, line, x, top + 2, HudBar.argb(WHITE, 255), true);
+
+        // Line 2: the key to press, or the cooldown bar
+        if (cooling) {
+            HudBar.draw(graphics, x, top + 14, BAR_WIDTH, BAR_HEIGHT, refilled, HudBar.Colours.GREY, 255);
         } else {
-            line.append(Component.literal(" ").append(Component.translatable("skillcraft.hud.ready")).withColor(GREEN));
+            graphics.text(font, Component.translatable("skillcraft.hud.press",
+                            activeKey.getTranslatedKeyMessage().copy().withColor(KEY_YELLOW)).withColor(GREY),
+                    x, top + 12, HudBar.argb(WHITE, 255), true);
         }
-        graphics.text(font, line, left, top, HudBar.argb(WHITE, 255), true);
-        if (ticksLeft > 0) {
-            HudBar.draw(graphics, left, top + 10, SLOT + TEXT_GAP + BAR_WIDTH, 2,
-                    activeCooldowns.refilled(info.key(), now), HudBar.Colours.GREY, 255);
-        }
+        return true;
+    }
+
+    /** A hotbar-style slot: black frame, grey fill and a bevel. */
+    private static void drawFrame(GuiGraphicsExtractor graphics, int left, int top) {
+        int right = left + SLOT;
+        int bottom = top + SLOT;
+        graphics.fill(left, top, right, bottom, FRAME);
+        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, SLOT_FILL);
+        graphics.fill(left + 1, top + 1, right - 1, top + 2, BEVEL_LIGHT);
+        graphics.fill(left + 1, top + 1, left + 2, bottom - 1, BEVEL_LIGHT);
+        graphics.fill(left + 1, bottom - 2, right - 1, bottom - 1, BEVEL_DARK);
+        graphics.fill(right - 2, top + 1, right - 1, bottom - 1, BEVEL_DARK);
     }
 
     private static void drawSlot(GuiGraphicsExtractor graphics, ItemStack held, AbilityMirror.Status status,
@@ -146,12 +206,7 @@ public final class AbilityHud implements HudElement {
             float pulse = 0.5f + 0.5f * Mth.sin(now * 0.3);
             graphics.fill(left - 2, top - 2, right + 2, bottom + 2, HudBar.argb(palette.fill(), 60 + Math.round(110 * pulse)));
         }
-        graphics.fill(left, top, right, bottom, FRAME);
-        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, SLOT_FILL);
-        graphics.fill(left + 1, top + 1, right - 1, top + 2, BEVEL_LIGHT);
-        graphics.fill(left + 1, top + 1, left + 2, bottom - 1, BEVEL_LIGHT);
-        graphics.fill(left + 1, bottom - 2, right - 1, bottom - 1, BEVEL_DARK);
-        graphics.fill(right - 2, top + 1, right - 1, bottom - 1, BEVEL_DARK);
+        drawFrame(graphics, left, top);
         if (phase == AbilityPhase.READIED || phase == AbilityPhase.ACTIVE) {
             graphics.outline(left + 1, top + 1, SLOT - 2, SLOT - 2, HudBar.argb(palette.fill(), 255));
         }

@@ -53,7 +53,7 @@ import java.util.Optional;
  *   its value now and its next step, and the super ability.</li>
  *   <li><b>Skill tree</b>: points, the milestone track, one column per branch, and the respec
  *   buttons. Click a node to line up its next rank and right-click to take one back; nothing is
- *   bought until Confirm. Right-clicking an owned switchable perk (Sawmill, Glassblower) with
+ *   bought until Confirm. Right-clicking an owned switchable perk (Replanter, Sawmill, Glassblower) with
  *   nothing lined up on it switches it off or on. The server checks everything; this page only shows
  *   what the synced data says.</li>
  * </ul>
@@ -518,7 +518,7 @@ public final class SkillScreen extends Screen {
         if (node.excludes().isPresent()) {
             graphics.fill(x + 2, y + 4, x + 4, bottom - 4, PURPLE); // one side of an either/or pair
         }
-        // One line: the name, then the rank (or On/Off for an owned Sawmill or Glassblower) on the right.
+        // One line: the name, then the rank (or On/Off for an owned switchable perk (Replanter, Sawmill, Glassblower)) on the right.
         // The cost per rank is in the tooltip.
         String rankText;
         int rankColour;
@@ -627,7 +627,7 @@ public final class SkillScreen extends Screen {
                 // Line a rank up; nothing is bought until Confirm.
                 done = draft.add(node.id(), owned, level()).ok();
             } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
-                // Take back a lined-up rank; with none lined up, switch an owned Sawmill or Glassblower.
+                // Take back a lined-up rank; with none lined up, switch an owned switchable perk (Replanter, Sawmill, Glassblower).
                 done = draft.remove(node.id(), owned, level());
                 if (!done && node.switchable() && owned.getOrDefault(node.id(), 0) > 0) {
                     ClientPlayNetworking.send(new TogglePerkPayload(skill.id(), node.id()));

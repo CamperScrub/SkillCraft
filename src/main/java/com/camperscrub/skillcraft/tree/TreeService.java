@@ -69,7 +69,7 @@ public final class TreeService {
         return treesOf(player).rank(skill, nodeId);
     }
 
-    /** True if the player owns {@code nodeId} and hasn't switched it off (Sawmill, Glassblower). */
+    /** True if the player owns {@code nodeId} and hasn't switched it off (Replanter, Sawmill, Glassblower). */
     public boolean isOn(Player player, Skill skill, String nodeId) {
         return rank(player, skill, nodeId) > 0
                 && player.getAttachedOrElse(SkillAttachments.PERK_TOGGLES, PerkToggles.EMPTY).isOn(skill, nodeId);
