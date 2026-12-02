@@ -11,7 +11,8 @@
     "LivingEntityMixin",
     "BlockMixin",
     "ItemStackMixin",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "BrushableBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -45,10 +45,19 @@ public final class RefinedFinds {
      * chance is 0, so nothing ever hits.
      */
     public static Optional<TreasureTier> secondFind(TreasureTier first, int level, ChanceSource random) {
-        if (random.nextDouble() >= secondFindChance(level)) {
+        return secondFind(first, secondFindChance(level), upgradeChance(level), random);
+    }
+
+    /**
+     * Rolls Refined Finds with chances already worked out (tree nodes such as Keen Eye and Buried
+     * Riches change the second find chance). The upgrade is only rolled when there is a second find.
+     */
+    public static Optional<TreasureTier> secondFind(TreasureTier first, double secondFindChance, double upgradeChance,
+                                                    ChanceSource random) {
+        if (random.nextDouble() >= secondFindChance) {
             return Optional.empty();
         }
-        boolean upgraded = random.nextDouble() < upgradeChance(level);
+        boolean upgraded = random.nextDouble() < upgradeChance;
         return Optional.of(upgraded ? first.next() : first);
     }
 

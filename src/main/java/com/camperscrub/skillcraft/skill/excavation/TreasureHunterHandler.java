@@ -7,6 +7,7 @@ import com.camperscrub.skillcraft.xp.SkillLevels;
 import com.camperscrub.skillcraft.xp.XpService;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
@@ -33,6 +34,9 @@ import java.util.Optional;
  * from its kind of ground. A find drops one item from that ground's table for the tier, gives
  * that tier's Excavation XP, and drops vanilla XP orbs. From level 400, Refined Finds can add a
  * second item, possibly one tier higher.
+ *
+ * <p>Tree nodes plug in through the constructor: Treasure Find sources (Treasure Sense), second
+ * find modifiers (Keen Eye, Buried Riches) and table swaps (Gold Digger, Fossil Hunter).
  */
 public final class TreasureHunterHandler {
 
@@ -43,12 +47,17 @@ public final class TreasureHunterHandler {
     private final PlacedBlockTracker placedBlocks;
     private final TreasureFeedback feedback;
     private final ChanceSource random;
+    private final List<SecondFindModifier> secondFindModifiers;
+    private final List<TreasureTableSwap> tableSwaps;
 
-    public TreasureHunterHandler(List<TreasureGround> grounds, List<TreasureFindSource> treasureFind, SkillLevels levels,
-                                 XpService xp, PlacedBlockTracker placedBlocks, TreasureFeedback feedback,
-                                 ChanceSource random) {
+    public TreasureHunterHandler(List<TreasureGround> grounds, List<TreasureFindSource> treasureFind,
+                                 List<SecondFindModifier> secondFindModifiers, List<TreasureTableSwap> tableSwaps,
+                                 SkillLevels levels, XpService xp, PlacedBlockTracker placedBlocks,
+                                 TreasureFeedback feedback, ChanceSource random) {
         this.grounds = List.copyOf(grounds);
         this.treasureFind = List.copyOf(treasureFind);
+        this.secondFindModifiers = List.copyOf(secondFindModifiers);
+        this.tableSwaps = List.copyOf(tableSwaps);
         this.levels = levels;
         this.xp = xp;
         this.placedBlocks = placedBlocks;
@@ -85,7 +94,12 @@ public final class TreasureHunterHandler {
     private void find(ServerLevel level, ServerPlayer player, BlockPos pos, TreasureGround ground,
                       TreasureTier tier, int excavation) {
         feedback.found(level, player, pos, tier, drop(level, player, pos, ground, tier));
-        RefinedFinds.secondFind(tier, excavation, random).ifPresent(second -> {
+        double secondChance = RefinedFinds.secondFindChance(excavation);
+        for (SecondFindModifier modifier : secondFindModifiers) {
+            secondChance = modifier.modify(player, secondChance);
+        }
+        secondChance = Math.min(secondChance, 1);
+        RefinedFinds.secondFind(tier, secondChance, RefinedFinds.upgradeChance(excavation), random).ifPresent(second -> {
             List<ItemStack> items = drop(level, player, pos, ground, second);
             if (second == TreasureTier.MYTHIC) {
                 feedback.mythic(level, player, pos, items);
@@ -103,7 +117,15 @@ public final class TreasureHunterHandler {
      */
     public List<ItemStack> drop(ServerLevel level, ServerPlayer player, BlockPos pos, TreasureGround ground,
                                 TreasureTier tier) {
-        LootTable table = level.getServer().reloadableRegistries().getLootTable(ground.lootTable(tier));
+        ResourceKey<LootTable> tableKey = ground.lootTable(tier);
+        for (TreasureTableSwap swap : tableSwaps) {
+            Optional<ResourceKey<LootTable>> swapped = swap.tableFor(player, tier, level.getRandom());
+            if (swapped.isPresent()) {
+                tableKey = swapped.get();
+                break;
+            }
+        }
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(tableKey);
         LootParams params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
                 .withOptionalParameter(LootContextParams.THIS_ENTITY, player)

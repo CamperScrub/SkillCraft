@@ -44,6 +44,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Set;
 
 public class SkillCraft implements ModInitializer {
     public static final String MOD_ID = "skillcraft";
@@ -91,8 +92,21 @@ public class SkillCraft implements ModInitializer {
                 TreasureGround.of("farmland"), TreasureGround.of("forest_floor"), TreasureGround.of("desert"),
                 TreasureGround.of("riverbed"), TreasureGround.of("clay"), TreasureGround.of("swamp"),
                 TreasureGround.of("nether")
-        ), List.of(player -> abilities.isActive(player, gigaDrillBreaker) ? GigaDrillBreaker.TREASURE_FIND : 0),
-                levels, xpService, placedBlocks, new TreasureFeedback(actionBar),
+        ), List.of(
+                player -> abilities.isActive(player, gigaDrillBreaker) ? GigaDrillBreaker.TREASURE_FIND : 0,
+                player -> trees.rank(player, Skill.EXCAVATION, ExcavationNodes.TREASURE_SENSE)
+                        * ExcavationNodes.TREASURE_SENSE_FIND
+        ), List.of(
+                // Keen Eye adds, then Buried Riches doubles the total during Giga Drill Breaker.
+                (player, chance) -> chance + trees.rank(player, Skill.EXCAVATION, ExcavationNodes.KEEN_EYE)
+                        * ExcavationNodes.KEEN_EYE_SECOND_FIND,
+                (player, chance) -> abilities.isActive(player, gigaDrillBreaker)
+                        && trees.hasCapstone(player, Skill.EXCAVATION, ExcavationNodes.BURIED_RICHES)
+                        ? chance * ExcavationNodes.BURIED_RICHES_MULTIPLIER : chance
+        ), List.of(
+                TreasureTableSwap.of(trees, ExcavationNodes.GOLD_DIGGER, Set.of(TreasureTier.COMMON, TreasureTier.UNCOMMON)),
+                TreasureTableSwap.of(trees, ExcavationNodes.FOSSIL_HUNTER, Set.of(TreasureTier.COMMON))
+        ), levels, xpService, placedBlocks, new TreasureFeedback(actionBar),
                 ChanceSource.of(RandomSource.create())).register();
         new PlacedBlockPistonHandler(placedBlocks).register();
         new OreSense(abilities, superBreaker, placedBlocks,
@@ -117,6 +131,8 @@ public class SkillCraft implements ModInitializer {
         sweep.register();
 
         new SmeltersTouch(trees, placedBlocks).register(); // before Yield, so Yield copies the ingots
+        new Glassblower(trees, placedBlocks).register();   // before Yield, so Yield copies the glass
+        new ClayCollector(trees, placedBlocks).register(); // before Yield, so Yield copies the extra balls
         new YieldDropHandler(List.of(
                 new LevelYield(Skill.MINING, MiningTags.MINING_YIELD, levels),        // Bountiful Veins
                 new NodeYield(trees, Skill.MINING, MiningNodes.RICH_VEINS, MiningNodes.RICH_VEINS_YIELD, MiningTags.MINING_YIELD),
@@ -130,7 +146,11 @@ public class SkillCraft implements ModInitializer {
                 new Timber(trees, sweep),
                 new AbilityYield(superBreaker, MiningTags.MINING_YIELD, abilities, levels),
                 new AbilityYield(lumberFrenzy, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels),
-                new AbilityYield(gigaDrillBreaker, ExcavationTags.EXCAVATION_YIELD, abilities, levels)
+                new AbilityYield(gigaDrillBreaker, ExcavationTags.EXCAVATION_YIELD, abilities, levels),
+                new NodeYield(trees, Skill.EXCAVATION, ExcavationNodes.RICH_SOIL, ExcavationNodes.RICH_SOIL_YIELD,
+                        ExcavationTags.EXCAVATION_YIELD),
+                new ActiveNodeYield(abilities, gigaDrillBreaker, trees, ExcavationNodes.POWER_DIG,
+                        ExcavationNodes.POWER_DIG_YIELD, ExcavationTags.EXCAVATION_YIELD)
         ), new YieldRoller(procs), placedBlocks).register();
         new Sawmill(trees, placedBlocks).register(); // after Yield, so Yield's extra logs become planks
         new LumberFrenzyOrbs(abilities, lumberFrenzy, placedBlocks, procs).register();
@@ -169,9 +189,23 @@ public class SkillCraft implements ModInitializer {
         BreakSpeedBoosts.register(new NodeSpeedBoost(trees, Skill.WOODCUTTING, WoodcuttingNodes.SHARP_AXES,
                 WoodcuttingNodes.SHARP_AXES_SPEED, ItemTags.AXES, BlockTags.MINEABLE_WITH_AXE));
 
+
+        // Excavation tree (Treasure Sense, Keen Eye, Buried Riches, Gold Digger and Fossil Hunter are
+        // part of Treasure Hunter; Rich Soil, Power Dig, Glassblower and Clay Collector are with the
+        // drop handlers above)
+        new Dowsing(trees).register();
+        new WideDig(abilities, gigaDrillBreaker, trees, chain, placedBlocks).register();
+        new PathMaker(trees).register();
+        Archaeologist.install(trees);
+        new AbilityExtender(abilities, gigaDrillBreaker, trees, ExcavationNodes.MOMENTUM, ExcavationTags.EXCAVATION_YIELD,
+                ExcavationNodes.MOMENTUM_TICKS_PER_BLOCK, ExcavationNodes.MOMENTUM_MAX_TICKS, placedBlocks).register();
+        DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.EXCAVATION, ExcavationNodes.HARDENED_SHOVELS,
+                ExcavationNodes.HARDENED_SHOVELS_SAVE, ItemTags.SHOVELS));
+
         new KeyActiveService(List.of(
                 new Detonate(trees, chain, placedBlocks, actionBar),
-                new Hurl(trees, sweep, placedBlocks, actionBar)
+                new Hurl(trees, sweep, placedBlocks, actionBar),
+                new GroundPound(trees, chain, placedBlocks, actionBar)
         )).register();
 
         new RuptureHandler(levels, procs, abilities, SuperAbilities.SERRATED_STRIKES).register();

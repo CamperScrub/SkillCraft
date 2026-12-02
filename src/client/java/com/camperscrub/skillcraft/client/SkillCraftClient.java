@@ -60,6 +60,7 @@ public class SkillCraftClient implements ClientModInitializer {
         AbilityMirror abilityMirror = new AbilityMirror();
         new ClientAbilities(SuperAbilities.ALL, abilityMirror).register();
         new OreSenseRenderer().register();
+        new DowsingRenderer().register();
         ParticleProviderRegistry.getInstance().register(SkillCraftParticles.BLOOD_DROP, BloodDropParticle.Provider::new);
 
         // Every client tick: watch for XP gains and handle key presses
