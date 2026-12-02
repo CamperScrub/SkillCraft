@@ -43,8 +43,9 @@ public final class TreeService {
     }
 
     /**
-     * Resets one skill's tree, refunding every point, for {@link TreeRules#RESPEC_LEVEL_COST}
-     * vanilla levels (free in creative). Other skills' trees are untouched.
+     * Resets one skill's tree, refunding every point, for {@link TreeRules#RESPEC_XP_COST} vanilla
+     * experience points, 30 levels' worth counted from zero (free in creative). A player above level
+     * 30 loses fewer than 30 levels, since their levels are worth more points each. Other skills' trees are untouched.
      */
     public RespecResult respec(Player player, Skill skill) {
         PlayerTrees trees = treesOf(player);
@@ -52,11 +53,12 @@ public final class TreeService {
             return RespecResult.NOTHING_TO_REFUND;
         }
         boolean free = player.hasInfiniteMaterials();
-        if (!free && player.experienceLevel < TreeRules.RESPEC_LEVEL_COST) {
-            return RespecResult.NOT_ENOUGH_LEVELS;
+        long points = VanillaXp.total(player.experienceLevel, player.experienceProgress);
+        if (!free && points < TreeRules.RESPEC_XP_COST) {
+            return RespecResult.NOT_ENOUGH_XP;
         }
         if (!free) {
-            player.giveExperienceLevels(-TreeRules.RESPEC_LEVEL_COST);
+            takeExperience(player, points, TreeRules.RESPEC_XP_COST);
         }
         player.setAttached(SkillAttachments.PLAYER_TREES, trees.cleared(skill));
         return RespecResult.OK;
@@ -87,6 +89,16 @@ public final class TreeService {
                 .flipped(skill, nodeId);
         player.setAttached(SkillAttachments.PERK_TOGGLES, toggles);
         return Optional.of(toggles.isOn(skill, nodeId));
+    }
+
+    /** Sets the player's vanilla experience to {@code points - cost}, rebuilding their level and bar. */
+    private static void takeExperience(Player player, long points, long cost) {
+        int left = (int) Math.max(0, points - cost);
+        player.experienceLevel = 0;
+        player.experienceProgress = 0;
+        player.totalExperience = 0;
+        player.giveExperiencePoints(left);
+        player.giveExperienceLevels(0); // makes the server resend the bar to the client
     }
 
     /** True once the skill's level has reached the capstone's milestone. */

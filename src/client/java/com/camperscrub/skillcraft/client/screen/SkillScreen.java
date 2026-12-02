@@ -12,9 +12,10 @@ import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.feedback.PassiveSummary;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.feedback.SkillStyle;
-import com.camperscrub.skillcraft.network.BuyNodePayload;
+import com.camperscrub.skillcraft.network.BuyNodesPayload;
 import com.camperscrub.skillcraft.network.RespecPayload;
 import com.camperscrub.skillcraft.network.TogglePerkPayload;
+import com.camperscrub.skillcraft.perk.KeyActiveInfo;
 import com.camperscrub.skillcraft.perk.TreeAbilityTuning;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.swordsmanship.Hemorrhage;
@@ -22,6 +23,7 @@ import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.Capstone;
 import com.camperscrub.skillcraft.tree.SkillTree;
 import com.camperscrub.skillcraft.tree.SkillTrees;
+import com.camperscrub.skillcraft.tree.TreeDraft;
 import com.camperscrub.skillcraft.tree.TreeLayout;
 import com.camperscrub.skillcraft.tree.TreeNode;
 import com.camperscrub.skillcraft.tree.TreeRules;
@@ -50,8 +52,9 @@ import java.util.Optional;
  *   <li><b>Overview</b>: level, XP to the next level and the next milestone, every passive with
  *   its value now and its next step, and the super ability.</li>
  *   <li><b>Skill tree</b>: points, the milestone track, one column per branch, and the respec
- *   button. Click a node to buy its next rank; right-click an owned switchable perk (Sawmill,
- *   Glassblower) to switch it off or on. The server checks everything; this page only shows
+ *   buttons. Click a node to line up its next rank and right-click to take one back; nothing is
+ *   bought until Confirm. Right-clicking an owned switchable perk (Sawmill, Glassblower) with
+ *   nothing lined up on it switches it off or on. The server checks everything; this page only shows
  *   what the synced data says.</li>
  * </ul>
  */
@@ -62,9 +65,15 @@ public final class SkillScreen extends Screen {
     private static final int MAX_PANEL_WIDTH = 430;
     private static final int TOP = 8;
     private static final int COLUMN_GAP = 8;
-    private static final int NODE_HEIGHT = 22;
+    private static final int NODE_HEIGHT = 20; // one line of text, centred in the advancement box
     private static final int NODE_GAP = 3;
     private static final int CAPSTONE_HEIGHT = 20;
+    private static final int TABS_Y = TOP + 24;
+    private static final int TAB_WIDTH = 96;
+    private static final int TAB_HEIGHT = 24;
+    /** The page panel starts just under the tabs, so the selected tab joins onto it. */
+    private static final int PANEL_TOP = TABS_Y + TAB_HEIGHT - 2;
+    private static final int PANEL_PADDING = 9;
     private static final long CONFIRM_MILLIS = 3000;
 
     private static final int WHITE = SkillsScreen.WHITE;
@@ -74,6 +83,7 @@ public final class SkillScreen extends Screen {
     private static final int GOLD = 0xFFF2C12E;
     private static final int RED = 0xFFE05050;
     private static final int PURPLE = 0xFFB57CF0;
+    private static final int YELLOW = 0xFFFFFF55;
 
     /** Where a node was drawn this frame, for clicks and tooltips. */
     private record NodeBox(TreeNode node, int x, int y, int width, int height) {
@@ -89,7 +99,10 @@ public final class SkillScreen extends Screen {
     private final TreeRules treeRules;
     private final List<NodeBox> nodeBoxes = new ArrayList<>();
     private Tab tab = Tab.OVERVIEW;
+    private final TreeDraft draft;
     private Button respecButton;
+    private Button confirmButton;
+    private Button cancelButton;
     private long respecArmedUntil;
 
     public SkillScreen(Screen parent, Skill skill, XpCurve curve, TreeRules treeRules) {
@@ -99,6 +112,7 @@ public final class SkillScreen extends Screen {
         this.tree = SkillTrees.of(skill);
         this.curve = curve;
         this.treeRules = treeRules;
+        this.draft = new TreeDraft(tree, treeRules);
     }
 
     @Override
@@ -127,16 +141,75 @@ public final class SkillScreen extends Screen {
         int right = left + panelWidth();
         addRenderableWidget(Button.builder(Component.translatable("skillcraft.screen.back"), button -> onClose())
                 .bounds(left, TOP, 50, 20).build());
-        Button overview = addRenderableWidget(Button.builder(Component.translatable("skillcraft.screen.tab.overview"),
-                button -> switchTo(Tab.OVERVIEW)).bounds(right - 170, TOP, 82, 20).build());
-        Button treeTab = addRenderableWidget(Button.builder(Component.translatable("skillcraft.screen.tab.tree"),
-                button -> switchTo(Tab.TREE)).bounds(right - 84, TOP, 84, 20).build());
-        overview.active = tab != Tab.OVERVIEW;
-        treeTab.active = tab != Tab.TREE;
         respecButton = null;
+        confirmButton = null;
+        cancelButton = null;
         if (tab == Tab.TREE) {
+            int y = height - 26;
+            confirmButton = addRenderableWidget(Button.builder(confirmLabel(), button -> confirm())
+                    .bounds(width / 2 - 158, y, 100, 20).build());
+            cancelButton = addRenderableWidget(Button.builder(Component.translatable("skillcraft.screen.tree.cancel"),
+                    button -> draft.clear()).bounds(width / 2 - 54, y, 60, 20).build());
             respecButton = addRenderableWidget(Button.builder(respecLabel(), button -> respec())
-                    .bounds(width / 2 - 80, height - 26, 160, 20).build());
+                    .bounds(width / 2 + 10, y, 148, 20).build());
+            updateButtons();
+        }
+    }
+
+    private Component confirmLabel() {
+        return draft.isEmpty()
+                ? Component.translatable("skillcraft.screen.tree.confirm_none")
+                : Component.translatable("skillcraft.screen.tree.confirm", draft.pending().size());
+    }
+
+    /** Sends every lined-up rank to the server in the order they were picked. */
+    private void confirm() {
+        if (!draft.isEmpty()) {
+            ClientPlayNetworking.send(new BuyNodesPayload(skill.id(), draft.pending()));
+            draft.clear();
+            if (minecraft != null) {
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.4f, 0.4f));
+            }
+        }
+    }
+
+    private void updateButtons() {
+        if (confirmButton != null) {
+            confirmButton.setMessage(confirmLabel());
+            confirmButton.active = !draft.isEmpty();
+            cancelButton.active = !draft.isEmpty();
+        }
+        if (respecButton != null) {
+            respecButton.setMessage(respecLabel());
+            respecButton.active = !ranks().isEmpty();
+        }
+    }
+
+    private int panelBottom() {
+        return tab == Tab.TREE ? height - 32 : height - 8;
+    }
+
+    /** The tab under the mouse, or null. Tabs sit side by side on the panel's top edge. */
+    private Tab tabAt(double mouseX, double mouseY) {
+        for (Tab each : Tab.values()) {
+            int x = panelLeft() + 4 + each.ordinal() * (TAB_WIDTH + 2);
+            if (mouseX >= x && mouseX < x + TAB_WIDTH && mouseY >= TABS_Y && mouseY < TABS_Y + TAB_HEIGHT) {
+                return each;
+            }
+        }
+        return null;
+    }
+
+    private void drawTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        Tab hovered = tabAt(mouseX, mouseY);
+        for (Tab each : Tab.values()) {
+            int x = panelLeft() + 4 + each.ordinal() * (TAB_WIDTH + 2);
+            var sprite = each == tab ? VanillaSprites.TAB_SELECTED
+                    : each == hovered ? VanillaSprites.TAB_HOVERED : VanillaSprites.TAB;
+            VanillaSprites.draw(graphics, sprite, x, TABS_Y, TAB_WIDTH, TAB_HEIGHT);
+            Component label = Component.translatable(each == Tab.OVERVIEW
+                    ? "skillcraft.screen.tab.overview" : "skillcraft.screen.tab.tree");
+            graphics.centeredText(font, label, x + TAB_WIDTH / 2, TABS_Y + 8, each == tab ? WHITE : GREY);
         }
     }
 
@@ -149,7 +222,7 @@ public final class SkillScreen extends Screen {
     private Component respecLabel() {
         return Util.getMillis() < respecArmedUntil
                 ? Component.translatable("skillcraft.screen.respec.confirm").withStyle(ChatFormatting.RED)
-                : Component.translatable("skillcraft.screen.respec", TreeRules.RESPEC_LEVEL_COST);
+                : Component.translatable("skillcraft.screen.respec", String.format("%,d", TreeRules.RESPEC_XP_COST));
     }
 
     /** Respec needs two clicks within 3 seconds, so it can't happen by accident. */
@@ -157,6 +230,7 @@ public final class SkillScreen extends Screen {
         long now = Util.getMillis();
         if (now < respecArmedUntil) {
             ClientPlayNetworking.send(new RespecPayload(skill.id()));
+            draft.clear();
             respecArmedUntil = 0;
         } else {
             respecArmedUntil = now + CONFIRM_MILLIS;
@@ -165,10 +239,8 @@ public final class SkillScreen extends Screen {
 
     @Override
     public void tick() {
-        if (respecButton != null) {
-            respecButton.setMessage(respecLabel());
-            respecButton.active = !ranks().isEmpty();
-        }
+        draft.revalidate(ranks(), level()); // the server's data moved under the draft
+        updateButtons();
     }
 
     // ---- Player data, read fresh every frame (the server syncs it) ----
@@ -205,26 +277,33 @@ public final class SkillScreen extends Screen {
         graphics.text(font, title, left + 78, TOP + 2, WHITE);
         graphics.text(font, Component.translatable("skillcraft.screen.skills.level", level()), left + 78, TOP + 12,
                 0xFF000000 | SkillPalette.of(skill).light());
+        VanillaSprites.draw(graphics, VanillaSprites.PANEL, left, PANEL_TOP, panelWidth(), panelBottom() - PANEL_TOP);
+        drawTabs(graphics, mouseX, mouseY);
+        int contentTop = PANEL_TOP + PANEL_PADDING;
         if (tab == Tab.OVERVIEW) {
-            drawOverview(graphics, left, TOP + 30);
+            drawOverview(graphics, left, contentTop);
         } else {
-            drawTree(graphics, left, TOP + 30, mouseX, mouseY);
+            drawTree(graphics, left + PANEL_PADDING, contentTop, mouseX, mouseY);
         }
     }
 
+    private static final int COLUMN_GAP_OVERVIEW = 14;
+    private static final int LINE = 10;
+
+    /**
+     * Level and XP across the top, then two columns: passives and the milestone track on the
+     * left, the super ability and the V perk on the right, each with a full description.
+     */
     private void drawOverview(GuiGraphicsExtractor graphics, int left, int top) {
-        int widthAvailable = panelWidth();
         SkillPalette palette = SkillPalette.of(skill);
         int light = 0xFF000000 | palette.light();
         long xp = xp();
         int level = level();
+        int x = left + PANEL_PADDING;
+        int inner = panelWidth() - 2 * PANEL_PADDING;
         int y = top;
 
-        graphics.fill(left, y - 4, left + widthAvailable, height - 8, SkillsScreen.PANEL);
-        int x = left + 8;
-        int inner = widthAvailable - 16;
-
-        // Level and XP
+        // Level and XP, full width
         SkillPage.bar(graphics, x, y + 2, inner, 6, curve.progressToNextLevel(xp), palette);
         y += 12;
         if (level >= curve.maxLevel()) {
@@ -235,43 +314,59 @@ public final class SkillScreen extends Screen {
                     SkillPage.formatted(curve.xpIntoLevel(xp)), SkillPage.formatted(curve.xpSpanOfLevel(xp)),
                     SkillPage.formatted(toNext)), x, y, GREY);
         }
-        y += 11;
         Optional<Capstone> next = tree.capstones().stream().filter(c -> level < c.level()).findFirst();
         Component milestone = next
                 .<Component>map(c -> Component.translatable("skillcraft.screen.overview.milestone", c.level(),
                         Component.translatable(tree.translationKey(c.id())).withStyle(ChatFormatting.GOLD)))
                 .orElse(Component.translatable("skillcraft.screen.overview.all_milestones"));
-        graphics.text(font, milestone, x, y, GREY);
+        graphics.text(font, milestone, x + inner - font.width(milestone), y, GREY);
         y += 16;
 
-        // Passives
-        graphics.text(font, Component.translatable("skillcraft.screen.overview.passives"), x, y, WHITE);
-        y += 11;
+        int columnWidth = (inner - COLUMN_GAP_OVERVIEW) / 2;
+        int rightX = x + columnWidth + COLUMN_GAP_OVERVIEW;
+        graphics.fill(rightX - COLUMN_GAP_OVERVIEW / 2, y, rightX - COLUMN_GAP_OVERVIEW / 2 + 1,
+                panelBottom() - PANEL_PADDING, 0x40FFFFFF); // a faint divider
+        drawPassivesColumn(graphics, x, y, columnWidth, level, light);
+        drawAbilityColumn(graphics, rightX, y, columnWidth, level, light);
+    }
+
+    private void drawPassivesColumn(GuiGraphicsExtractor graphics, int x, int y, int width, int level, int light) {
+        y = heading(graphics, "skillcraft.screen.overview.passives", x, y);
         for (PassiveSummary passive : PassiveSummary.of(skill)) {
-            MutableComponent name = Component.translatable(passive.nameKey());
+            graphics.text(font, Component.translatable(passive.nameKey()), x, y, light);
             Component now = level < passive.unlockLevel()
                     ? Component.translatable("skillcraft.screen.overview.unlocks_at", passive.unlockLevel())
                     : Component.literal(passive.value().apply(level));
-            graphics.text(font, name.copy().append(": "), x + 4, y, light);
-            graphics.text(font, now, x + 4 + font.width(name) + font.width(": "), y, WHITE);
-            y += 10;
+            y = wrapped(graphics, now, x + 4, y + LINE, width - 4, WHITE);
+            y = wrapped(graphics, Component.translatable(passive.nameKey() + ".desc"), x + 4, y, width - 4, GREY);
             Component nextStep = passive.nextStep(level, curve.maxLevel())
                     .<Component>map(step -> Component.translatable("skillcraft.screen.overview.next", step.value(), step.level()))
                     .orElse(Component.translatable("skillcraft.screen.overview.best"));
-            graphics.text(font, nextStep, x + 12, y, DARK_GREY);
-            y += 13;
+            y = wrapped(graphics, nextStep, x + 4, y, width - 4, DARK_GREY) + 5;
         }
 
-        // Super ability
-        y += 3;
+        // The milestone track: what each capstone gives and whether it's unlocked
+        y = heading(graphics, "skillcraft.screen.overview.milestones", x, y + 2);
+        for (Capstone capstone : tree.capstones()) {
+            boolean unlocked = capstone.unlockedAt(level);
+            Component name = Component.literal(capstone.level() + "  ").withStyle(ChatFormatting.DARK_GRAY)
+                    .append(Component.translatable(tree.translationKey(capstone.id()))
+                            .withStyle(unlocked ? ChatFormatting.GOLD : ChatFormatting.GRAY))
+                    .append(unlocked ? Component.literal(" ✔").withStyle(ChatFormatting.GREEN) : Component.empty());
+            graphics.text(font, name, x, y, WHITE);
+            y += LINE + 1;
+        }
+    }
+
+    private void drawAbilityColumn(GuiGraphicsExtractor graphics, int x, int y, int width, int level, int light) {
         SuperAbility ability = SuperAbilities.ALL.stream().filter(a -> a.skill() == skill).findFirst().orElseThrow();
-        graphics.text(font, Component.translatable("skillcraft.screen.overview.ability"), x, y, WHITE);
-        y += 11;
-        graphics.text(font, ability.name().copy().withStyle(style -> style.withColor(light)), x + 4, y, light);
-        y += 10;
+        y = heading(graphics, "skillcraft.screen.overview.ability", x, y);
+        graphics.text(font, ability.name(), x, y, light);
+        y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.ability_desc." + ability.id()),
+                x + 4, y + LINE, width - 4, GREY) + 3;
         if (level < AbilityTimings.UNLOCK_LEVEL) {
-            graphics.text(font, Component.translatable("skillcraft.screen.overview.unlocks_at", AbilityTimings.UNLOCK_LEVEL),
-                    x + 12, y, DARK_GREY);
+            wrapped(graphics, Component.translatable("skillcraft.screen.overview.unlocks_at", AbilityTimings.UNLOCK_LEVEL),
+                    x + 4, y, width - 4, DARK_GREY);
             return;
         }
         Map<String, Integer> ranks = ranks();
@@ -280,13 +375,44 @@ public final class SkillScreen extends Screen {
         boolean mastered = tree.capstone(TreeAbilityTuning.MASTERY).map(c -> c.unlockedAt(level)).orElse(false);
         long cooldown = Math.round(AbilityTimings.COOLDOWN_SECONDS * TreeAbilityTuning.cooldownMultiplier(
                 ranks.getOrDefault(TreeAbilityTuning.QUICK_RECOVERY, 0), mastered));
-        graphics.text(font, Component.translatable("skillcraft.screen.overview.timing", seconds,
-                AbilityTimings.minutesAndSeconds(cooldown)), x + 12, y, GREY);
-        y += 10;
-        graphics.text(font, growingEffect(level), x + 12, y, GREY);
-        y += 10;
-        graphics.text(font, Component.translatable("skillcraft.screen.overview.ready_key",
-                Component.keybind("key.skillcraft.ready_ability").withStyle(ChatFormatting.WHITE)), x + 12, y, DARK_GREY);
+        y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.timing", seconds,
+                AbilityTimings.minutesAndSeconds(cooldown)), x + 4, y, width - 4, WHITE);
+        y = wrapped(graphics, growingEffect(level), x + 4, y, width - 4, WHITE);
+        y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.ready_key",
+                Component.keybind("key.skillcraft.ready_ability").withStyle(ChatFormatting.YELLOW)),
+                x + 4, y, width - 4, DARK_GREY) + 8;
+
+        // The tree's V perk: what it does, and whether it's bought yet
+        KeyActiveInfo active = KeyActiveInfo.of(skill);
+        boolean owned = ranks.getOrDefault(active.node(), 0) > 0;
+        y = heading(graphics, "skillcraft.screen.overview.active_perk", x, y);
+        graphics.text(font, Component.translatable(tree.translationKey(active.node())), x, y, owned ? light : GREY);
+        y = wrapped(graphics, Component.translatable(tree.translationKey(active.node()) + ".desc"),
+                x + 4, y + LINE, width - 4, GREY) + 3;
+        Component status = owned
+                ? Component.translatable("skillcraft.screen.overview.active_timing",
+                Component.keybind("key.skillcraft.use_active").withStyle(ChatFormatting.YELLOW),
+                active.cooldownTicks() / AbilityTimings.TICKS_PER_SECOND)
+                : Component.translatable("skillcraft.screen.overview.active_unowned",
+                tree.node(active.node()).map(TreeNode::minLevel).orElse(0));
+        wrapped(graphics, status, x + 4, y, width - 4, owned ? WHITE : DARK_GREY);
+    }
+
+    /** A section heading with a short underline; returns where the section's text starts. */
+    private int heading(GuiGraphicsExtractor graphics, String key, int x, int y) {
+        Component text = Component.translatable(key);
+        graphics.text(font, text, x, y, WHITE);
+        graphics.fill(x, y + 10, x + font.width(text), y + 11, 0x80FFFFFF);
+        return y + 15;
+    }
+
+    /** Draws {@code text} wrapped to {@code width}; returns the y below it. */
+    private int wrapped(GuiGraphicsExtractor graphics, Component text, int x, int y, int width, int colour) {
+        for (var line : font.split(text, width)) {
+            graphics.text(font, line, x, y, colour);
+            y += LINE;
+        }
+        return y;
     }
 
     private Component growingEffect(int level) {
@@ -298,14 +424,19 @@ public final class SkillScreen extends Screen {
     }
 
     private void drawTree(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
-        int panelWidth = panelWidth();
+        int panelWidth = panelWidth() - 2 * PANEL_PADDING; // the width inside the panel
         int level = level();
-        Map<String, Integer> ranks = ranks();
+        Map<String, Integer> ranks = draft.ranks(ranks()); // owned plus lined up
         int available = treeRules.pointsAvailable(tree, ranks, level);
         int spent = treeRules.pointsSpent(tree, ranks);
 
-        graphics.centeredText(font, Component.translatable("skillcraft.screen.tree.points",
-                Math.max(available, 0), spent, tree.totalCost()), width / 2, top, available > 0 ? GREEN : GREY);
+        Component points = Component.translatable("skillcraft.screen.tree.points",
+                Math.max(available, 0), spent, tree.totalCost());
+        if (!draft.isEmpty()) {
+            points = points.copy().append(Component.translatable("skillcraft.screen.tree.unconfirmed",
+                    draft.pending().size()).withStyle(ChatFormatting.YELLOW));
+        }
+        graphics.centeredText(font, points, width / 2, top, available > 0 ? GREEN : GREY);
 
         // Milestone track
         int y = top + 13;
@@ -316,13 +447,14 @@ public final class SkillScreen extends Screen {
             Capstone capstone = capstones.get(i);
             int x = left + i * (capWidth + 4);
             boolean unlocked = capstone.unlockedAt(level);
-            graphics.fill(x, y, x + capWidth, y + CAPSTONE_HEIGHT, SkillsScreen.PANEL);
-            graphics.outline(x, y, capWidth, CAPSTONE_HEIGHT, unlocked ? GOLD : 0xFF444444);
+            VanillaSprites.draw(graphics, unlocked ? VanillaSprites.NODE_OWNED : VanillaSprites.NODE_LOCKED,
+                    x, y, capWidth, CAPSTONE_HEIGHT);
+            String levelText = String.valueOf(capstone.level());
             String name = font.plainSubstrByWidth(Component.translatable(tree.translationKey(capstone.id())).getString(),
-                    capWidth - 6);
-            graphics.text(font, name, x + 3, y + 2, unlocked ? GOLD : DARK_GREY);
-            graphics.text(font, Component.translatable("skillcraft.screen.tree.at_level", capstone.level()), x + 3, y + 11,
-                    unlocked ? GREY : DARK_GREY);
+                    capWidth - 18 - font.width(levelText));
+            graphics.text(font, name, x + 6, y + 6, unlocked ? WHITE : GREY);
+            graphics.text(font, levelText, x + capWidth - 6 - font.width(levelText), y + 6,
+                    unlocked ? 0xFFF5E6B0 : DARK_GREY);
             if (mouseX >= x && mouseX < x + capWidth && mouseY >= y && mouseY < y + CAPSTONE_HEIGHT) {
                 tooltip = capstoneTooltip(capstone, unlocked);
             }
@@ -332,9 +464,9 @@ public final class SkillScreen extends Screen {
         y += CAPSTONE_HEIGHT + 8;
         List<TreeLayout.Column> columns = TreeLayout.columns(tree);
         int columnWidth = (panelWidth - (columns.size() - 1) * COLUMN_GAP) / columns.size();
-        int bottomLimit = height - 32;
+        int bottomLimit = panelBottom() - PANEL_PADDING;
         int rows = TreeLayout.tallest(columns);
-        int rowHeight = Math.max(12, Math.min(NODE_HEIGHT + NODE_GAP, (bottomLimit - y - 12) / Math.max(rows, 1)));
+        int rowHeight = Math.max(NODE_HEIGHT + 1, Math.min(NODE_HEIGHT + NODE_GAP, (bottomLimit - y - 12) / Math.max(rows, 1)));
         int nodeHeight = rowHeight - NODE_GAP;
         nodeBoxes.clear();
         for (int c = 0; c < columns.size(); c++) {
@@ -361,47 +493,55 @@ public final class SkillScreen extends Screen {
     private void drawNode(GuiGraphicsExtractor graphics, NodeBox box, Map<String, Integer> ranks, int level) {
         TreeNode node = box.node();
         int rank = ranks.getOrDefault(node.id(), 0);
+        int pending = draft.pending(node.id());
         BuyResult check = treeRules.check(tree, ranks, level, node.id());
-        SkillPalette palette = SkillPalette.of(skill);
-        int border;
-        int nameColour;
-        if (rank >= node.maxRank()) {
-            border = GOLD;
-            nameColour = GOLD;
-        } else if (check == BuyResult.OK) {
-            border = WHITE;
-            nameColour = WHITE;
-        } else if (rank > 0) {
-            border = 0xFF000000 | palette.light();
-            nameColour = 0xFF000000 | palette.light();
-        } else if (check == BuyResult.LOCKED_BY_CHOICE) {
-            border = 0xFF552222;
-            nameColour = DARK_GREY;
-        } else {
-            border = 0xFF444444;
-            nameColour = DARK_GREY;
-        }
+        int owned = rank - pending;
+        // Advancement boxes: gold once owned (or lined up), blue while it can be bought, dark while locked.
+        var sprite = rank > 0 ? VanillaSprites.NODE_OWNED
+                : check == BuyResult.OK ? VanillaSprites.NODE_OPEN : VanillaSprites.NODE_LOCKED;
+        boolean locked = sprite == VanillaSprites.NODE_LOCKED;
+        int nameColour = locked ? GREY : WHITE;
+        int softColour = locked ? DARK_GREY : 0xFFE0E0E0;
         int x = box.x();
         int y = box.y();
         int right = x + box.width();
         int bottom = y + box.height();
-        graphics.fill(x, y, right, bottom, rank > 0 ? (0x66000000 | palette.track()) : SkillsScreen.PANEL);
-        graphics.outline(x, y, box.width(), box.height(), border);
+        VanillaSprites.draw(graphics, sprite, x, y, box.width(), box.height());
+        boolean maxed = owned >= node.maxRank();
+        if (maxed) {
+            // Fully bought: tint the box green, so maxed nodes stand out from partly bought ones
+            graphics.fill(x + 2, y + 2, right - 2, bottom - 2, 0x8832C832);
+            graphics.outline(x, y, box.width(), box.height(), GREEN);
+        } else if (pending > 0) {
+            graphics.outline(x, y, box.width(), box.height(), YELLOW); // lined up, not yet confirmed
+        }
         if (node.excludes().isPresent()) {
-            graphics.fill(x, y + 1, x + 2, bottom - 1, PURPLE); // one side of an either/or pair
+            graphics.fill(x + 2, y + 4, x + 4, bottom - 4, PURPLE); // one side of an either/or pair
         }
+        // One line: the name, then the rank (or On/Off for an owned Sawmill or Glassblower) on the right.
+        // The cost per rank is in the tooltip.
+        String rankText;
+        int rankColour;
+        if (pending > 0) {
+            rankText = rank + "/" + node.maxRank();
+            rankColour = YELLOW;
+        } else if (node.switchable() && owned > 0) {
+            boolean on = isOn(node.id());
+            rankText = Component.translatable(on ? "skillcraft.screen.tree.on" : "skillcraft.screen.tree.off").getString();
+            rankColour = on ? GREEN : RED;
+        } else if (maxed) {
+            rankText = Component.translatable("skillcraft.screen.tree.max").getString();
+            rankColour = GREEN;
+        } else {
+            rankText = rank + "/" + node.maxRank();
+            rankColour = rank > 0 ? WHITE : softColour;
+        }
+        int rankWidth = font.width(rankText);
         String name = font.plainSubstrByWidth(Component.translatable(tree.translationKey(node.id())).getString(),
-                box.width() - 30);
-        graphics.text(font, name, x + 5, y + 3, nameColour);
-        String rankText = rank + "/" + node.maxRank();
-        graphics.text(font, rankText, right - 4 - font.width(rankText), y + 3, rank > 0 ? WHITE : DARK_GREY);
-        if (box.height() >= 20) {
-            Component detail = node.switchable() && rank > 0
-                    ? Component.translatable(isOn(node.id()) ? "skillcraft.screen.tree.on" : "skillcraft.screen.tree.off")
-                    : Component.translatable("skillcraft.screen.tree.cost", node.costPerRank());
-            int colour = node.switchable() && rank > 0 ? (isOn(node.id()) ? GREEN : RED) : DARK_GREY;
-            graphics.text(font, detail, x + 5, y + 12, colour);
-        }
+                box.width() - 16 - rankWidth);
+        int textY = y + (box.height() - 8) / 2;
+        graphics.text(font, name, x + 6, textY, nameColour);
+        graphics.text(font, rankText, right - 6 - rankWidth, textY, rankColour);
     }
 
     private List<Component> capstoneTooltip(Capstone capstone, boolean unlocked) {
@@ -426,8 +566,8 @@ public final class SkillScreen extends Screen {
         MutableComponent name = Component.translatable(tree.translationKey(node.id()));
         BuyResult check = treeRules.check(tree, ranks, level, node.id());
         lines.add(switch (check) {
-            case OK -> Component.translatable("skillcraft.screen.tree.click_to_buy").withStyle(ChatFormatting.GREEN);
-            case MAX_RANK -> Component.translatable("skillcraft.screen.tree.maxed").withStyle(ChatFormatting.GOLD);
+            case OK -> Component.translatable("skillcraft.screen.tree.click_to_add").withStyle(ChatFormatting.GREEN);
+            case MAX_RANK -> Component.translatable("skillcraft.screen.tree.maxed").withStyle(ChatFormatting.GREEN);
             case LEVEL_TOO_LOW -> Component.translatable("skillcraft.tree.level_too_low", name,
                     Component.translatable(skill.translationKey()), node.minLevel()).withStyle(ChatFormatting.RED);
             case NEEDS_PARENT -> Component.translatable("skillcraft.tree.needs_parent", name,
@@ -438,7 +578,9 @@ public final class SkillScreen extends Screen {
                     node.costPerRank(), Math.max(treeRules.pointsAvailable(tree, ranks, level), 0)).withStyle(ChatFormatting.RED);
             case UNKNOWN_NODE -> Component.empty();
         });
-        if (node.switchable() && rank > 0) {
+        if (draft.pending(node.id()) > 0) {
+            lines.add(Component.translatable("skillcraft.screen.tree.right_click_remove").withStyle(ChatFormatting.YELLOW));
+        } else if (node.switchable() && rank > 0) {
             lines.add(Component.translatable(isOn(node.id()) ? "skillcraft.screen.tree.right_click_off"
                     : "skillcraft.screen.tree.right_click_on").withStyle(ChatFormatting.YELLOW));
         }
@@ -463,6 +605,14 @@ public final class SkillScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
+        Tab clickedTab = event.button() == InputConstants.MOUSE_BUTTON_LEFT ? tabAt(event.x(), event.y()) : null;
+        if (clickedTab != null && minecraft != null) {
+            if (clickedTab != tab) {
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                switchTo(clickedTab);
+            }
+            return true;
+        }
         if (tab != Tab.TREE || minecraft == null) {
             return false;
         }
@@ -471,14 +621,25 @@ public final class SkillScreen extends Screen {
                 continue;
             }
             TreeNode node = box.node();
+            Map<String, Integer> owned = ranks();
+            boolean done;
             if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-                ClientPlayNetworking.send(new BuyNodePayload(skill.id(), node.id()));
-            } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && node.switchable() && ranks().getOrDefault(node.id(), 0) > 0) {
-                ClientPlayNetworking.send(new TogglePerkPayload(skill.id(), node.id()));
+                // Line a rank up; nothing is bought until Confirm.
+                done = draft.add(node.id(), owned, level()).ok();
+            } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+                // Take back a lined-up rank; with none lined up, switch an owned Sawmill or Glassblower.
+                done = draft.remove(node.id(), owned, level());
+                if (!done && node.switchable() && owned.getOrDefault(node.id(), 0) > 0) {
+                    ClientPlayNetworking.send(new TogglePerkPayload(skill.id(), node.id()));
+                    done = true;
+                }
             } else {
                 return false;
             }
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            minecraft.getSoundManager().play(done
+                    ? SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f)
+                    : SimpleSoundInstance.forUI(SoundEvents.VILLAGER_NO, 1.0f, 0.4f));
+            updateButtons();
             return true;
         }
         return false;

@@ -4,6 +4,7 @@ import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.perk.Cooldowns;
 import com.camperscrub.skillcraft.perk.KeyActive;
+import com.camperscrub.skillcraft.perk.KeyActiveInfo;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -36,7 +37,7 @@ import java.util.UUID;
 public final class Whirlwind implements KeyActive {
 
     public static final double RADIUS = 4;
-    public static final long COOLDOWN_TICKS = 60L * AbilityTimings.TICKS_PER_SECOND;
+    public static final long COOLDOWN_TICKS = KeyActiveInfo.WHIRLWIND.cooldownTicks();
 
     private final TreeService trees;
     private final RuptureHandler rupture;
@@ -47,6 +48,16 @@ public final class Whirlwind implements KeyActive {
         this.trees = trees;
         this.rupture = rupture;
         this.actionBar = actionBar;
+    }
+
+    @Override
+    public KeyActiveInfo info() {
+        return KeyActiveInfo.WHIRLWIND;
+    }
+
+    @Override
+    public long cooldownTicksLeft(ServerPlayer player, long now) {
+        return cooldowns.ticksLeft(player.getUUID(), now);
     }
 
     @Override

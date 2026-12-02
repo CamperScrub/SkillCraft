@@ -5,6 +5,7 @@ import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.perk.Cooldowns;
 import com.camperscrub.skillcraft.perk.KeyActive;
+import com.camperscrub.skillcraft.perk.KeyActiveInfo;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -34,7 +35,7 @@ import java.util.UUID;
 public final class Hurl implements KeyActive {
 
     public static final double RANGE = 20;
-    public static final long COOLDOWN_TICKS = 30L * AbilityTimings.TICKS_PER_SECOND;
+    public static final long COOLDOWN_TICKS = KeyActiveInfo.HURL.cooldownTicks();
     private static final double STEP = 0.25;
 
     private final TreeService trees;
@@ -48,6 +49,16 @@ public final class Hurl implements KeyActive {
         this.sweep = sweep;
         this.placedBlocks = placedBlocks;
         this.actionBar = actionBar;
+    }
+
+    @Override
+    public KeyActiveInfo info() {
+        return KeyActiveInfo.HURL;
+    }
+
+    @Override
+    public long cooldownTicksLeft(ServerPlayer player, long now) {
+        return cooldowns.ticksLeft(player.getUUID(), now);
     }
 
     @Override

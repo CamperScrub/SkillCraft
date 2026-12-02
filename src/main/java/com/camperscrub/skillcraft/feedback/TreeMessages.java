@@ -58,8 +58,9 @@ public final class TreeMessages {
                     .withStyle(ChatFormatting.GREEN);
             case NOTHING_TO_REFUND -> Component.translatable("skillcraft.tree.respec_nothing", skillName)
                     .withStyle(ChatFormatting.RED);
-            case NOT_ENOUGH_LEVELS -> Component.translatable("skillcraft.tree.respec_cost",
-                    TreeRules.RESPEC_LEVEL_COST).withStyle(ChatFormatting.RED);
+            case NOT_ENOUGH_XP -> Component.translatable("skillcraft.tree.respec_cost",
+                    String.format("%,d", TreeRules.RESPEC_XP_COST), TreeRules.RESPEC_LEVELS_WORTH)
+                    .withStyle(ChatFormatting.RED);
         };
     }
 

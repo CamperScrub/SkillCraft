@@ -9,8 +9,11 @@ import java.util.Optional;
  */
 public final class TreeRules {
 
-    /** Vanilla experience levels a respec costs (free in creative). */
-    public static final int RESPEC_LEVEL_COST = 30;
+    /** A respec costs this many vanilla levels' worth of experience points (free in creative). */
+    public static final int RESPEC_LEVELS_WORTH = 30;
+
+    /** What a respec costs in vanilla experience points: 30 levels' worth from zero, 1,395. */
+    public static final long RESPEC_XP_COST = VanillaXp.totalForLevel(RESPEC_LEVELS_WORTH);
 
     private final SkillPointRules pointRules;
 

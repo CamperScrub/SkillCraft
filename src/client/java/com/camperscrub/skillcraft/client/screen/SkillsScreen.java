@@ -118,8 +118,8 @@ public final class SkillsScreen extends Screen {
         int bottom = top + CARD_HEIGHT;
         SkillPalette palette = SkillPalette.of(skill);
 
-        graphics.fill(left, top, right, bottom, hovered ? PANEL_HOVER : PANEL);
-        graphics.fill(left, top, left + 2, bottom, 0xFF000000 | palette.fill());
+        VanillaSprites.draw(graphics, hovered ? VanillaSprites.CARD_HOVERED : VanillaSprites.CARD,
+                left, top, CARD_WIDTH, CARD_HEIGHT);
         CardFrame.draw(graphics, SkillTier.forLevel(level), left, top, right, bottom);
 
         // Icon, name and level
@@ -139,10 +139,10 @@ public final class SkillsScreen extends Screen {
                 ? Component.translatable("skillcraft.screen.skills.maxed", SkillPage.formatted(xp))
                 : Component.translatable("skillcraft.screen.skills.progress",
                 SkillPage.formatted(curve.xpIntoLevel(xp)), SkillPage.formatted(curve.xpSpanOfLevel(xp)));
-        graphics.text(font, detail, barLeft, top + 39, GREY);
+        graphics.text(font, detail, barLeft, top + 39, 0xFFDDDDDD);
         int unspent = Math.max(treeRules.pointsAvailable(SkillTrees.of(skill), trees.ranks(skill), level), 0);
         Component points = Component.translatable("skillcraft.screen.skills.points", unspent);
-        graphics.text(font, points, barLeft, top + 50, unspent > 0 ? GREEN : DARK_GREY);
+        graphics.text(font, points, barLeft, top + 50, unspent > 0 ? GREEN : 0xFFBBBBBB);
         return level;
     }
 }

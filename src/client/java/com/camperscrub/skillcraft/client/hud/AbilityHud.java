@@ -7,7 +7,11 @@ import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
+import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
+import com.camperscrub.skillcraft.perk.ActiveCooldownMirror;
+import com.camperscrub.skillcraft.perk.KeyActiveInfo;
+import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.xp.XpCurve;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
@@ -28,6 +32,8 @@ import java.util.Optional;
  * The held tool's super ability, bottom-left: its slot, name and state, as in the mockup.
  * Ready shows "Press R"; Readied makes the slot glow; Active drains a bar; Cooldown greys out and
  * refills the bar and slot. Hidden if the held item has no ability or it isn't unlocked yet.
+ *
+ * <p>Above it, the tool's V perk if the player owns it, with its cooldown.
  */
 public final class AbilityHud implements HudElement {
 
@@ -48,16 +54,24 @@ public final class AbilityHud implements HudElement {
     private static final int BEVEL_LIGHT = 0xFF8B8B8B;
     private static final int BEVEL_DARK = 0xFF555555;
 
+    private static final int GREEN = 0x55FF55;
+    private static final int PERK_GAP = 4;
+
     private final List<SuperAbility> abilities;
     private final AbilityMirror mirror;
     private final XpCurve curve;
     private final KeyMapping readyKey;
+    private final ActiveCooldownMirror activeCooldowns;
+    private final KeyMapping activeKey;
 
-    public AbilityHud(List<SuperAbility> abilities, AbilityMirror mirror, XpCurve curve, KeyMapping readyKey) {
+    public AbilityHud(List<SuperAbility> abilities, AbilityMirror mirror, XpCurve curve, KeyMapping readyKey,
+                      ActiveCooldownMirror activeCooldowns, KeyMapping activeKey) {
         this.abilities = List.copyOf(abilities);
         this.mirror = mirror;
         this.curve = curve;
         this.readyKey = readyKey;
+        this.activeCooldowns = activeCooldowns;
+        this.activeKey = activeKey;
     }
 
     @Override
@@ -85,6 +99,41 @@ public final class AbilityHud implements HudElement {
         int top = graphics.guiHeight() - MARGIN - SLOT;
         drawSlot(graphics, held, status, palette, left, top, now);
         drawText(graphics, client.font, ability, status, palette, left + SLOT + TEXT_GAP, top);
+        drawKeyActive(graphics, client.font, player, held, palette, left, top - PERK_GAP - 12, now);
+    }
+
+    /**
+     * The held tool's V perk (Detonate, Hurl, Ground Pound or Whirlwind), if the player owns it:
+     * "[V] Detonate Ready" in green, or its name, the time left and a grey bar refilling.
+     */
+    private void drawKeyActive(GuiGraphicsExtractor graphics, Font font, LocalPlayer player, ItemStack held,
+                               SkillPalette palette, int left, int top, long now) {
+        Optional<KeyActiveInfo> found = KeyActiveInfo.ALL.stream().filter(info -> held.is(info.tools())).findFirst();
+        if (found.isEmpty()) {
+            return;
+        }
+        KeyActiveInfo info = found.get();
+        PlayerTrees trees = player.getAttachedOrElse(SkillAttachments.PLAYER_TREES, PlayerTrees.EMPTY);
+        if (trees.rank(info.skill(), info.node()) == 0) {
+            return;
+        }
+        long ticksLeft = activeCooldowns.ticksLeft(info.key(), now);
+        MutableComponent line = Component.literal("[").withColor(GREY)
+                .append(activeKey.getTranslatedKeyMessage().copy().withColor(KEY_YELLOW))
+                .append(Component.literal("] ").withColor(GREY))
+                .append(Component.translatable(SkillTrees.of(info.skill()).translationKey(info.node()))
+                        .withColor(ticksLeft > 0 ? GREY : WHITE));
+        if (ticksLeft > 0) {
+            long seconds = Math.ceilDiv(ticksLeft, AbilityTimings.TICKS_PER_SECOND);
+            line.append(Component.literal(" " + AbilityTimings.minutesAndSeconds(seconds)).withColor(PALE));
+        } else {
+            line.append(Component.literal(" ").append(Component.translatable("skillcraft.hud.ready")).withColor(GREEN));
+        }
+        graphics.text(font, line, left, top, HudBar.argb(WHITE, 255), true);
+        if (ticksLeft > 0) {
+            HudBar.draw(graphics, left, top + 10, SLOT + TEXT_GAP + BAR_WIDTH, 2,
+                    activeCooldowns.refilled(info.key(), now), HudBar.Colours.GREY, 255);
+        }
     }
 
     private static void drawSlot(GuiGraphicsExtractor graphics, ItemStack held, AbilityMirror.Status status,

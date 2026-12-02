@@ -6,6 +6,7 @@ import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.perk.ChainBreaker;
 import com.camperscrub.skillcraft.perk.Cooldowns;
 import com.camperscrub.skillcraft.perk.KeyActive;
+import com.camperscrub.skillcraft.perk.KeyActiveInfo;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -43,7 +44,7 @@ public final class GroundPound implements KeyActive {
     public static final int RADIUS = 5;
     public static final int DEPTH = 3;
     public static final double RANGE = 20;
-    public static final long COOLDOWN_TICKS = 60L * AbilityTimings.TICKS_PER_SECOND;
+    public static final long COOLDOWN_TICKS = KeyActiveInfo.GROUND_POUND.cooldownTicks();
 
     private final TreeService trees;
     private final ChainBreaker chain;
@@ -56,6 +57,16 @@ public final class GroundPound implements KeyActive {
         this.chain = chain;
         this.placedBlocks = placedBlocks;
         this.actionBar = actionBar;
+    }
+
+    @Override
+    public KeyActiveInfo info() {
+        return KeyActiveInfo.GROUND_POUND;
+    }
+
+    @Override
+    public long cooldownTicksLeft(ServerPlayer player, long now) {
+        return cooldowns.ticksLeft(player.getUUID(), now);
     }
 
     @Override

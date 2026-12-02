@@ -25,8 +25,8 @@ class TreeRulesTest {
 
     @Test
     void pointsAvailableCanGoNegativeAfterALevelDrop() {
-        assertEquals(10, rules.pointsAvailable(mining, Map.of(), 100));
-        assertEquals(10 - 15, rules.pointsAvailable(mining, Map.of("rich_veins", 5), 100));
+        assertEquals(10, rules.pointsAvailable(mining, Map.of(), 70));
+        assertEquals(10 - 15, rules.pointsAvailable(mining, Map.of("rich_veins", 5), 70));
     }
 
     @Test
@@ -80,8 +80,7 @@ class TreeRulesTest {
     }
 
     @Test
-    void aMaxedPlayerOwnsTwoThirdsOfATree() {
-        double owned = new SkillPointRules().pointsAt(1000) / (double) mining.totalCost();
-        assertEquals(2.0 / 3, owned, 0.001);
+    void aMaxedPlayerCanOwnTheWholeTree() {
+        assertEquals(mining.totalCost(), new SkillPointRules().pointsAt(1000));
     }
 }

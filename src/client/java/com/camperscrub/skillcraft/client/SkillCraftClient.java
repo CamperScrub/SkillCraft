@@ -1,5 +1,8 @@
 package com.camperscrub.skillcraft.client;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import com.camperscrub.skillcraft.network.ActiveCooldownPayload;
+import com.camperscrub.skillcraft.perk.ActiveCooldownMirror;
 import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.ability.AbilityMirror;
 import com.camperscrub.skillcraft.ability.SuperAbilities;
@@ -59,6 +62,12 @@ public class SkillCraftClient implements ClientModInitializer {
         // Super abilities: client copy of the server's ability phases, and the break speed boost
         AbilityMirror abilityMirror = new AbilityMirror();
         new ClientAbilities(SuperAbilities.ALL, abilityMirror).register();
+        ActiveCooldownMirror activeCooldowns = new ActiveCooldownMirror();
+        // Handlers run on the client thread.
+        ClientPlayNetworking.registerGlobalReceiver(ActiveCooldownPayload.TYPE, (payload, context) ->
+                activeCooldowns.update(payload.active(), context.client().level.getGameTime(),
+                        payload.ticksLeft(), payload.totalTicks()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> activeCooldowns.clear());
         new OreSenseRenderer().register();
         new DowsingRenderer().register();
         ParticleProviderRegistry.getInstance().register(SkillCraftParticles.BLOOD_DROP, BloodDropParticle.Provider::new);
@@ -104,6 +113,6 @@ public class SkillCraftClient implements ClientModInitializer {
 
         // HUD: the held tool's ability, bottom-left
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, SkillCraft.id("ability"),
-                new AbilityHud(SuperAbilities.ALL, abilityMirror, curve, readyAbility));
+                new AbilityHud(SuperAbilities.ALL, abilityMirror, curve, readyAbility, activeCooldowns, useActive));
     }
 }
