@@ -8,6 +8,7 @@ import com.camperscrub.skillcraft.data.PerkToggles;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.data.SkillAttachments;
+import com.camperscrub.skillcraft.feedback.Descriptions;
 import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.feedback.PassiveSummary;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
@@ -362,7 +363,8 @@ public final class SkillScreen extends Screen {
         SuperAbility ability = SuperAbilities.ALL.stream().filter(a -> a.skill() == skill).findFirst().orElseThrow();
         y = heading(graphics, "skillcraft.screen.overview.ability", x, y);
         graphics.text(font, ability.name(), x, y, light);
-        y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.ability_desc." + ability.id()),
+        y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.ability_desc." + ability.id(),
+                Descriptions.ability(ability.id())),
                 x + 4, y + LINE, width - 4, GREY) + 3;
         if (level < AbilityTimings.UNLOCK_LEVEL) {
             wrapped(graphics, Component.translatable("skillcraft.screen.overview.unlocks_at", AbilityTimings.UNLOCK_LEVEL),
@@ -387,7 +389,8 @@ public final class SkillScreen extends Screen {
         boolean owned = ranks.getOrDefault(active.node(), 0) > 0;
         y = heading(graphics, "skillcraft.screen.overview.active_perk", x, y);
         graphics.text(font, Component.translatable(tree.translationKey(active.node())), x, y, owned ? light : GREY);
-        y = wrapped(graphics, Component.translatable(tree.translationKey(active.node()) + ".desc"),
+        y = wrapped(graphics, Component.translatable(tree.translationKey(active.node()) + ".desc",
+                Descriptions.node(skill, active.node())),
                 x + 4, y + LINE, width - 4, GREY) + 3;
         Component status = owned
                 ? Component.translatable("skillcraft.screen.overview.active_timing",
@@ -547,7 +550,8 @@ public final class SkillScreen extends Screen {
     private List<Component> capstoneTooltip(Capstone capstone, boolean unlocked) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable(tree.translationKey(capstone.id())).withStyle(ChatFormatting.GOLD));
-        lines.addAll(wrapped(Component.translatable(descriptionKey(capstone.id()))));
+        lines.addAll(wrapped(Component.translatable(descriptionKey(capstone.id()),
+                Descriptions.node(skill, capstone.id()))));
         lines.add(unlocked
                 ? Component.translatable("skillcraft.screen.tree.unlocked").withStyle(ChatFormatting.GREEN)
                 : Component.translatable("skillcraft.screen.tree.free_at", capstone.level()).withStyle(ChatFormatting.GRAY));
@@ -558,7 +562,8 @@ public final class SkillScreen extends Screen {
         List<Component> lines = new ArrayList<>();
         int rank = ranks.getOrDefault(node.id(), 0);
         lines.add(Component.translatable(tree.translationKey(node.id())).withStyle(ChatFormatting.WHITE));
-        lines.addAll(wrapped(Component.translatable(descriptionKey(node.id()))));
+        lines.addAll(wrapped(Component.translatable(descriptionKey(node.id()),
+                Descriptions.node(skill, node.id()))));
         lines.add(Component.translatable("skillcraft.screen.tree.rank", rank, node.maxRank(), node.costPerRank())
                 .withStyle(ChatFormatting.GRAY));
         node.excludes().ifPresent(other -> lines.add(Component.translatable("skillcraft.screen.tree.either_or",
