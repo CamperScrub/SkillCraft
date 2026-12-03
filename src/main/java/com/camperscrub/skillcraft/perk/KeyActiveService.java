@@ -1,8 +1,8 @@
 package com.camperscrub.skillcraft.perk;
 
 import com.camperscrub.skillcraft.network.ActiveCooldownPayload;
+import com.camperscrub.skillcraft.network.SkillCraftPayloads;
 import com.camperscrub.skillcraft.network.UseActivePayload;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,9 +24,6 @@ public final class KeyActiveService {
     }
 
     public void register() {
-        // Registered in common code, so both sides know the payloads.
-        PayloadTypeRegistry.serverboundPlay().register(UseActivePayload.TYPE, UseActivePayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(ActiveCooldownPayload.TYPE, ActiveCooldownPayload.CODEC);
         // Fabric runs play payload handlers on the server thread.
         ServerPlayNetworking.registerGlobalReceiver(UseActivePayload.TYPE, (payload, context) -> use(context.player()));
         // A rejoining player's cooldowns are restored first (SavedCooldowns), so show what's left.
@@ -54,8 +51,8 @@ public final class KeyActiveService {
     private static void sendCooldown(ServerPlayer player, KeyActive active) {
         long now = player.level().getServer().getTickCount();
         long left = active.cooldownTicksLeft(player, now);
-        if (left > 0 && ServerPlayNetworking.canSend(player, ActiveCooldownPayload.TYPE)) {
-            ServerPlayNetworking.send(player, new ActiveCooldownPayload(active.info().key(), (int) left,
+        if (left > 0) {
+            SkillCraftPayloads.send(player, new ActiveCooldownPayload(active.info().key(), (int) left,
                     (int) active.info().cooldownTicks()));
         }
     }

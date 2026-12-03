@@ -1,10 +1,9 @@
 package com.camperscrub.skillcraft.config;
 
 import com.camperscrub.skillcraft.network.ConfigPayload;
+import com.camperscrub.skillcraft.network.SkillCraftPayloads;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -15,7 +14,6 @@ public final class ConfigSync {
     }
 
     public static void register() {
-        PayloadTypeRegistry.clientboundPlay().register(ConfigPayload.TYPE, ConfigPayload.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> Config.load());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
     }
@@ -30,8 +28,6 @@ public final class ConfigSync {
     }
 
     private static void send(ServerPlayer player) {
-        if (ServerPlayNetworking.canSend(player, ConfigPayload.TYPE)) {
-            ServerPlayNetworking.send(player, new ConfigPayload(Config.toJson(Config.get())));
-        }
+        SkillCraftPayloads.send(player, new ConfigPayload(Config.toJson(Config.get())));
     }
 }

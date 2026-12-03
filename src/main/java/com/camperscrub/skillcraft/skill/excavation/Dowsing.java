@@ -2,12 +2,11 @@ package com.camperscrub.skillcraft.skill.excavation;
 
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.network.DowsingPayload;
+import com.camperscrub.skillcraft.network.SkillCraftPayloads;
 import com.camperscrub.skillcraft.perk.BlockHighlighter;
 import com.camperscrub.skillcraft.world.BlockShapes;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
@@ -36,12 +35,10 @@ public final class Dowsing {
                 player -> !player.isSpectator() && player.getMainHandItem().is(ItemTags.SHOVELS)
                         && trees.hasCapstone(player, Skill.EXCAVATION, ExcavationNodes.DOWSING),
                 Dowsing::scan,
-                (player, blocks) -> ServerPlayNetworking.send(player, new DowsingPayload(blocks)));
+                (player, blocks) -> SkillCraftPayloads.send(player, new DowsingPayload(blocks)));
     }
 
     public void register() {
-        // Registered in common code, so both sides know the payload.
-        PayloadTypeRegistry.clientboundPlay().register(DowsingPayload.TYPE, DowsingPayload.CODEC);
         highlighter.register();
     }
 

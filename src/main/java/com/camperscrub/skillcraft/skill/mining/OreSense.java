@@ -4,10 +4,8 @@ import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
-import com.camperscrub.skillcraft.network.OreSensePayload;
 import com.camperscrub.skillcraft.perk.BlockHighlighter;
 import com.camperscrub.skillcraft.world.BlockShapes;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -42,8 +40,6 @@ public final class OreSense {
     }
 
     public void register() {
-        // Registered in common code, so both sides know the payload.
-        PayloadTypeRegistry.clientboundPlay().register(OreSensePayload.TYPE, OreSensePayload.CODEC);
         highlighter.register();
     }
 

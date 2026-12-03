@@ -9,7 +9,6 @@ import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.RespecResult;
 import com.camperscrub.skillcraft.tree.TreeService;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -27,10 +26,6 @@ public final class TreeEventHandler {
     }
 
     public void register() {
-        // Registered here, in common code, so both sides know them.
-        PayloadTypeRegistry.serverboundPlay().register(RespecPayload.TYPE, RespecPayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(TogglePerkPayload.TYPE, TogglePerkPayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(BuyNodesPayload.TYPE, BuyNodesPayload.CODEC);
         // Fabric runs play payload handlers on the server thread. An unknown skill id is ignored.
         ServerPlayNetworking.registerGlobalReceiver(RespecPayload.TYPE, (payload, context) ->
                 Skill.byId(payload.skillId()).ifPresent(skill -> respec(context.player(), skill)));

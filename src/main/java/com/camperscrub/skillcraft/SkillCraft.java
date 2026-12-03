@@ -17,6 +17,7 @@ import com.camperscrub.skillcraft.feedback.PassiveMessages;
 import com.camperscrub.skillcraft.feedback.QueuedActionBar;
 import com.camperscrub.skillcraft.network.AbilityStatusSender;
 import com.camperscrub.skillcraft.network.OreSensePayload;
+import com.camperscrub.skillcraft.network.SkillCraftPayloads;
 import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.perk.*;
 import com.camperscrub.skillcraft.proc.ChanceSource;
@@ -38,7 +39,6 @@ import com.camperscrub.skillcraft.yield.YieldDropHandler;
 import com.camperscrub.skillcraft.yield.YieldRoller;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -61,6 +61,7 @@ public class SkillCraft implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        SkillCraftPayloads.register(); // first: every receiver below needs its payload type
         SkillAttachments.init();
         SkillCraftParticles.register();
 
@@ -114,7 +115,7 @@ public class SkillCraft implements ModInitializer {
                 ChanceSource.of(RandomSource.create())).register();
         new PlacedBlockPistonHandler(placedBlocks).register();
         new OreSense(abilities, superBreaker, placedBlocks,
-                (player, ores) -> ServerPlayNetworking.send(player, new OreSensePayload(ores)),
+                (player, ores) -> SkillCraftPayloads.send(player, new OreSensePayload(ores)),
                 player -> trees.rank(player, Skill.MINING, MiningNodes.DEEP_SENSE) * MiningNodes.deepSenseBlocks()).register();
         new BlockBreakXpHandler(xpService, placedBlocks, List.of(
                 MiningXp.table(),
