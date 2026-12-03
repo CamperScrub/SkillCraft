@@ -22,6 +22,14 @@ public record TreasureGround(String id, TagKey<Block> blocks) {
 
     /** {@code data/skillcraft/loot_table/treasure/<ground>/<tier>.json} */
     public ResourceKey<LootTable> lootTable(TreasureTier tier) {
-        return ResourceKey.create(Registries.LOOT_TABLE, SkillCraft.id("treasure/" + id + "/" + tier.id()));
+        return lootTable(id, tier);
+    }
+
+    /**
+     * {@code data/skillcraft/loot_table/treasure/<folder>/<tier>.json}: a ground's table, or a
+     * tree node's own (Gold Digger, Fossil Hunter).
+     */
+    public static ResourceKey<LootTable> lootTable(String folder, TreasureTier tier) {
+        return ResourceKey.create(Registries.LOOT_TABLE, SkillCraft.id("treasure/" + folder + "/" + tier.id()));
     }
 }

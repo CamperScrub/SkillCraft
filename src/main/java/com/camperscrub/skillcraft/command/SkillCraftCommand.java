@@ -8,7 +8,7 @@ import com.camperscrub.skillcraft.feedback.TreeMessages;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.Capstone;
-import com.camperscrub.skillcraft.tree.RespecResult;
+import com.camperscrub.skillcraft.tree.RespecOutcome;
 import com.camperscrub.skillcraft.tree.SkillTree;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeNode;
@@ -23,6 +23,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -37,6 +38,7 @@ import net.minecraft.server.permissions.PermissionLevel;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -75,10 +77,10 @@ public final class SkillCraftCommand {
                                         .executes(this::showTree)
                                         .then(literal("buy")
                                                 .then(argument("node", StringArgumentType.word())
-                                                        .suggests(this::suggestNodes).executes(this::buyNode)))
+                                                        .suggests(nodesWhere(node -> true)).executes(this::buyNode)))
                                         .then(literal("toggle")
                                                 .then(argument("node", StringArgumentType.word())
-                                                        .suggests(this::suggestSwitchable).executes(this::toggleNode)))
+                                                        .suggests(nodesWhere(TreeNode::switchable)).executes(this::toggleNode)))
                                         .then(literal("respec").executes(this::respec))))));
     }
 
@@ -158,13 +160,7 @@ public final class SkillCraftCommand {
         String nodeId = StringArgumentType.getString(context, "node");
 
         BuyResult result = trees.buy(player, skill, nodeId);
-        Component message = TreeMessages.buy(trees, player, skill, nodeId, result);
-        if (result.ok()) {
-            context.getSource().sendSuccess(() -> message, false);
-            return Command.SINGLE_SUCCESS;
-        }
-        context.getSource().sendFailure(message);
-        return 0;
+        return reply(context, result.ok(), TreeMessages.buy(trees, player, skill, nodeId, result));
     }
 
     private int toggleNode(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -173,23 +169,20 @@ public final class SkillCraftCommand {
         String nodeId = StringArgumentType.getString(context, "node");
 
         Optional<Boolean> on = trees.toggle(player, skill, nodeId);
-        Component message = TreeMessages.toggle(skill, nodeId, on);
-        if (on.isPresent()) {
-            context.getSource().sendSuccess(() -> message, false);
-            return Command.SINGLE_SUCCESS;
-        }
-        context.getSource().sendFailure(message);
-        return 0;
+        return reply(context, on.isPresent(), TreeMessages.toggle(skill, nodeId, on));
     }
 
     private int respec(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         Skill skill = skillArgument(context);
 
-        int refunded = trees.pointsSpent(player, skill);
-        RespecResult result = trees.respec(player, skill);
-        Component message = TreeMessages.respec(skill, result, refunded);
-        if (result.ok()) {
+        RespecOutcome outcome = trees.respec(player, skill);
+        return reply(context, outcome.ok(), TreeMessages.respec(skill, outcome));
+    }
+
+    /** Sends {@code message} as a success or a failure, and returns the matching command result. */
+    private static int reply(CommandContext<CommandSourceStack> context, boolean ok, Component message) {
+        if (ok) {
             context.getSource().sendSuccess(() -> message, false);
             return Command.SINGLE_SUCCESS;
         }
@@ -197,23 +190,14 @@ public final class SkillCraftCommand {
         return 0;
     }
 
-    /** Suggests the node ids of the skill typed before it; nothing if that isn't a skill yet. */
-    private CompletableFuture<Suggestions> suggestNodes(CommandContext<CommandSourceStack> context,
-                                                        SuggestionsBuilder builder) {
-        String id = StringArgumentType.getString(context, "skill");
-        return Skill.byId(id)
-                .map(skill -> SharedSuggestionProvider.suggest(
-                        SkillTrees.of(skill).nodes().stream().map(TreeNode::id), builder))
-                .orElseGet(builder::buildFuture);
-    }
-
-    /** Suggests the nodes of the typed skill that can be switched off and on. */
-    private CompletableFuture<Suggestions> suggestSwitchable(CommandContext<CommandSourceStack> context,
-                                                             SuggestionsBuilder builder) {
-        String id = StringArgumentType.getString(context, "skill");
-        return Skill.byId(id)
+    /**
+     * Suggests the node ids of the skill typed before it that pass {@code filter}; nothing if that
+     * isn't a skill yet.
+     */
+    private static SuggestionProvider<CommandSourceStack> nodesWhere(Predicate<TreeNode> filter) {
+        return (context, builder) -> Skill.byId(StringArgumentType.getString(context, "skill"))
                 .map(skill -> SharedSuggestionProvider.suggest(SkillTrees.of(skill).nodes().stream()
-                        .filter(TreeNode::switchable).map(TreeNode::id), builder))
+                        .filter(filter).map(TreeNode::id), builder))
                 .orElseGet(builder::buildFuture);
     }
 
@@ -235,6 +219,6 @@ public final class SkillCraftCommand {
             return 0;
         }
         context.getSource().sendSuccess(() -> Component.literal("Reloaded config/skillcraft.json"), true);
-        return 1;
+        return Command.SINGLE_SUCCESS;
     }
 }

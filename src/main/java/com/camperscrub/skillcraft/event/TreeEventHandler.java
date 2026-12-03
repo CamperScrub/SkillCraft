@@ -7,7 +7,6 @@ import com.camperscrub.skillcraft.network.RespecPayload;
 import com.camperscrub.skillcraft.network.TogglePerkPayload;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.BuyResult;
-import com.camperscrub.skillcraft.tree.RespecResult;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,8 +61,6 @@ public final class TreeEventHandler {
     }
 
     private void respec(ServerPlayer player, Skill skill) {
-        int refunded = trees.pointsSpent(player, skill);
-        RespecResult result = trees.respec(player, skill);
-        actionBar.show(player, TreeMessages.respec(skill, result, refunded));
+        actionBar.show(player, TreeMessages.respec(skill, trees.respec(player, skill)));
     }
 }

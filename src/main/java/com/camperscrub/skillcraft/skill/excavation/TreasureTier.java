@@ -4,9 +4,8 @@ import java.util.Locale;
 
 /**
  * Treasure Hunter's tiers, with their numbers from the design doc. Each ground has one loot table
- * per tier, at {@code data/skillcraft/loot_table/treasure/<ground>/<tier>.json}.
- *
- * <p>These numbers will move into the server config with the rest of the tuning later.
+ * per tier, at {@code data/skillcraft/loot_table/treasure/<ground>/<tier>.json}. These numbers
+ * aren't in the config: the loot tables and tier colours are tuned around them.
  */
 public enum TreasureTier {
     //          full chance, fades in, Excavation XP, orb XP

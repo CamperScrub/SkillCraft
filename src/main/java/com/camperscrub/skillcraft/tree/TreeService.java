@@ -13,8 +13,8 @@ import java.util.Optional;
  * Applies {@link TreeRules} to real players and saves the result. The attachment syncs itself to
  * the player's client, so the skills screen always shows what the server has.
  *
- * <p>Node effects (task 11) ask this class what a player owns: {@link #rank} for a bought node and
- * {@link #hasCapstone} for the milestone track.
+ * <p>Perks ask this class what a player owns: {@link #rank} for a bought node, {@link #isOn} for a
+ * switchable one and {@link #hasCapstone} for the milestone track.
  */
 public final class TreeService {
 
@@ -43,25 +43,27 @@ public final class TreeService {
     }
 
     /**
-     * Resets one skill's tree, refunding every point, for {@link TreeRules#RESPEC_XP_COST} vanilla
-     * experience points, 30 levels' worth counted from zero (free in creative). A player above level
-     * 30 loses fewer than 30 levels, since their levels are worth more points each. Other skills' trees are untouched.
+     * Resets one skill's tree, refunding every point, for {@link TreeRules#respecXpCost()} vanilla
+     * experience points, 30 levels' worth counted from zero (free in creative). A player above
+     * level 30 loses fewer than 30 levels, since their levels are worth more points each. Other
+     * skills' trees are untouched.
      */
-    public RespecResult respec(Player player, Skill skill) {
+    public RespecOutcome respec(Player player, Skill skill) {
         PlayerTrees trees = treesOf(player);
         if (trees.ranks(skill).isEmpty()) {
-            return RespecResult.NOTHING_TO_REFUND;
+            return new RespecOutcome(RespecResult.NOTHING_TO_REFUND, 0);
         }
         boolean free = player.hasInfiniteMaterials();
         long points = VanillaXp.total(player.experienceLevel, player.experienceProgress);
         if (!free && points < TreeRules.respecXpCost()) {
-            return RespecResult.NOT_ENOUGH_XP;
+            return new RespecOutcome(RespecResult.NOT_ENOUGH_XP, 0);
         }
+        int refunded = pointsSpent(player, skill);
         if (!free) {
             takeExperience(player, points, TreeRules.respecXpCost());
         }
         player.setAttached(SkillAttachments.PLAYER_TREES, trees.cleared(skill));
-        return RespecResult.OK;
+        return new RespecOutcome(RespecResult.OK, refunded);
     }
 
     /** Ranks owned in a node: 0 if not bought. */

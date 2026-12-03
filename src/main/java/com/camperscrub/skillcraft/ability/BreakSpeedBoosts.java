@@ -9,9 +9,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * The boosts that {@code PlayerMixin} applies to break speed.
  *
- * <p>This is the one static class in the mod, and only because a mixin can't be given its
- * dependencies through a constructor. The composition roots register into it and nothing else
- * reads it. The server registers a boost for server players and the client one for its own
+ * <p>Static only because a mixin can't be given its dependencies through a constructor (the same
+ * goes for {@code BlockXpBoosts}, {@code DurabilitySavers}, {@code CritPerks} and
+ * {@code Archaeologist}). The composition roots register into it and only the mixin reads it. The server registers a boost for server players and the client one for its own
  * player, so both sides work out the same speed.
  */
 public final class BreakSpeedBoosts {

@@ -3,7 +3,7 @@ package com.camperscrub.skillcraft.feedback;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.Capstone;
-import com.camperscrub.skillcraft.tree.RespecResult;
+import com.camperscrub.skillcraft.tree.RespecOutcome;
 import com.camperscrub.skillcraft.tree.SkillTree;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeNode;
@@ -50,11 +50,11 @@ public final class TreeMessages {
         return result.ok() ? message : message.withStyle(ChatFormatting.RED);
     }
 
-    /** What happened after a respec; {@code refunded} is the points spent before it. */
-    public static Component respec(Skill skill, RespecResult result, int refunded) {
+    /** What happened after a respec. */
+    public static Component respec(Skill skill, RespecOutcome outcome) {
         Component skillName = SkillStyle.name(skill);
-        return switch (result) {
-            case OK -> Component.translatable("skillcraft.tree.respec", skillName, refunded)
+        return switch (outcome.result()) {
+            case OK -> Component.translatable("skillcraft.tree.respec", skillName, outcome.refunded())
                     .withStyle(ChatFormatting.GREEN);
             case NOTHING_TO_REFUND -> Component.translatable("skillcraft.tree.respec_nothing", skillName)
                     .withStyle(ChatFormatting.RED);

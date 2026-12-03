@@ -28,7 +28,6 @@ public final class DuelistPerks {
     private final TreeService trees;
     /** Player → (attacker → the server tick it last hit them). Server thread only. */
     private final Map<UUID, Map<UUID, Long>> hitBy = new HashMap<>();
-    private long now;
 
     public DuelistPerks(TreeService trees) {
         this.trees = trees;
@@ -36,10 +35,7 @@ public final class DuelistPerks {
 
     public void register() {
         ServerLivingEntityEvents.AFTER_DAMAGE.register(this::rememberAttacker);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            hitBy.remove(handler.getPlayer().getUUID());
-            CritPerks.forget(handler.getPlayer().getUUID());
-        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> hitBy.remove(handler.getPlayer().getUUID()));
         DamageAfterArmorCallback.EVENT.register(this::modify);
     }
 
@@ -55,7 +51,7 @@ public final class DuelistPerks {
 
     private float modify(LivingEntity target, DamageSource source, float damage) {
         return SwordAttack.attacker(source).map(player -> {
-            now = player.level().getServer().getTickCount();
+            long now = player.level().getServer().getTickCount();
             float health = target.getHealth();
             float max = target.getMaxHealth();
             double multiplier = 1;
@@ -63,7 +59,8 @@ public final class DuelistPerks {
             if (executioner > 0 && health < max * SwordsmanshipNodes.executionerHealth()) {
                 multiplier += executioner * SwordsmanshipNodes.executionerDamage();
             }
-            if (trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.RIPOSTE) > 0 && hitMeRecently(player, target)) {
+            if (trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.RIPOSTE) > 0
+                    && hitMeRecently(player, target, now)) {
                 multiplier += SwordsmanshipNodes.riposteDamage();
             }
             float result = damage * (float) multiplier;
@@ -75,7 +72,7 @@ public final class DuelistPerks {
         }).orElse(damage);
     }
 
-    private boolean hitMeRecently(ServerPlayer player, LivingEntity target) {
+    private boolean hitMeRecently(ServerPlayer player, LivingEntity target, long now) {
         Map<UUID, Long> attackers = hitBy.get(player.getUUID());
         Long at = attackers == null ? null : attackers.get(target.getUUID());
         return at != null && now - at <= SwordsmanshipNodes.riposteWindowTicks();

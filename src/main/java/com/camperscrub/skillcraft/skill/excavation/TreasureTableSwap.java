@@ -1,12 +1,8 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
 import com.camperscrub.skillcraft.config.Config;
-
-import java.util.function.DoubleSupplier;
-import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -14,6 +10,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.DoubleSupplier;
 
 /**
  * A tree node that adds its own items to some treasure tiers, on every ground: Gold Digger (gold
@@ -40,6 +37,6 @@ public record TreasureTableSwap(TreeService trees, String node, Set<TreasureTier
         if (!tiers.contains(tier) || trees.rank(player, Skill.EXCAVATION, node) == 0 || random.nextDouble() >= chance.getAsDouble()) {
             return Optional.empty();
         }
-        return Optional.of(ResourceKey.create(Registries.LOOT_TABLE, SkillCraft.id("treasure/" + node + "/" + tier.id())));
+        return Optional.of(TreasureGround.lootTable(node, tier));
     }
 }

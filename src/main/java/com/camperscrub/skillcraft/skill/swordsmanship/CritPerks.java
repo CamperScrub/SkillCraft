@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.skill.swordsmanship;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
@@ -47,8 +48,10 @@ public final class CritPerks {
     private CritPerks() {
     }
 
+    /** Gives the mixin its tree service, and forgets a player's streak when they leave. Call once at startup. */
     public static void install(TreeService treeService) {
         trees = treeService;
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.getPlayer().getUUID()));
     }
 
     /** Vanilla is checking whether this attack is a crit: Blade Dancer may force it. */
@@ -87,7 +90,7 @@ public final class CritPerks {
         return hitsInARow > 0 && hitsInARow % bladeDancerEvery() == 0;
     }
 
-    public static void forget(UUID player) {
+    private static void forget(UUID player) {
         streaks.remove(player);
     }
 }
