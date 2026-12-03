@@ -47,13 +47,17 @@ public final class LeafFall {
     /** Leaves fall spread over this many more ticks. */
     private static final int SPREAD = 32;
 
-    private record Pending(ResourceKey<Level> dimension, BlockPos pos, UUID player, long dueTick) {
+    /** A block position in one dimension: the same coordinates in the Nether are a different leaf. */
+    private record Spot(ResourceKey<Level> dimension, BlockPos pos) {
+    }
+
+    private record Pending(Spot spot, UUID player, long dueTick) {
     }
 
     private final TreeService trees;
     private final PlacedBlockTracker placedBlocks;
     private final List<Pending> pending = new ArrayList<>(); // server thread only
-    private final Set<BlockPos> queued = new HashSet<>();
+    private final Set<Spot> queued = new HashSet<>();
 
     public LeafFall(TreeService trees, PlacedBlockTracker placedBlocks) {
         this.trees = trees;
@@ -75,9 +79,10 @@ public final class LeafFall {
         }
         long now = serverLevel.getServer().getTickCount();
         for (BlockPos leaf : nearbyLeaves(serverLevel, pos)) {
-            if (queued.add(leaf)) {
+            Spot spot = new Spot(serverLevel.dimension(), leaf);
+            if (queued.add(spot)) {
                 long due = now + FIRST_DELAY + serverLevel.getRandom().nextInt(SPREAD);
-                pending.add(new Pending(serverLevel.dimension(), leaf, serverPlayer.getUUID(), due));
+                pending.add(new Pending(spot, serverPlayer.getUUID(), due));
             }
         }
     }
@@ -121,11 +126,11 @@ public final class LeafFall {
                 continue;
             }
             iterator.remove();
-            queued.remove(leaf.pos());
-            ServerLevel level = server.getLevel(leaf.dimension());
+            queued.remove(leaf.spot());
+            ServerLevel level = server.getLevel(leaf.spot().dimension());
             ServerPlayer player = server.getPlayerList().getPlayer(leaf.player());
-            if (level != null && level.isLoaded(leaf.pos())) {
-                fall(level, leaf.pos(), player);
+            if (level != null && level.isLoaded(leaf.spot().pos())) {
+                fall(level, leaf.spot().pos(), player);
             }
         }
     }
