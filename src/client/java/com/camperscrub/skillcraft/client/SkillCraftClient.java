@@ -14,6 +14,8 @@ import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.network.ActiveCooldownPayload;
 import com.camperscrub.skillcraft.network.ConfigPayload;
+import com.camperscrub.skillcraft.network.HelloPayload;
+import com.camperscrub.skillcraft.network.VersionCheck;
 import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.perk.ActiveCooldownMirror;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
@@ -57,6 +59,11 @@ public class SkillCraftClient implements ClientModInitializer {
                 activeCooldowns.update(payload.active(), ClientClock.now(),
                         payload.ticksLeft(), payload.totalTicks()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> activeCooldowns.clear());
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            if (ClientPlayNetworking.canSend(HelloPayload.TYPE)) {
+                ClientPlayNetworking.send(new HelloPayload(VersionCheck.PROTOCOL, VersionCheck.modVersion()));
+            }
+        });
         // The server's config, so screens and the client's break speed match it. Back to the
         // defaults on leaving: the next server sends its own.
         ClientPlayNetworking.registerGlobalReceiver(ConfigPayload.TYPE, (payload, context) -> Config.apply(payload.json()));

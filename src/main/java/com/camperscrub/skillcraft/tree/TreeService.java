@@ -5,6 +5,7 @@ import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.util.Players;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.minecraft.world.entity.player.Player;
 
@@ -27,8 +28,14 @@ public final class TreeService {
         this.levels = levels;
     }
 
-    /** Works on both sides: the attachment syncs to its own player's client (other players read as empty there). */
+    /**
+     * Works on both sides: the attachment syncs to its own player's client (other players read as
+     * empty there). Fake players (machines) always read as empty, so no perk works for them.
+     */
     public PlayerTrees treesOf(Player player) {
+        if (Players.isFake(player)) {
+            return PlayerTrees.EMPTY;
+        }
         return player.getAttachedOrElse(SkillAttachments.PLAYER_TREES, PlayerTrees.EMPTY);
     }
 
@@ -109,6 +116,9 @@ public final class TreeService {
 
     /** True once the skill's level has reached the capstone's milestone. */
     public boolean hasCapstone(Player player, NodeRef capstone) {
+        if (Players.isFake(player)) {
+            return false;
+        }
         int level = levels.level(player, capstone.skill());
         return SkillTrees.of(capstone.skill()).capstone(capstone.id())
                 .map(found -> found.unlockedAt(level))

@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.xp;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.util.Players;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
@@ -20,8 +21,9 @@ public final class XpService {
         this.listeners = List.copyOf(listeners);
     }
 
+    /** Adds XP and tells the listeners. Fake players (machines) get none. */
     public XpAward award(Player player, Skill skill, long amount) {
-        XpAward award = rules.award(skillsOf(player), skill, amount);
+        XpAward award = rules.award(skillsOf(player), skill, Players.isFake(player) ? 0 : amount);
         if (award.gained() > 0) {
             player.setAttached(SkillAttachments.PLAYER_SKILLS, award.updated());
             for (XpListener listener : listeners) {

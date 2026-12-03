@@ -1,5 +1,10 @@
 package com.camperscrub.skillcraft.config;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.Locale;
+import java.util.Set;
+
 /** Fills in sections a file left out, and rejects values that would break the game. */
 final class ConfigChecks {
 
@@ -32,7 +37,7 @@ final class ConfigChecks {
         atLeast("abilities.cooldownSeconds", abilities.cooldownSeconds, 0);
         atLeast("abilities.readiedSeconds", abilities.readiedSeconds, 1);
         atLeast("abilities.speedMultiplier", abilities.speedMultiplier, 1);
-        atLeast("abilities.oreSenseRadius", abilities.oreSenseRadius, 0);
+        between("abilities.oreSenseRadius", abilities.oreSenseRadius, 0, 32);
         between("abilities.masteryCooldownMultiplier", abilities.masteryCooldownMultiplier, 0, 1);
         between("abilities.quickRecoveryPerRank", abilities.quickRecoveryPerRank, 0, 0.3);
         // Big areas are expensive: keep the active perks and searches to sane sizes.
@@ -46,6 +51,60 @@ final class ConfigChecks {
         atLeast("swordsmanship.bladeDancerEvery", config.swordsmanship.bladeDancerEvery, 1);
         atLeast("mining.deepDwellerEveryTicks", config.mining.deepDwellerEveryTicks, 1);
         atLeast("woodcutting.sawmillPlanksPerLog", config.woodcutting.sawmillPlanksPerLog, 1);
+        between("mining.detonateRange", config.mining.detonateRange, 1, 64);
+        between("woodcutting.hurlRange", config.woodcutting.hurlRange, 1, 64);
+        between("excavation.groundPoundRange", config.excavation.groundPoundRange, 1, 64);
+        between("mining.magnetismRadius", config.mining.magnetismRadius, 0, 16);
+        between("woodcutting.forestWalkerReach", config.woodcutting.forestWalkerReach, 0, 16);
+        between("woodcutting.leafBonusExtraRolls", config.woodcutting.leafBonusExtraRolls, 0, 10);
+        between("swordsmanship.wideSpreadTargetsPerRank", config.swordsmanship.wideSpreadTargetsPerRank, 0, 10);
+        between("swordsmanship.wideSpreadReachPerRank", config.swordsmanship.wideSpreadReachPerRank, 0, 4);
+        checkEveryNumber(config);
+    }
+
+    /** The one value that may be negative: it's a Y level. */
+    private static final Set<String> MAY_BE_NEGATIVE = Set.of("mining.deepDwellerBelowY");
+
+    /**
+     * Every number in every section: never negative, and chances and fractions of health at most
+     * 1 (100%). Read by reflection, so a value added later is checked without listing it here.
+     */
+    private static void checkEveryNumber(SkillCraftConfig config) {
+        for (Field section : SkillCraftConfig.class.getFields()) {
+            if (Modifier.isStatic(section.getModifiers())
+                    || section.getType().getEnclosingClass() != SkillCraftConfig.class) {
+                continue;
+            }
+            Object values = read(section, config);
+            for (Field field : section.getType().getFields()) {
+                Class<?> type = field.getType();
+                if (Modifier.isStatic(field.getModifiers()) || !type.isPrimitive() || type == boolean.class) {
+                    continue;
+                }
+                String name = section.getName() + "." + field.getName();
+                double value = ((Number) read(field, values)).doubleValue();
+                if (!MAY_BE_NEGATIVE.contains(name)) {
+                    atLeast(name, value, 0);
+                }
+                if (isFraction(field.getName())) {
+                    between(name, value, 0, 1);
+                }
+            }
+        }
+    }
+
+    /** Chances ("jackpotChance"), and fractions of a whole ("treasureStartFraction", "lungeHealth"). */
+    private static boolean isFraction(String field) {
+        return field.toLowerCase(Locale.ROOT).contains("chance") || field.endsWith("Fraction")
+                || field.endsWith("Health");
+    }
+
+    private static Object read(Field field, Object owner) {
+        try {
+            return field.get(owner);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Config field isn't public: " + field.getName(), e);
+        }
     }
 
     private static void atLeast(String name, double value, double min) {

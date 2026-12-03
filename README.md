@@ -54,6 +54,181 @@ Conventions worth knowing before changing things:
   `BlockXpBoosts`, `DurabilitySavers`, `CritPerks`, `Archaeologist`) are static registries that
   only the composition roots write to.
 
+## Configuration
+
+Settings live in `config/skillcraft.json`, written with the defaults on first start. The server's
+copy is sent to every player, and `/skillcraft reload` (operators only) applies edits without a
+restart. Leave a value out to keep its default. A value outside its allowed range (a negative
+number, a chance above 1, an oversized radius) is reported in the log and the whole file falls
+back to the defaults until it's fixed. Chances and percentages are fractions: 0.05 is 5%.
+
+<details><summary><code>general</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `milestoneAnnouncements` | true | Server-wide chat line when someone reaches a milestone (250, 500, 750). |
+| `masteryAnnouncements` | true | Server-wide chat line when someone masters a skill (1000). |
+| `milestoneFireworks` | true | Fireworks around the player at milestones. |
+| `respecLevelsWorth` | 30 | A respec costs this many levels' worth of vanilla XP, counted from level 0. |
+
+</details>
+
+<details><summary><code>xp</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `curveBase` | 2000 | The XP curve: XP needed for level 1, how fast it grows, and the steep tail near 1000. |
+| `curveSlope` | 17 |  |
+| `curveTailSize` | 55 |  |
+| `curveTailDoubling` | 111 |  |
+| `killBonusFactor` | 0.5 | Kill bonus as a share of the mob's (capped) health XP. 0 turns it off. |
+| `farmXpFactor` | 0.5 | XP from spawner, portal and enderman-farm mobs, as a share of normal. |
+
+</details>
+
+<details><summary><code>abilities</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `cooldownSeconds` | 240 |  |
+| `readiedSeconds` | 4 | How long an ability stays readied waiting for the first block or hit. |
+| `speedMultiplier` | 45 | Break speed multiplier while a gathering ability runs. |
+| `yieldPerStep` | 5 | Bonus Yield per growing-effect step (every 50 levels) while a gathering ability runs. |
+| `gigaDrillTreasureFind` | 100 | Treasure Find while Giga Drill Breaker runs (100 doubles every tier). |
+| `lumberFrenzyOrbChance` | 0.15 | Chance per log for Lumber Frenzy's XP orbs. |
+| `oreSenseRadius` | 12 | Ore Sense's reach in blocks while Super Breaker runs. |
+| `masteryCooldownMultiplier` | 0.5 | Mastery multiplies the cooldown by this (0.5 halves it). |
+| `quickRecoveryPerRank` | 0.10 | Quick Recovery: cooldown taken off per rank. |
+| `extendedSecondsPerRank` | 3 | Extended Breaker / Frenzy / Drill / Strikes: seconds added per rank. |
+
+</details>
+
+<details><summary><code>passives</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `yieldPerLevel` | 0.1 | Bountiful Veins and Timber Yield: Yield per level (0.1 is 100 at level 1000). |
+| `luckyStrikeBase` | 0.01 | Lucky Strike: chance at level 400, then added every 100 levels. |
+| `luckyStrikePerStep` | 0.005 |  |
+| `sweepBaseLogs` | 10 | Sweep: logs at level 400, then added every 100 levels. |
+| `sweepLogsPerStep` | 10 |  |
+| `treasureStartFraction` | 0.1 | Treasure Hunter: how strong the rarer tiers start at level 0 (they grow to full at 1000). |
+| `refinedSecondFindBase` | 0.2 | Refined Finds: chances at level 400, then added every 100 levels. |
+| `refinedSecondFindPerStep` | 0.05 |  |
+| `refinedUpgradeBase` | 0.1 |  |
+| `refinedUpgradePerStep` | 0.025 |  |
+| `ruptureChanceBase` | 0.1 | Rupture: chance and tick damage at level 0, plus this much per level. |
+| `ruptureChancePerLevel` | 0.0004 |  |
+| `ruptureMobDamageBase` | 0.5 |  |
+| `ruptureMobDamagePerLevel` | 0.0005 |  |
+| `rupturePlayerDamageBase` | 0.1 |  |
+| `rupturePlayerDamagePerLevel` | 0.0002 |  |
+| `stabBase` | 1 | Stab: bonus damage at level 400, then added every 100 levels, and its share against players. |
+| `stabPerStep` | 0.5 |  |
+| `stabPlayerFactor` | 0.75 |  |
+
+</details>
+
+<details><summary><code>mining</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `richVeinsYieldPerRank` | 5 |  |
+| `gemSenseYieldPerRank` | 10 |  |
+| `deepslateRichesYieldPerRank` | 10 |  |
+| `hardenedPicksSavePerRank` | 0.15 |  |
+| `swiftStrikesSpeedPerRank` | 0.05 |  |
+| `deepSenseBlocksPerRank` | 4 |  |
+| `spelunkerXpPerRank` | 0.20 |  |
+| `veinMinerMaxOres` | 32 |  |
+| `jackpotChance` | 0.05 |  |
+| `jackpotYield` | 200 |  |
+| `magnetismRadius` | 6 |  |
+| `overdriveTicksPerOre` | 10 |  |
+| `overdriveMaxTicks` | 200 |  |
+| `detonateRadius` | 4 |  |
+| `detonateRange` | 20 |  |
+| `detonateCooldownSeconds` | 60 |  |
+| `deepDwellerBelowY` | 0 | Deep Dweller: below this Y, one extra cooldown tick every this many ticks (4 = 1.25×). |
+| `deepDwellerEveryTicks` | 4 |  |
+
+</details>
+
+<details><summary><code>woodcutting</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `bountifulLogsYieldPerRank` | 5 |  |
+| `timberYield` | 50 |  |
+| `hardenedAxesSavePerRank` | 0.15 |  |
+| `sharpAxesSpeedPerRank` | 0.05 |  |
+| `widerSweepLogsPerRank` | 10 |  |
+| `forestWalkerReach` | 5 |  |
+| `goldenHarvestAppleChancePerRank` | 0.05 |  |
+| `goldenHarvestGoldenAppleChancePerRank` | 0.005 |  |
+| `leafBonusExtraRolls` | 2 | Orchardist / Forager: extra loot rolls on leaves (2 makes those drops 3× as common). |
+| `momentumTicksPerLog` | 5 |  |
+| `momentumMaxTicks` | 200 |  |
+| `hurlRange` | 20 |  |
+| `hurlCooldownSeconds` | 30 |  |
+| `greenThumbRadius` | 8 |  |
+| `greenThumbFasterPerRank` | 0.25 |  |
+| `sawmillPlanksPerLog` | 5 |  |
+
+</details>
+
+<details><summary><code>excavation</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `treasureSenseFindPerRank` | 10 |  |
+| `keenEyeSecondFindPerRank` | 0.05 |  |
+| `buriedRichesMultiplier` | 2 |  |
+| `treasureSwapChance` | 0.25 | Gold Digger and Fossil Hunter: chance a find of their tiers uses their table instead. |
+| `hardenedShovelsSavePerRank` | 0.15 |  |
+| `powerDigYieldPerRank` | 10 |  |
+| `richSoilYieldPerRank` | 10 |  |
+| `clayCollectorBallsPerRank` | 1 |  |
+| `momentumTicksPerBlock` | 2 |  |
+| `momentumMaxTicks` | 200 |  |
+| `groundPoundWidth` | 5 | The crater's width in blocks (a disc this many blocks across). |
+| `groundPoundDepth` | 3 |  |
+| `groundPoundRange` | 20 |  |
+| `groundPoundCooldownSeconds` | 60 |  |
+| `dowsingRadius` | 16 |  |
+
+</details>
+
+<details><summary><code>swordsmanship</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `cripplingCutsSlow` | 0.2 |  |
+| `bladeDancerCrit` | 2.0 |  |
+| `bladeDancerEvery` | 3 |  |
+| `exsanguinateHealth` | 0.15 |  |
+| `deepCutsChancePerRank` | 0.03 |  |
+| `openWoundsDamagePerRank` | 0.2 |  |
+| `lingeringWoundsLonger` | 0.5 |  |
+| `thinBloodDamage` | 0.1 |  |
+| `hardenedBladesSavePerRank` | 0.15 |  |
+| `keenEdgeCritPerRank` | 0.05 |  |
+| `swiftBladeSpeedPerRank` | 0.03 |  |
+| `executionerDamagePerRank` | 0.05 |  |
+| `executionerHealth` | 0.3 |  |
+| `riposteDamage` | 0.15 |  |
+| `riposteWindowSeconds` | 5 |  |
+| `lungeDamage` | 2 |  |
+| `lungeHealth` | 0.8 |  |
+| `wideSpreadTargetsPerRank` | 1 |  |
+| `wideSpreadReachPerRank` | 1 |  |
+| `bloodrushTicksPerHit` | 10 |  |
+| `bloodrushMaxTicks` | 200 |  |
+| `whirlwindRadius` | 4 |  |
+| `whirlwindCooldownSeconds` | 60 |  |
+
+</details>
+
 ## License
 
 CC0-1.0, see `LICENSE`.

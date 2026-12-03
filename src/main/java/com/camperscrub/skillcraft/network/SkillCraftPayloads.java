@@ -17,6 +17,7 @@ public final class SkillCraftPayloads {
 
     public static void register() {
         // Client → server: key presses and the skill tree screen
+        PayloadTypeRegistry.serverboundPlay().register(HelloPayload.TYPE, HelloPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ReadyAbilityPayload.TYPE, ReadyAbilityPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UseActivePayload.TYPE, UseActivePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(VeinMinerKeyPayload.TYPE, VeinMinerKeyPayload.CODEC);

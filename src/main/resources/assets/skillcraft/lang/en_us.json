@@ -1,4 +1,5 @@
 {
+  "skillcraft.disconnect.version": "SkillCraft version mismatch: the server has %s, you have %s. Install the server's version to join.",
   "skill.skillcraft.mining": "Mining",
   "skill.skillcraft.woodcutting": "Woodcutting",
   "skill.skillcraft.excavation": "Excavation",

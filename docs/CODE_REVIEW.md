@@ -126,6 +126,21 @@ user). The README was still the Fabric template's and has been rewritten.
   composition root has explicit imports, and `build.gradle` has lost the template's comments.
   Tree branch names were left as text: each is spelled in one place only.
 
+## Release readiness (v1.0)
+
+- **Fake players** (Fabric API's `FakePlayer`, used by Create's Deployer and similar) earn no XP,
+  read as owning no tree nodes or capstones, and never count as having a super ability running
+  (`util.Players`, checked in `XpService`, `TreeService` and `AbilityService`). Machines can't farm
+  levels or trigger Vein Miner, Timber or the 3×3 capstones.
+- **Config checks** now cover every number: none may be negative (except the Deep Dweller Y
+  level), chances and fractions of health are capped at 1, and ranges and reaches have upper
+  limits. Checked by reflection, so new options are covered automatically.
+- **Version handshake:** the client sends `HelloPayload(protocol, version)` on join and the server
+  disconnects a mismatched client with a message naming both versions. Bump
+  `VersionCheck.PROTOCOL` whenever a payload or synced data changes shape.
+- `CHANGELOG.md`, a generated configuration reference in the README, and a clearer mod
+  description in `fabric.mod.json`.
+
 ## Not changed, and recommended next step
 
 **In-game tests.** Wiring that depends on event order (Smelter's Touch → Yield → Sawmill → Lucky
@@ -148,4 +163,7 @@ deliberate compromise, since mixins can't take constructor arguments.
   with the refunded points.
 - Break blocks with Super Breaker running and check the XP orbs are still boosted (the XP mixin
   changed).
+- Dedicated server: join with a matching client (no message), and with `VersionCheck.PROTOCOL`
+  changed on one side (disconnected with the version message).
+- A Create Deployer (or another fake-player machine) breaking ores gives no XP and no Vein Miner.
 - Keys R, V, ~ and K; `/skillcraft reload` after editing `config/skillcraft.json`.

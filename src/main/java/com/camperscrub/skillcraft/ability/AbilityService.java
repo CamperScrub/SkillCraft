@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.ability;
 
+import com.camperscrub.skillcraft.util.Players;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,6 +123,9 @@ public final class AbilityService {
 
     /** True while {@code ability} is running for {@code player}. */
     public boolean isActive(ServerPlayer player, SuperAbility ability) {
+        if (Players.isFake(player)) {
+            return false; // a machine may share its owner's UUID: it doesn't share their ability
+        }
         Map<String, Tracked> mine = timers.get(player.getUUID());
         Tracked tracked = mine == null ? null : mine.get(ability.id());
         return tracked != null && tracked.timer.phase(now(player)) == AbilityPhase.ACTIVE;

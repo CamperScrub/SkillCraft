@@ -33,6 +33,7 @@ import com.camperscrub.skillcraft.feedback.QueuedActionBar;
 import com.camperscrub.skillcraft.network.AbilityStatusSender;
 import com.camperscrub.skillcraft.network.OreSensePayload;
 import com.camperscrub.skillcraft.network.SkillCraftPayloads;
+import com.camperscrub.skillcraft.network.VersionCheck;
 import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.perk.AbilityExtender;
 import com.camperscrub.skillcraft.perk.ActiveNodeYield;
@@ -162,6 +163,7 @@ public class SkillCraft implements ModInitializer {
     @Override
     public void onInitialize() {
         SkillCraftPayloads.register(); // first: every receiver below needs its payload type
+        VersionCheck.register();
         SkillAttachments.init();
         SkillCraftParticles.register();
 

@@ -3,7 +3,7 @@
   "id": "skillcraft",
   "version": "${version}",
   "name": "SkillCraft",
-  "description": "Adds runescape-like skills to minecraft which give various buffs!",
+  "description": "RuneScape-style skills for Minecraft: level up Mining, Woodcutting, Excavation and Swordsmanship to 1000 for perks, super abilities and skill trees.",
   "authors": [
     "CamperScrub"
   ],
