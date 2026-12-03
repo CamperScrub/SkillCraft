@@ -32,22 +32,34 @@ public final class TreeMessages {
             return Component.translatable("skillcraft.tree.unknown", nodeId).withStyle(ChatFormatting.RED);
         }
         TreeNode node = tree.node(nodeId).orElseThrow();
-        MutableComponent name = nodeName(tree, nodeId);
-        MutableComponent message = switch (result) {
-            case OK -> Component.translatable("skillcraft.tree.bought",
-                    name, trees.rank(player, skill, nodeId), node.maxRank()).withStyle(ChatFormatting.GREEN);
-            case UNKNOWN_NODE -> throw new IllegalStateException("handled above");
+        if (result.ok()) {
+            return Component.translatable("skillcraft.tree.bought", nodeName(tree, nodeId),
+                    trees.rank(player, skill, nodeId), node.maxRank()).withStyle(ChatFormatting.GREEN);
+        }
+        return refusal(tree, node, result, trees.pointsAvailable(player, skill)).withStyle(ChatFormatting.RED);
+    }
+
+    /**
+     * Why {@code node}'s next rank can't be bought, unstyled. Shared by the server's messages and
+     * the tree screen's tooltips, so both always give the same reason.
+     *
+     * @param pointsAvailable the player's unspent points (can be below 0 after an admin lowered a level)
+     * @throws IllegalArgumentException for OK and UNKNOWN_NODE, which aren't reasons
+     */
+    public static MutableComponent refusal(SkillTree tree, TreeNode node, BuyResult result, int pointsAvailable) {
+        MutableComponent name = nodeName(tree, node.id());
+        return switch (result) {
             case MAX_RANK -> Component.translatable("skillcraft.tree.max_rank", name);
             case LEVEL_TOO_LOW -> Component.translatable("skillcraft.tree.level_too_low",
-                    name, Component.translatable(skill.translationKey()), node.minLevel());
+                    name, Component.translatable(tree.skill().translationKey()), node.minLevel());
             case NEEDS_PARENT -> Component.translatable("skillcraft.tree.needs_parent",
                     name, nodeName(tree, node.parent().orElseThrow()));
             case LOCKED_BY_CHOICE -> Component.translatable("skillcraft.tree.locked_by_choice",
                     name, nodeName(tree, node.excludes().orElseThrow()));
             case NOT_ENOUGH_POINTS -> Component.translatable("skillcraft.tree.not_enough_points",
-                    name, node.costPerRank(), Math.max(trees.pointsAvailable(player, skill), 0));
+                    name, node.costPerRank(), Math.max(pointsAvailable, 0));
+            case OK, UNKNOWN_NODE -> throw new IllegalArgumentException("Not a reason to refuse: " + result);
         };
-        return result.ok() ? message : message.withStyle(ChatFormatting.RED);
     }
 
     /** What happened after a respec. */

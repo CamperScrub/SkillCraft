@@ -73,6 +73,16 @@ public final class SkillTree {
         return "tree." + SkillCraft.MOD_ID + "." + skill.id() + "." + id;
     }
 
+    /** For example "tree.skillcraft.mining.rich_veins.desc": what a node or capstone does. */
+    public String descriptionKey(String id) {
+        return translationKey(id) + ".desc";
+    }
+
+    /** For example "tree.skillcraft.mining.branch.prospector": a branch's column heading. */
+    public String branchTranslationKey(String branch) {
+        return translationKey("branch." + branch);
+    }
+
     /**
      * Builds a tree branch by branch. Each node's parent is the node added just before it in the
      * same branch, so a branch reads top down like the design doc.

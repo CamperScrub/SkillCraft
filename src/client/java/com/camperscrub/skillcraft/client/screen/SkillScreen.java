@@ -1,9 +1,5 @@
 package com.camperscrub.skillcraft.client.screen;
 
-import com.camperscrub.skillcraft.util.Ticks;
-import com.camperscrub.skillcraft.ability.AbilityTimings;
-import com.camperscrub.skillcraft.ability.SuperAbilities;
-import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.client.hud.SkillIcons;
 import com.camperscrub.skillcraft.data.PerkToggles;
 import com.camperscrub.skillcraft.data.PlayerSkills;
@@ -11,17 +7,13 @@ import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.feedback.Descriptions;
 import com.camperscrub.skillcraft.feedback.Numbers;
-import com.camperscrub.skillcraft.feedback.PassiveSummary;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.feedback.SkillStyle;
+import com.camperscrub.skillcraft.feedback.TreeMessages;
 import com.camperscrub.skillcraft.network.BuyNodesPayload;
 import com.camperscrub.skillcraft.network.RespecPayload;
 import com.camperscrub.skillcraft.network.TogglePerkPayload;
-import com.camperscrub.skillcraft.perk.KeyActiveInfo;
-import com.camperscrub.skillcraft.perk.TreeAbilityTuning;
-import com.camperscrub.skillcraft.tree.SharedNodes;
 import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.skill.swordsmanship.Hemorrhage;
 import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.Capstone;
 import com.camperscrub.skillcraft.tree.SkillTree;
@@ -40,20 +32,18 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * One skill's page, opened from a card on the skills screen, with two tabs:
  * <ul>
  *   <li><b>Overview</b>: level, XP to the next level and the next milestone, every passive with
- *   its value now and its next step, and the super ability.</li>
+ *   its value now and its next step, and the super ability. Drawn by {@link SkillOverviewTab}.</li>
  *   <li><b>Skill tree</b>: points, the milestone track, one column per branch, and the respec
  *   buttons. Click a node to line up its next rank and right-click to take one back; nothing is
  *   bought until Confirm. Right-clicking an owned switchable perk (Replanter, Sawmill, Glassblower) with
@@ -103,6 +93,7 @@ public final class SkillScreen extends Screen {
     private final List<NodeBox> nodeBoxes = new ArrayList<>();
     private Tab tab = Tab.OVERVIEW;
     private final TreeDraft draft;
+    private final SkillOverviewTab overview;
     private Button respecButton;
     private Button confirmButton;
     private Button cancelButton;
@@ -116,6 +107,7 @@ public final class SkillScreen extends Screen {
         this.curve = curve;
         this.treeRules = treeRules;
         this.draft = new TreeDraft(tree, treeRules);
+        this.overview = new SkillOverviewTab(skill, curve);
     }
 
     @Override
@@ -284,147 +276,11 @@ public final class SkillScreen extends Screen {
         drawTabs(graphics, mouseX, mouseY);
         int contentTop = PANEL_TOP + PANEL_PADDING;
         if (tab == Tab.OVERVIEW) {
-            drawOverview(graphics, left, contentTop);
+            overview.draw(graphics, left + PANEL_PADDING, contentTop, panelWidth() - 2 * PANEL_PADDING,
+                    panelBottom() - PANEL_PADDING, xp(), ranks());
         } else {
             drawTree(graphics, left + PANEL_PADDING, contentTop, mouseX, mouseY);
         }
-    }
-
-    private static final int COLUMN_GAP_OVERVIEW = 14;
-    private static final int LINE = 10;
-
-    /**
-     * Level and XP across the top, then two columns: passives and the milestone track on the
-     * left, the super ability and the V perk on the right, each with a full description.
-     */
-    private void drawOverview(GuiGraphicsExtractor graphics, int left, int top) {
-        SkillPalette palette = SkillPalette.of(skill);
-        int light = 0xFF000000 | palette.light();
-        long xp = xp();
-        int level = level();
-        int x = left + PANEL_PADDING;
-        int inner = panelWidth() - 2 * PANEL_PADDING;
-        int y = top;
-
-        // Level and XP, full width
-        SkillPage.bar(graphics, x, y + 2, inner, 6, curve.progressToNextLevel(xp), palette);
-        y += 12;
-        if (level >= curve.maxLevel()) {
-            graphics.text(font, Component.translatable("skillcraft.screen.skills.maxed", Numbers.grouped(xp)), x, y, GREY);
-        } else {
-            long toNext = curve.xpSpanOfLevel(xp) - curve.xpIntoLevel(xp);
-            graphics.text(font, Component.translatable("skillcraft.screen.overview.xp",
-                    Numbers.grouped(curve.xpIntoLevel(xp)), Numbers.grouped(curve.xpSpanOfLevel(xp)),
-                    Numbers.grouped(toNext)), x, y, GREY);
-        }
-        Optional<Capstone> next = tree.capstones().stream().filter(c -> level < c.level()).findFirst();
-        Component milestone = next
-                .<Component>map(c -> Component.translatable("skillcraft.screen.overview.milestone", c.level(),
-                        Component.translatable(tree.translationKey(c.id())).withStyle(ChatFormatting.GOLD)))
-                .orElse(Component.translatable("skillcraft.screen.overview.all_milestones"));
-        graphics.text(font, milestone, x + inner - font.width(milestone), y, GREY);
-        y += 16;
-
-        int columnWidth = (inner - COLUMN_GAP_OVERVIEW) / 2;
-        int rightX = x + columnWidth + COLUMN_GAP_OVERVIEW;
-        graphics.fill(rightX - COLUMN_GAP_OVERVIEW / 2, y, rightX - COLUMN_GAP_OVERVIEW / 2 + 1,
-                panelBottom() - PANEL_PADDING, 0x40FFFFFF); // a faint divider
-        drawPassivesColumn(graphics, x, y, columnWidth, level, light);
-        drawAbilityColumn(graphics, rightX, y, columnWidth, level, light);
-    }
-
-    private void drawPassivesColumn(GuiGraphicsExtractor graphics, int x, int y, int width, int level, int light) {
-        y = heading(graphics, "skillcraft.screen.overview.passives", x, y);
-        for (PassiveSummary passive : PassiveSummary.of(skill)) {
-            graphics.text(font, Component.translatable(passive.nameKey()), x, y, light);
-            Component now = level < passive.unlockLevel()
-                    ? Component.translatable("skillcraft.screen.overview.unlocks_at", passive.unlockLevel())
-                    : Component.literal(passive.value().apply(level));
-            y = wrapped(graphics, now, x + 4, y + LINE, width - 4, WHITE);
-            y = wrapped(graphics, Component.translatable(passive.nameKey() + ".desc"), x + 4, y, width - 4, GREY);
-            Component nextStep = passive.nextStep(level, curve.maxLevel())
-                    .<Component>map(step -> Component.translatable("skillcraft.screen.overview.next", step.value(), step.level()))
-                    .orElse(Component.translatable("skillcraft.screen.overview.best"));
-            y = wrapped(graphics, nextStep, x + 4, y, width - 4, DARK_GREY) + 5;
-        }
-
-        // The milestone track: what each capstone gives and whether it's unlocked
-        y = heading(graphics, "skillcraft.screen.overview.milestones", x, y + 2);
-        for (Capstone capstone : tree.capstones()) {
-            boolean unlocked = capstone.unlockedAt(level);
-            Component name = Component.literal(capstone.level() + "  ").withStyle(ChatFormatting.DARK_GRAY)
-                    .append(Component.translatable(tree.translationKey(capstone.id()))
-                            .withStyle(unlocked ? ChatFormatting.GOLD : ChatFormatting.GRAY))
-                    .append(unlocked ? Component.literal(" ✔").withStyle(ChatFormatting.GREEN) : Component.empty());
-            graphics.text(font, name, x, y, WHITE);
-            y += LINE + 1;
-        }
-    }
-
-    private void drawAbilityColumn(GuiGraphicsExtractor graphics, int x, int y, int width, int level, int light) {
-        SuperAbility ability = SuperAbilities.of(skill);
-        y = heading(graphics, "skillcraft.screen.overview.ability", x, y);
-        graphics.text(font, ability.name(), x, y, light);
-        y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.ability_desc." + ability.id(),
-                Descriptions.ability(ability.id())),
-                x + 4, y + LINE, width - 4, GREY) + 3;
-        if (level < AbilityTimings.UNLOCK_LEVEL) {
-            wrapped(graphics, Component.translatable("skillcraft.screen.overview.unlocks_at", AbilityTimings.UNLOCK_LEVEL),
-                    x + 4, y, width - 4, DARK_GREY);
-            return;
-        }
-        Map<String, Integer> ranks = ranks();
-        int seconds = AbilityTimings.durationSeconds(level)
-                + TreeAbilityTuning.extraSeconds(ranks.getOrDefault(TreeAbilityTuning.extendedNode(skill), 0));
-        boolean mastered = tree.capstone(SharedNodes.MASTERY).map(c -> c.unlockedAt(level)).orElse(false);
-        long cooldown = TreeAbilityTuning.cooldownSeconds(ranks.getOrDefault(SharedNodes.QUICK_RECOVERY, 0), mastered);
-        y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.timing", seconds,
-                Ticks.minutesAndSeconds(cooldown)), x + 4, y, width - 4, WHITE);
-        y = wrapped(graphics, growingEffect(level), x + 4, y, width - 4, WHITE);
-        y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.ready_key",
-                Component.keybind("key.skillcraft.ready_ability").withStyle(ChatFormatting.YELLOW)),
-                x + 4, y, width - 4, DARK_GREY) + 8;
-
-        // The tree's V perk: what it does, and whether it's bought yet
-        KeyActiveInfo active = KeyActiveInfo.of(skill);
-        boolean owned = ranks.getOrDefault(active.node(), 0) > 0;
-        y = heading(graphics, "skillcraft.screen.overview.active_perk", x, y);
-        graphics.text(font, Component.translatable(tree.translationKey(active.node())), x, y, owned ? light : GREY);
-        y = wrapped(graphics, Component.translatable(tree.translationKey(active.node()) + ".desc",
-                Descriptions.node(skill, active.node())),
-                x + 4, y + LINE, width - 4, GREY) + 3;
-        Component status = owned
-                ? Component.translatable("skillcraft.screen.overview.active_timing",
-                Component.keybind("key.skillcraft.use_active").withStyle(ChatFormatting.YELLOW),
-                Ticks.toSecondsRoundedUp(active.cooldownTicks()))
-                : Component.translatable("skillcraft.screen.overview.active_unowned",
-                tree.node(active.node()).map(TreeNode::minLevel).orElse(0));
-        wrapped(graphics, status, x + 4, y, width - 4, owned ? WHITE : DARK_GREY);
-    }
-
-    /** A section heading with a short underline; returns where the section's text starts. */
-    private int heading(GuiGraphicsExtractor graphics, String key, int x, int y) {
-        Component text = Component.translatable(key);
-        graphics.text(font, text, x, y, WHITE);
-        graphics.fill(x, y + 10, x + font.width(text), y + 11, 0x80FFFFFF);
-        return y + 15;
-    }
-
-    /** Draws {@code text} wrapped to {@code width}; returns the y below it. */
-    private int wrapped(GuiGraphicsExtractor graphics, Component text, int x, int y, int width, int colour) {
-        for (var line : font.split(text, width)) {
-            graphics.text(font, line, x, y, colour);
-            y += LINE;
-        }
-        return y;
-    }
-
-    private Component growingEffect(int level) {
-        if (skill == Skill.SWORDSMANSHIP) {
-            return Component.translatable("skillcraft.screen.overview.hemorrhage",
-                    Numbers.percent(Hemorrhage.bonusDamage(level)), Hemorrhage.maxStacks(level));
-        }
-        return SuperAbilities.of(skill).improvement(level);
     }
 
     private void drawTree(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
@@ -476,7 +332,7 @@ public final class SkillScreen extends Screen {
         for (int c = 0; c < columns.size(); c++) {
             TreeLayout.Column column = columns.get(c);
             int x = left + c * (columnWidth + COLUMN_GAP);
-            graphics.centeredText(font, Component.translatable("tree.skillcraft." + skill.id() + ".branch." + column.branch()),
+            graphics.centeredText(font, Component.translatable(tree.branchTranslationKey(column.branch())),
                     x + columnWidth / 2, y, WHITE);
             int nodeY = y + 12;
             for (TreeNode node : column.nodes()) {
@@ -551,7 +407,7 @@ public final class SkillScreen extends Screen {
     private List<Component> capstoneTooltip(Capstone capstone, boolean unlocked) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable(tree.translationKey(capstone.id())).withStyle(ChatFormatting.GOLD));
-        lines.addAll(wrapped(Component.translatable(descriptionKey(capstone.id()),
+        lines.addAll(wrapped(Component.translatable(tree.descriptionKey(capstone.id()),
                 Descriptions.node(skill, capstone.id()))));
         lines.add(unlocked
                 ? Component.translatable("skillcraft.screen.tree.unlocked").withStyle(ChatFormatting.GREEN)
@@ -563,26 +419,19 @@ public final class SkillScreen extends Screen {
         List<Component> lines = new ArrayList<>();
         int rank = ranks.getOrDefault(node.id(), 0);
         lines.add(Component.translatable(tree.translationKey(node.id())).withStyle(ChatFormatting.WHITE));
-        lines.addAll(wrapped(Component.translatable(descriptionKey(node.id()),
+        lines.addAll(wrapped(Component.translatable(tree.descriptionKey(node.id()),
                 Descriptions.node(skill, node.id()))));
         lines.add(Component.translatable("skillcraft.screen.tree.rank", rank, node.maxRank(), node.costPerRank())
                 .withStyle(ChatFormatting.GRAY));
         node.excludes().ifPresent(other -> lines.add(Component.translatable("skillcraft.screen.tree.either_or",
                 Component.translatable(tree.translationKey(other))).withStyle(ChatFormatting.LIGHT_PURPLE)));
-        MutableComponent name = Component.translatable(tree.translationKey(node.id()));
         BuyResult check = treeRules.check(tree, ranks, level, node.id());
         lines.add(switch (check) {
             case OK -> Component.translatable("skillcraft.screen.tree.click_to_add").withStyle(ChatFormatting.GREEN);
             case MAX_RANK -> Component.translatable("skillcraft.screen.tree.maxed").withStyle(ChatFormatting.GREEN);
-            case LEVEL_TOO_LOW -> Component.translatable("skillcraft.tree.level_too_low", name,
-                    Component.translatable(skill.translationKey()), node.minLevel()).withStyle(ChatFormatting.RED);
-            case NEEDS_PARENT -> Component.translatable("skillcraft.tree.needs_parent", name,
-                    Component.translatable(tree.translationKey(node.parent().orElseThrow()))).withStyle(ChatFormatting.RED);
-            case LOCKED_BY_CHOICE -> Component.translatable("skillcraft.tree.locked_by_choice", name,
-                    Component.translatable(tree.translationKey(node.excludes().orElseThrow()))).withStyle(ChatFormatting.RED);
-            case NOT_ENOUGH_POINTS -> Component.translatable("skillcraft.tree.not_enough_points", name,
-                    node.costPerRank(), Math.max(treeRules.pointsAvailable(tree, ranks, level), 0)).withStyle(ChatFormatting.RED);
             case UNKNOWN_NODE -> Component.empty();
+            default -> TreeMessages.refusal(tree, node, check, treeRules.pointsAvailable(tree, ranks, level))
+                    .withStyle(ChatFormatting.RED);
         });
         if (draft.pending(node.id()) > 0) {
             lines.add(Component.translatable("skillcraft.screen.tree.right_click_remove").withStyle(ChatFormatting.YELLOW));
@@ -591,10 +440,6 @@ public final class SkillScreen extends Screen {
                     : "skillcraft.screen.tree.right_click_on").withStyle(ChatFormatting.YELLOW));
         }
         return lines;
-    }
-
-    private String descriptionKey(String id) {
-        return tree.translationKey(id) + ".desc";
     }
 
     /** Long descriptions wrapped to a comfortable tooltip width, in grey. */
