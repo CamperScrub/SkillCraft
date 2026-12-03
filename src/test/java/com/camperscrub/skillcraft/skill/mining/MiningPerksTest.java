@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.world.BlockShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -15,7 +16,7 @@ class MiningPerksTest {
     @Test
     void tunnelBoreRingIsEightBlocksAcrossTheLookDirection() {
         for (Direction.Axis axis : Direction.Axis.values()) {
-            List<Vec3i> ring = TunnelBore.ring(axis);
+            List<Vec3i> ring = BlockShapes.ring(axis);
             assertEquals(8, ring.size(), axis.name());
             assertEquals(8, new HashSet<>(ring).size(), "no repeats");
             for (Vec3i offset : ring) {
@@ -27,13 +28,13 @@ class MiningPerksTest {
 
     @Test
     void lookingDownBoresAFlatFloor() {
-        assertTrue(TunnelBore.ring(Direction.Axis.Y).stream().allMatch(offset -> offset.getY() == 0));
+        assertTrue(BlockShapes.ring(Direction.Axis.Y).stream().allMatch(offset -> offset.getY() == 0));
     }
 
     @Test
     void detonateBallIsRoundAndNearestFirst() {
         BlockPos centre = new BlockPos(10, 64, 10);
-        List<BlockPos> ball = Detonate.ball(centre, Detonate.radius());
+        List<BlockPos> ball = BlockShapes.ball(centre, Detonate.radius());
 
         assertEquals(centre, ball.getFirst());
         assertTrue(ball.contains(centre.offset(4, 0, 0)), "reaches 4 blocks along an axis");

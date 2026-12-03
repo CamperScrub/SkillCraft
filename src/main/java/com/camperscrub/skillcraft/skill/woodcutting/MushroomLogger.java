@@ -3,7 +3,7 @@ package com.camperscrub.skillcraft.skill.woodcutting;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.perk.ChainBreaker;
 import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.skill.mining.OreSenseScan;
+import com.camperscrub.skillcraft.world.BlockShapes;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -57,7 +57,7 @@ public final class MushroomLogger {
             return;
         }
         List<BlockPos> rest = mushroom.subList(1, mushroom.size());
-        chain.breakAll(serverPlayer, OreSenseScan.nearest(pos, rest, rest.size()), held -> held.is(ItemTags.AXES));
+        chain.breakAll(serverPlayer, BlockShapes.nearest(pos, rest, rest.size()), held -> held.is(ItemTags.AXES));
     }
 
     /** A real huge mushroom has both a stem and a cap. */

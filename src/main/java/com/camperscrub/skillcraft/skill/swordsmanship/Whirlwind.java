@@ -1,17 +1,11 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
-import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.feedback.ActionBar;
-import com.camperscrub.skillcraft.perk.Cooldowns;
-import com.camperscrub.skillcraft.perk.KeyActive;
+import com.camperscrub.skillcraft.perk.CooldownKeyActive;
 import com.camperscrub.skillcraft.perk.KeyActiveInfo;
-import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeService;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Swordsmanship's Whirlwind node (an either/or with Bloodrush). Press the active key (V) with a
@@ -35,72 +28,30 @@ import java.util.UUID;
  * sword hits, so Swordsmanship XP, Stab and the tree's damage nodes apply, and each costs 1 sword
  * durability. 60 seconds between spins; a spin with nothing in reach costs no cooldown.
  */
-public final class Whirlwind implements KeyActive {
+public final class Whirlwind extends CooldownKeyActive {
 
     public static double radius() {
         return Config.get().swordsmanship.whirlwindRadius;
     }
 
-    public static long cooldownTicks() {
-        return KeyActiveInfo.WHIRLWIND.cooldownTicks();
-    }
-
-    private final TreeService trees;
     private final RuptureHandler rupture;
-    private final ActionBar actionBar;
-    private final Cooldowns<UUID> cooldowns = new Cooldowns<>();
 
     public Whirlwind(TreeService trees, RuptureHandler rupture, ActionBar actionBar) {
-        this.trees = trees;
+        super(KeyActiveInfo.WHIRLWIND, trees, actionBar);
         this.rupture = rupture;
-        this.actionBar = actionBar;
     }
 
     @Override
-    public KeyActiveInfo info() {
-        return KeyActiveInfo.WHIRLWIND;
-    }
-
-    @Override
-    public long cooldownTicksLeft(ServerPlayer player, long now) {
-        return cooldowns.ticksLeft(player.getUUID(), now);
-    }
-
-    @Override
-    public void restoreCooldown(ServerPlayer player, long now, long ticks) {
-        cooldowns.start(player.getUUID(), now, ticks);
-    }
-
-    @Override
-    public void forget(ServerPlayer player) {
-        cooldowns.forget(player.getUUID());
-    }
-
-    @Override
-    public boolean usableWith(ServerPlayer player, ItemStack held) {
-        return held.is(ItemTags.SWORDS) && trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.WHIRLWIND) > 0;
-    }
-
-    @Override
-    public void use(ServerPlayer player) {
-        long now = player.level().getServer().getTickCount();
-        long left = cooldowns.ticksLeft(player.getUUID(), now);
-        if (left > 0) {
-            Component name = Component.translatable(SkillTrees.SWORDSMANSHIP.translationKey(SwordsmanshipNodes.WHIRLWIND));
-            actionBar.show(player, Component.translatable("skillcraft.ability.cooldown", name,
-                    Ticks.countdown(left)).withStyle(ChatFormatting.RED));
-            return;
-        }
+    protected boolean fire(ServerPlayer player) {
         ServerLevel level = player.level();
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(radius()),
                 mob -> mob != player && mob instanceof Enemy && mob.isAlive()
                         && mob.distanceToSqr(player) <= radius() * radius());
         if (targets.isEmpty()) {
-            actionBar.show(player, Component.translatable("skillcraft.active.no_target").withStyle(ChatFormatting.GRAY));
-            return;
+            noTarget(player);
+            return false;
         }
-        cooldowns.start(player.getUUID(), now, cooldownTicks());
         spinEffects(level, player);
         rupture.withGuaranteedRupture(() -> {
             for (LivingEntity target : targets) {
@@ -111,6 +62,7 @@ public final class Whirlwind implements KeyActive {
                 hit(level, player, target, sword);
             }
         });
+        return true;
     }
 
     private static void hit(ServerLevel level, ServerPlayer player, LivingEntity target, ItemStack sword) {

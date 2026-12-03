@@ -3,7 +3,7 @@ package com.camperscrub.skillcraft.skill.woodcutting;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.perk.ChainBreaker;
 import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.skill.mining.OreSenseScan;
+import com.camperscrub.skillcraft.world.BlockShapes;
 import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -128,7 +128,7 @@ public final class SweepHandler {
         List<BlockPos> swept = new ArrayList<>();
         if (budget > 0) {
             List<BlockPos> others = tree.subList(1, tree.size()); // everything but the chopped log
-            List<BlockPos> toBreak = OreSenseScan.nearest(pos, others, budget);
+            List<BlockPos> toBreak = BlockShapes.nearest(pos, others, budget);
             budget -= sweep(serverPlayer, toBreak);
             swept.addAll(toBreak);
         }
@@ -165,7 +165,7 @@ public final class SweepHandler {
             }
             BlockState firstState = level.getBlockState(tree.getFirst());
             FelledTree felledTree = describe(level, tree, null, firstState.getBlock());
-            List<BlockPos> toBreak = OreSenseScan.nearest(next, tree, budget);
+            List<BlockPos> toBreak = BlockShapes.nearest(next, tree, budget);
             budget -= sweep(player, toBreak);
             broken.addAll(toBreak);
             fallen.addAll(toBreak);

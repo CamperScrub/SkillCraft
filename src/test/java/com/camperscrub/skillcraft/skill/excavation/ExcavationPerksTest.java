@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.skill.excavation;
 import com.camperscrub.skillcraft.proc.ChanceSource;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillTrees;
+import com.camperscrub.skillcraft.world.BlockShapes;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,7 @@ class ExcavationPerksTest {
     @Test
     void craterIsAFiveBlockDiscThreeDeep() {
         BlockPos centre = new BlockPos(10, 64, 10);
-        List<BlockPos> crater = GroundPound.crater(centre, 5, 3);
+        List<BlockPos> crater = BlockShapes.crater(centre, 5, 3);
         assertEquals(crater.size(), new HashSet<>(crater).size()); // no repeats
         assertEquals(3 * 97, crater.size()); // 97 columns in a rounded 5-block disc, 3 layers
         assertEquals(centre, crater.getFirst()); // the block looked at goes first

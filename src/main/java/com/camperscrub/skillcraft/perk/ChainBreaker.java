@@ -1,9 +1,15 @@
 package com.camperscrub.skillcraft.perk;
 
+import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -20,6 +26,24 @@ import java.util.function.Predicate;
 public final class ChainBreaker {
 
     private boolean breaking;
+
+    /**
+     * The positions in {@code candidates} a perk may break, in the same order: blocks in
+     * {@code blocks} that no player placed, that hold no contents (a chest, suspicious sand) and
+     * that can be broken at all.
+     */
+    public static List<BlockPos> breakable(Level level, Iterable<BlockPos> candidates, TagKey<Block> blocks,
+                                           PlacedBlockTracker placedBlocks) {
+        List<BlockPos> found = new ArrayList<>();
+        for (BlockPos pos : candidates) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(blocks) && !state.hasBlockEntity() && state.getDestroySpeed(level, pos) >= 0
+                    && !placedBlocks.isPlaced(level, pos)) {
+                found.add(pos);
+            }
+        }
+        return found;
+    }
 
     /** True while a chain is breaking blocks. Perks that start chains should skip those breaks. */
     public boolean isBreaking() {

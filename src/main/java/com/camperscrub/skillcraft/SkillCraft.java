@@ -169,7 +169,7 @@ public class SkillCraft implements ModInitializer {
         VeinMinerKeys veinMinerKeys = new VeinMinerKeys();
         veinMinerKeys.register();
         new VeinMiner(trees, veinMinerKeys, chain, placedBlocks).register();
-        new TunnelBore(abilities, superBreaker, trees, chain, placedBlocks).register();
+        TunnelBore.create(abilities, superBreaker, trees, chain, placedBlocks).register();
         Overdrive.create(abilities, superBreaker, trees, placedBlocks).register();
         new Magnetism(trees).register();
         new DeepDweller(abilities, superBreaker, trees).register();
@@ -198,7 +198,7 @@ public class SkillCraft implements ModInitializer {
         // part of Treasure Hunter; Rich Soil, Power Dig, Glassblower and Clay Collector are with the
         // drop handlers above)
         new Dowsing(trees).register();
-        new WideDig(abilities, gigaDrillBreaker, trees, chain, placedBlocks).register();
+        WideDig.create(abilities, gigaDrillBreaker, trees, chain, placedBlocks).register();
         new PathMaker(trees).register();
         Archaeologist.install(trees);
         new AbilityExtender(abilities, gigaDrillBreaker, trees, ExcavationNodes.MOMENTUM, ExcavationTags.EXCAVATION_YIELD,
@@ -231,4 +231,4 @@ public class SkillCraft implements ModInitializer {
         ConfigSync.register();
         new SkillCraftCommand(xpService, curve, trees).register();
     }
-}
+}
