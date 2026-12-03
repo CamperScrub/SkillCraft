@@ -3,21 +3,17 @@ package com.camperscrub.skillcraft.yield;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
 import com.camperscrub.skillcraft.proc.ProcKey;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Adds extra copies of a block's drops when the player who broke it has Yield.
  *
- * <p>Uses Fabric's MODIFY_DROPS event, which runs after the block's loot table has rolled. Fortune
- * and Silk Touch are already applied by then, so we copy exactly what dropped.
+ * <p>Runs after the block's loot table has rolled ({@link NaturalBreak#listen}). Fortune and Silk
+ * Touch are already applied by then, so we copy exactly what dropped.
  */
 public final class YieldDropHandler {
 
@@ -32,19 +28,10 @@ public final class YieldDropHandler {
     }
 
     public void register() {
-        LootTableEvents.MODIFY_DROPS.register(this::onDrops);
+        NaturalBreak.listen(placedBlocks, this::onDrops);
     }
 
-    private void onDrops(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
-        if (drops.isEmpty()) {
-            return;
-        }
-        Optional<NaturalBreak> found = NaturalBreak.from(table, context, placedBlocks);
-        if (found.isEmpty()) {
-            return;
-        }
-        NaturalBreak broken = found.get();
-
+    private void onDrops(NaturalBreak broken, LootContext context, List<ItemStack> drops) {
         double yield = 0;
         for (YieldSource source : sources) {
             yield += source.yieldFor(broken.player(), broken.state());

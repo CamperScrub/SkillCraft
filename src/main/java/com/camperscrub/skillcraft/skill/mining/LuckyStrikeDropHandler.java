@@ -6,9 +6,7 @@ import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.xp.SkillLevels;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -43,19 +41,12 @@ public final class LuckyStrikeDropHandler {
     }
 
     public void register() {
-        LootTableEvents.MODIFY_DROPS.register(this::onDrops);
+        // Only called when something dropped: no drops means the wrong tool (stone needs a
+        // pickaxe), so no bonus either.
+        NaturalBreak.listen(placedBlocks, this::onDrops);
     }
 
-    private void onDrops(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
-        // Empty drops means the wrong tool (stone needs a pickaxe), so no bonus either.
-        if (drops.isEmpty()) {
-            return;
-        }
-        Optional<NaturalBreak> found = NaturalBreak.from(table, context, placedBlocks);
-        if (found.isEmpty()) {
-            return;
-        }
-        NaturalBreak broken = found.get();
+    private void onDrops(NaturalBreak broken, LootContext context, List<ItemStack> drops) {
         Optional<LuckyStrikeList> list = listFor(broken);
         if (list.isEmpty()) {
             return;

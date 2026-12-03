@@ -4,16 +4,12 @@ import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Excavation's Clay Collector node: natural clay blocks drop 1 more clay ball per rank. Not with
@@ -32,16 +28,14 @@ public final class ClayCollector {
     }
 
     public void register() {
-        LootTableEvents.MODIFY_DROPS.register(this::onDrops);
+        NaturalBreak.listen(placedBlocks, this::onDrops);
     }
 
-    private void onDrops(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
-        Optional<NaturalBreak> found = NaturalBreak.from(table, context, placedBlocks);
-        if (found.isEmpty() || !found.get().state().is(Blocks.CLAY)
-                || drops.stream().noneMatch(stack -> stack.is(Items.CLAY_BALL))) {
+    private void onDrops(NaturalBreak broken, LootContext context, List<ItemStack> drops) {
+        if (!broken.state().is(Blocks.CLAY) || drops.stream().noneMatch(stack -> stack.is(Items.CLAY_BALL))) {
             return;
         }
-        int rank = trees.rank(found.get().player(), Skill.EXCAVATION, ExcavationNodes.CLAY_COLLECTOR);
+        int rank = trees.rank(broken.player(), Skill.EXCAVATION, ExcavationNodes.CLAY_COLLECTOR);
         if (rank > 0) {
             drops.add(new ItemStack(Items.CLAY_BALL, rank * ExcavationNodes.clayCollectorBalls()));
         }
