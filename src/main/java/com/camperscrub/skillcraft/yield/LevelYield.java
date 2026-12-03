@@ -26,8 +26,9 @@ public final class LevelYield implements YieldSource {
     }
 
     /**
-     * Yield at a level: 0 → 0, 500 → 50, 812 → 81.2, 1000 → 100. Divides by 10.0 rather than
-     * multiplying by 0.1, so every level gives the exact tenth.
+     * Yield at a level: 0 → 0, 500 → 50, 812 → 81.2, 1000 → 100 with the default 0.1 per level.
+     * Divides by levels-per-Yield (10) rather than multiplying by 0.1, so every level gives an
+     * exact tenth instead of 81.20000000000002.
      */
     public static double yieldAtLevel(int level) {
         return level / (1 / Config.get().passives.yieldPerLevel);
@@ -40,4 +41,4 @@ public final class LevelYield implements YieldSource {
         }
         return yieldAtLevel(levels.level(player, skill));
     }
-}
+}

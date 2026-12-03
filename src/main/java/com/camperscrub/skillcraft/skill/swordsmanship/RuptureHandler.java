@@ -28,6 +28,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Swordsmanship's bleeds. Outside Serrated Strikes, sword hits have Rupture's chance to start a
@@ -133,16 +134,12 @@ public final class RuptureHandler {
 
     /** Thin Blood: a target bleeding from a player who owns it takes 10% more damage from everything. */
     private float thinBlood(LivingEntity target, DamageSource source, float damage) {
-        if (!(target.level() instanceof ServerLevel level) || !bleeds.isBleeding(target)) {
+        if (!(target.level() instanceof ServerLevel level) || !bleeds.isBleeding(target)
+                || !anyOwner(level.getServer(), target,
+                        owner -> trees.rank(owner, Skill.SWORDSMANSHIP, SwordsmanshipNodes.THIN_BLOOD) > 0)) {
             return damage;
         }
-        for (UUID ownerId : bleeds.owners(target)) {
-            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
-            if (owner != null && trees.rank(owner, Skill.SWORDSMANSHIP, SwordsmanshipNodes.THIN_BLOOD) > 0) {
-                return damage * (float) (1 + SwordsmanshipNodes.thinBloodDamage());
-            }
-        }
-        return damage;
+        return damage * (float) (1 + SwordsmanshipNodes.thinBloodDamage());
     }
 
     private void tick(MinecraftServer server) {
@@ -183,12 +180,9 @@ public final class RuptureHandler {
     private void updateCrippled(MinecraftServer server) {
         Set<LivingEntity> shouldBe = new HashSet<>();
         for (LivingEntity target : bleeds.targets()) {
-            for (UUID ownerId : bleeds.owners(target)) {
-                ServerPlayer owner = server.getPlayerList().getPlayer(ownerId);
-                if (owner != null && trees.hasCapstone(owner, Skill.SWORDSMANSHIP, SwordsmanshipNodes.CRIPPLING_CUTS)) {
-                    shouldBe.add(target);
-                    break;
-                }
+            if (anyOwner(server, target,
+                    owner -> trees.hasCapstone(owner, Skill.SWORDSMANSHIP, SwordsmanshipNodes.CRIPPLING_CUTS))) {
+                shouldBe.add(target);
             }
         }
         for (LivingEntity target : shouldBe) {
@@ -207,6 +201,17 @@ public final class RuptureHandler {
         }
         crippled.clear();
         crippled.addAll(shouldBe);
+    }
+
+    /** True if a player with a bleed on {@code target} is online and passes {@code test}. */
+    private boolean anyOwner(MinecraftServer server, LivingEntity target, Predicate<ServerPlayer> test) {
+        for (UUID ownerId : bleeds.owners(target)) {
+            ServerPlayer owner = server.getPlayerList().getPlayer(ownerId);
+            if (owner != null && test.test(owner)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Hemorrhage's healing: a share of the health the bleed actually removed, only while the ability is on. */
@@ -258,4 +263,4 @@ public final class RuptureHandler {
                     BloodArc.fling(level, dying, nearby);
                 });
     }
-}
+}
