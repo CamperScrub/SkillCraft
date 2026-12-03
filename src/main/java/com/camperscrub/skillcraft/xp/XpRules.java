@@ -25,7 +25,7 @@ public final class XpRules {
             throw new IllegalArgumentException("XP cannot be negative, got " + amount);
         }
         long currentXp = current.xp(skill);
-        long maxXp = curve.totalXpForLevel(curve.maxLevel());
+        long maxXp = maxTotalXp();
 
         // Cap the amount before adding, so the sum can't overflow
         long newTotalXp = Math.min(currentXp + Math.min(amount, maxXp), maxXp);

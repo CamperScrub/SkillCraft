@@ -21,6 +21,16 @@ import java.util.UUID;
  */
 public final class AbilityService {
 
+    /**
+     * What's left of one ability's cooldown when its player leaves, to be put back by
+     * {@link #restore} when they return.
+     *
+     * @param ticksLeft    ticks until it can be readied again
+     * @param fullCooldown the whole cooldown it was on, for the HUD's bar
+     */
+    public record SavedCooldown(long ticksLeft, long fullCooldown) {
+    }
+
     /** A timer plus the phase it was in last tick, so the tick can spot when a phase ends. */
     private static final class Tracked {
         final AbilityTimer timer = new AbilityTimer();
@@ -225,9 +235,9 @@ public final class AbilityService {
      * they can be saved on the player, then forgets them. An ability still running ends now; the
      * rest of its run counts toward the wait, so leaving mid-ability skips nothing.
      */
-    public Map<String, long[]> saveAndForget(ServerPlayer player) {
+    public Map<String, SavedCooldown> saveAndForget(ServerPlayer player) {
         Map<String, Tracked> mine = timers.remove(player.getUUID());
-        Map<String, long[]> saved = new HashMap<>();
+        Map<String, SavedCooldown> saved = new HashMap<>();
         if (mine == null) {
             return saved;
         }
@@ -242,7 +252,7 @@ public final class AbilityService {
             }
             long left = tracked.timer.ticksUntilReady(now);
             if (left > 0) {
-                saved.put(ability.id(), new long[]{left, tracked.cooldownTicks});
+                saved.put(ability.id(), new SavedCooldown(left, tracked.cooldownTicks));
             }
         }
         return saved;

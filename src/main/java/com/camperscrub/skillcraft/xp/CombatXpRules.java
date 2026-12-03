@@ -8,7 +8,7 @@ import static java.lang.Math.min;
 import static java.lang.Math.round;
 
 /**
- * The Swordsmanship XP formulas
+ * The Swordsmanship XP formulas. Pure logic: no Minecraft classes.
  */
 public final class CombatXpRules {
 
@@ -48,10 +48,8 @@ public final class CombatXpRules {
      * Normal mobs use min(maxHealth, 100); bosses use their full maxHealth.
      */
     public long killBonus(double maxHealth, double multiplier, boolean boss) {
-        if (boss) {
-            return round(maxHealth * multiplier * XP_PER_HEALTH * killBonusFactor.getAsDouble());
-        }
-        return round(min(maxHealth, HEALTH_CAP) * multiplier * XP_PER_HEALTH * killBonusFactor.getAsDouble());
+        double counted = boss ? maxHealth : min(maxHealth, HEALTH_CAP);
+        return round(counted * multiplier * XP_PER_HEALTH * killBonusFactor.getAsDouble());
     }
 
     /**
@@ -64,4 +62,4 @@ public final class CombatXpRules {
             case SPAWN_EGG -> 0;
         };
     }
-}
+}

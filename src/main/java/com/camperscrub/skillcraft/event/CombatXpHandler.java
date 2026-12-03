@@ -80,21 +80,20 @@ public final class CombatXpHandler {
     }
 
     private void awardHit(ServerPlayer player, LivingEntity target, double healthRemoved) {
-        if (target instanceof Player) {
-            return; // no PvP XP yet
-        }
-        double multiplier = mobs.multiplierFor(target.getType()) * xpFactor(target);
-        long xp = rules.hitXp(healthRemoved, multiplier);
-        award(player, xp, "hit");
+        award(player, rules.hitXp(healthRemoved, multiplier(target)), "hit");
     }
 
     private void awardKillBonus(ServerPlayer player, LivingEntity target) {
-        if (target instanceof Player) {
-            return;
-        }
-        double multiplier = mobs.multiplierFor(target.getType()) * xpFactor(target);
-        long xp = rules.killBonus(target.getMaxHealth(), multiplier, mobs.isBoss(target.getType()));
+        long xp = rules.killBonus(target.getMaxHealth(), multiplier(target), mobs.isBoss(target.getType()));
         award(player, xp, "kill bonus");
+    }
+
+    /** The mob's XP multiplier times how much of its normal XP it's worth. 0 for players: no PvP XP. */
+    private double multiplier(LivingEntity target) {
+        if (target instanceof Player) {
+            return 0;
+        }
+        return mobs.multiplierFor(target.getType()) * xpFactor(target);
     }
 
     private void award(ServerPlayer player, long xp, String reason) {
@@ -124,4 +123,4 @@ public final class CombatXpHandler {
         }
         return factor;
     }
-}
+}

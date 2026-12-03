@@ -12,8 +12,19 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 
+/**
+ * Every piece of data SkillCraft stores on players, chunks and mobs, with how it's saved and how
+ * (if at all) it's synced to the client. Ids are saved in worlds, so never rename one.
+ */
 public final class SkillAttachments {
 
     private SkillAttachments() {
@@ -21,11 +32,7 @@ public final class SkillAttachments {
 
     // --- Save format: readable and robust, keyed by skill id ---
 
-    private static final Codec<Skill> SKILL_CODEC = Codec.STRING.comapFlatMap(
-            id -> Skill.byId(id)
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown skill id: " + id)),
-            Skill::id);
+    private static final Codec<Skill> SKILL_CODEC = idCodec(Skill::byId, Skill::id, "skill id");
 
     private static final Codec<PlayerSkills> SAVE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.unboundedMap(SKILL_CODEC, Codec.LONG)
@@ -37,7 +44,7 @@ public final class SkillAttachments {
 
     private static final StreamCodec<ByteBuf, PlayerSkills> SYNC_CODEC =
             ByteBufCodecs.VAR_LONG.apply(ByteBufCodecs.list())
-                    .map(SkillAttachments::fromOrderedList, SkillAttachments::toOrderedList);
+                    .map(values -> new PlayerSkills(bySkillOrder(values)), skills -> inSkillOrder(skills::xp));
 
     // --- The attachment itself (must come AFTER the codecs; see below) ---
 
@@ -62,7 +69,7 @@ public final class SkillAttachments {
             ByteBufCodecs.<ByteBuf, String, Integer, Map<String, Integer>>map(HashMap::new,
                             ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)
                     .apply(ByteBufCodecs.list())
-                    .map(SkillAttachments::treesFromOrderedList, SkillAttachments::treesToOrderedList);
+                    .map(values -> new PlayerTrees(bySkillOrder(values)), trees -> inSkillOrder(trees::ranks));
 
     public static final AttachmentType<PlayerTrees> PLAYER_TREES = AttachmentRegistry.create(
             SkillCraft.id("player_trees"),
@@ -104,11 +111,8 @@ public final class SkillAttachments {
 
     // --- Spawn origin (per mob, server only) ---
 
-    private static final Codec<SpawnOrigin> SPAWN_ORIGIN_CODEC = Codec.STRING.comapFlatMap(
-            id -> SpawnOrigin.byId(id)
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown spawn origin: " + id)),
-            SpawnOrigin::id);
+    private static final Codec<SpawnOrigin> SPAWN_ORIGIN_CODEC = idCodec(SpawnOrigin::byId, SpawnOrigin::id,
+            "spawn origin");
 
     public static final AttachmentType<SpawnOrigin> SPAWN_ORIGIN = AttachmentRegistry.create(
             SkillCraft.id("spawn_origin"),
@@ -116,36 +120,42 @@ public final class SkillAttachments {
                     .persistent(SPAWN_ORIGIN_CODEC)
                     .copyOnDeath()); // on mobs, this also covers conversions like zombie → drowned
 
+    // --- Super ability and key active cooldowns, saved as ticks left when a player leaves ---
+
+    /** See {@link SavedCooldowns} for the format. Server only. */
+    public static final AttachmentType<Map<String, List<Long>>> SAVED_COOLDOWNS = AttachmentRegistry.create(
+            SkillCraft.id("saved_cooldowns"),
+            builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf())));
+
     /**
-     * Call once from onInitialize so the attachment is registered at startup.
+     * Call once from onInitialize: loading this class registers every attachment above at startup,
+     * before any world loads.
      */
     public static void init() {
-        SavedCooldowns.SAVED.toString(); // loads the class, registering its attachment at startup
+        // Nothing to do: the static fields above register themselves when the class loads.
     }
 
-    private static List<Long> toOrderedList(PlayerSkills skills) {
-        return Arrays.stream(Skill.values()).map(skills::xp).toList();
+    /** A codec that saves a value as its string id and reports an unknown id as an error. */
+    private static <T> Codec<T> idCodec(Function<String, Optional<T>> byId, Function<T, String> id, String what) {
+        return Codec.STRING.comapFlatMap(
+                key -> byId.apply(key)
+                        .map(DataResult::success)
+                        .orElseGet(() -> DataResult.error(() -> "Unknown " + what + ": " + key)),
+                id);
     }
 
-    private static List<Map<String, Integer>> treesToOrderedList(PlayerTrees trees) {
-        return Arrays.stream(Skill.values()).map(trees::ranks).toList();
+    /** One value per skill, in enum order, for the compact sync format. */
+    private static <T> List<T> inSkillOrder(Function<Skill, T> value) {
+        return Arrays.stream(Skill.values()).map(value).toList();
     }
 
-    private static PlayerTrees treesFromOrderedList(List<Map<String, Integer>> values) {
+    /** The reverse of {@link #inSkillOrder}. Extra values (from a newer version) are ignored. */
+    private static <T> Map<Skill, T> bySkillOrder(List<T> values) {
         Skill[] skills = Skill.values();
-        Map<Skill, Map<String, Integer>> map = new EnumMap<>(Skill.class);
+        Map<Skill, T> map = new EnumMap<>(Skill.class);
         for (int i = 0; i < Math.min(skills.length, values.size()); i++) {
             map.put(skills[i], values.get(i));
         }
-        return new PlayerTrees(map);
+        return map;
     }
-
-    private static PlayerSkills fromOrderedList(List<Long> values) {
-        Skill[] skills = Skill.values();
-        Map<Skill, Long> map = new EnumMap<>(Skill.class);
-        for (int i = 0; i < Math.min(skills.length, values.size()); i++) {
-            map.put(skills[i], values.get(i));
-        }
-        return new PlayerSkills(map);
-    }
-}
+}

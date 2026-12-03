@@ -1,11 +1,7 @@
 package com.camperscrub.skillcraft.data;
 
-import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.perk.KeyActive;
-import com.mojang.serialization.Codec;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -22,10 +18,6 @@ import java.util.Map;
  * <p>Saved as {@code "ability.<id>": [left, full cooldown]} and {@code "active.<node>": [left, 0]}.
  */
 public final class SavedCooldowns {
-
-    public static final AttachmentType<Map<String, List<Long>>> SAVED = AttachmentRegistry.create(
-            SkillCraft.id("saved_cooldowns"),
-            builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf())));
 
     private static final String ABILITY = "ability.";
     private static final String ACTIVE = "active.";
@@ -44,7 +36,8 @@ public final class SavedCooldowns {
 
     private static void save(ServerPlayer player, AbilityService abilities, List<KeyActive> actives) {
         Map<String, List<Long>> saved = new HashMap<>();
-        abilities.saveAndForget(player).forEach((id, values) -> saved.put(ABILITY + id, List.of(values[0], values[1])));
+        abilities.saveAndForget(player).forEach((id, cooldown) ->
+                saved.put(ABILITY + id, List.of(cooldown.ticksLeft(), cooldown.fullCooldown())));
         long now = player.level().getServer().getTickCount();
         for (KeyActive active : actives) {
             long left = active.cooldownTicksLeft(player, now);
@@ -54,14 +47,14 @@ public final class SavedCooldowns {
             active.forget(player);
         }
         if (saved.isEmpty()) {
-            player.removeAttached(SAVED);
+            player.removeAttached(SkillAttachments.SAVED_COOLDOWNS);
         } else {
-            player.setAttached(SAVED, saved);
+            player.setAttached(SkillAttachments.SAVED_COOLDOWNS, saved);
         }
     }
 
     private static void restore(ServerPlayer player, AbilityService abilities, List<KeyActive> actives) {
-        Map<String, List<Long>> saved = player.removeAttached(SAVED);
+        Map<String, List<Long>> saved = player.removeAttached(SkillAttachments.SAVED_COOLDOWNS);
         if (saved == null) {
             return;
         }
