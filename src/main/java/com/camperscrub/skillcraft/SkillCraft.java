@@ -10,6 +10,7 @@ import com.camperscrub.skillcraft.command.SkillCraftCommand;
 import com.camperscrub.skillcraft.data.*;
 import com.camperscrub.skillcraft.event.*;
 import com.camperscrub.skillcraft.feedback.AbilityEffects;
+import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.feedback.CapstoneMessages;
 import com.camperscrub.skillcraft.feedback.LevelUpFeedback;
 import com.camperscrub.skillcraft.feedback.MilestoneFireworks;
@@ -50,6 +51,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public class SkillCraft implements ModInitializer {
     public static final String MOD_ID = "skillcraft";
@@ -60,26 +62,61 @@ public class SkillCraft implements ModInitializer {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
+    /**
+     * The services almost every feature is built from, made once at startup. Server side only
+     * (the client builds its own in {@code SkillCraftClient}).
+     */
+    private record Core(XpCurve curve, XpService xp, SkillLevels levels, TreeService trees, AbilityService abilities,
+                        PlacedBlockTracker placedBlocks, ChainBreaker chain, ProcRoller procs, ActionBar actionBar) {
+    }
+
+    /**
+     * The composition root: builds every service and feature and hooks them into the game.
+     *
+     * <p>Registration order matters where features listen to the same event, so the sections
+     * below run in a fixed order. In particular, loot handlers that change what drops
+     * (Smelter's Touch, Glassblower, Clay Collector) register before Yield copies the drops, and
+     * Sawmill and Lucky Strike after it; the Duelist damage nodes register before Stab, so their
+     * percentages don't multiply Stab's bonus; and saved cooldowns are restored before anything
+     * sends them to a joining player.
+     */
     @Override
     public void onInitialize() {
         SkillCraftPayloads.register(); // first: every receiver below needs its payload type
         SkillAttachments.init();
         SkillCraftParticles.register();
 
+        Core core = createCore();
+        registerTreasureHunter(core);
+        registerXpSources(core);
+        SweepHandler sweep = new SweepHandler(core.levels(), core.trees(), core.chain(), core.placedBlocks(),
+                List.of(new Replanter(core.trees()), new GoldenHarvest(core.trees(), core.procs())));
+        sweep.register();
+        registerDropHandlers(core, sweep);
+        registerMiningPerks(core);
+        registerWoodcuttingPerks(core);
+        registerExcavationPerks(core);
+        RuptureHandler rupture = registerSwordsmanshipPerks(core);
+        registerKeyActives(core, sweep, rupture);
+
+        ConfigSync.register();
+        new SkillCraftCommand(core.xp(), core.curve(), core.trees()).register();
+    }
+
+    /** XP, levels, trees, super abilities, placed-block tracking, procs and the action bar. */
+    private static Core createCore() {
         XpCurve curve = new ConfiguredXpCurve();
         SkillPointRules pointRules = new SkillPointRules();
         MilestoneFireworks fireworks = new MilestoneFireworks(curve.maxLevel());
         fireworks.register();
         QueuedActionBar actionBar = new QueuedActionBar();
         actionBar.register();
-        LevelUpFeedback levelUpFeedback = new LevelUpFeedback(pointRules, fireworks, curve.maxLevel());
-        SuperBreaker superBreaker = SuperAbilities.SUPER_BREAKER;
-        LumberFrenzy lumberFrenzy = SuperAbilities.LUMBER_FRENZY;
-        GigaDrillBreaker gigaDrillBreaker = SuperAbilities.GIGA_DRILL_BREAKER;
         List<SuperAbility> superAbilities = SuperAbilities.ALL;
         XpService xpService = new XpService(new XpRules(curve), List.of(
-                levelUpFeedback, new PassiveMessages(SteppedPassives.all(), actionBar),
-                new AbilityMessages(superAbilities, actionBar), new CapstoneMessages(actionBar)));
+                new LevelUpFeedback(pointRules, fireworks, curve.maxLevel()),
+                new PassiveMessages(SteppedPassives.all(), actionBar),
+                new AbilityMessages(superAbilities, actionBar),
+                new CapstoneMessages(actionBar)));
         SkillLevels levels = (player, skill) -> curve.levelForXp(xpService.skillsOf(player).xp(skill));
         TreeService trees = new TreeService(new TreeRules(pointRules), levels);
         new TreeEventHandler(trees, actionBar).register();
@@ -91,88 +128,110 @@ public class SkillCraft implements ModInitializer {
                 player instanceof ServerPlayer serverPlayer ? abilities.breakSpeedMultiplier(serverPlayer, state) : 1);
 
         PlacedBlockTracker placedBlocks = new ChunkPlacedBlockTracker();
-        ChainBreaker chain = new ChainBreaker();
         BlockPlacedCallback.EVENT.register(placedBlocks::markPlaced);
         new PlacedBlockCleanup(placedBlocks).register();
-        new TreasureHunterHandler(List.of(
-                TreasureGround.of("farmland"), TreasureGround.of("forest_floor"), TreasureGround.of("desert"),
-                TreasureGround.of("riverbed"), TreasureGround.of("clay"), TreasureGround.of("swamp"),
-                TreasureGround.of("nether")
-        ), List.of(
-                player -> abilities.isActive(player, gigaDrillBreaker) ? GigaDrillBreaker.treasureFind() : 0,
-                player -> trees.rank(player, Skill.EXCAVATION, ExcavationNodes.TREASURE_SENSE)
-                        * ExcavationNodes.treasureSenseFind()
-        ), List.of(
-                // Keen Eye adds, then Buried Riches doubles the total during Giga Drill Breaker.
-                (player, chance) -> chance + trees.rank(player, Skill.EXCAVATION, ExcavationNodes.KEEN_EYE)
-                        * ExcavationNodes.keenEyeSecondFind(),
-                (player, chance) -> abilities.isActive(player, gigaDrillBreaker)
-                        && trees.hasCapstone(player, Skill.EXCAVATION, ExcavationNodes.BURIED_RICHES)
-                        ? chance * ExcavationNodes.buriedRichesMultiplier() : chance
-        ), List.of(
-                TreasureTableSwap.of(trees, ExcavationNodes.GOLD_DIGGER, Set.of(TreasureTier.COMMON, TreasureTier.UNCOMMON)),
-                TreasureTableSwap.of(trees, ExcavationNodes.FOSSIL_HUNTER, Set.of(TreasureTier.COMMON))
-        ), levels, xpService, placedBlocks, new TreasureFeedback(actionBar),
-                ChanceSource.of(RandomSource.create())).register();
         new PlacedBlockPistonHandler(placedBlocks).register();
-        new OreSense(abilities, superBreaker, placedBlocks,
-                (player, ores) -> SkillCraftPayloads.send(player, new OreSensePayload(ores)),
-                player -> trees.rank(player, Skill.MINING, MiningNodes.DEEP_SENSE) * MiningNodes.deepSenseBlocks()).register();
-        new BlockBreakXpHandler(xpService, placedBlocks, List.of(
-                MiningXp.table(),
-                WoodcuttingXp.table(),
-                ExcavationXp.table()
-        )).register();
 
-        SpawnOriginTracker spawnOrigins = new AttachmentSpawnOriginTracker();
-        MobSpawnedCallback.EVENT.register(spawnOrigins::record);
-        new CombatXpHandler(xpService, new CombatXpRules(() -> Config.get().xp.killBonusFactor), SwordsmanshipXp.mobTable(), spawnOrigins).register();
-
-        // Passives
         ProcRoller procs = new PseudoRandomProcRoller(ChanceSource.of(RandomSource.create()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> procs.forget(handler.getPlayer().getUUID()));
 
-        SweepHandler sweep = new SweepHandler(levels, trees, chain, placedBlocks, List.of(
-                new Replanter(trees), new GoldenHarvest(trees, procs)));
-        sweep.register();
+        return new Core(curve, xpService, levels, trees, abilities, placedBlocks, new ChainBreaker(), procs, actionBar);
+    }
 
-        new SmeltersTouch(trees, placedBlocks).register(); // before Yield, so Yield copies the ingots
-        new Glassblower(trees, placedBlocks).register();   // before Yield, so Yield copies the glass
-        new ClayCollector(trees, placedBlocks).register(); // before Yield, so Yield copies the extra balls
+    /**
+     * Excavation's level 0 passive, with the tree nodes that plug into it: Treasure Sense, Keen
+     * Eye, Buried Riches, Gold Digger and Fossil Hunter.
+     */
+    private static void registerTreasureHunter(Core core) {
+        TreeService trees = core.trees();
+        AbilityService abilities = core.abilities();
+        SuperAbility gigaDrillBreaker = SuperAbilities.GIGA_DRILL_BREAKER;
+        new TreasureHunterHandler(
+                Stream.of("farmland", "forest_floor", "desert", "riverbed", "clay", "swamp", "nether")
+                        .map(TreasureGround::of).toList(),
+                List.of(
+                        player -> abilities.isActive(player, gigaDrillBreaker) ? GigaDrillBreaker.treasureFind() : 0,
+                        player -> trees.rank(player, Skill.EXCAVATION, ExcavationNodes.TREASURE_SENSE)
+                                * ExcavationNodes.treasureSenseFind()),
+                List.of(
+                        // Keen Eye adds, then Buried Riches doubles the total during Giga Drill Breaker.
+                        (player, chance) -> chance + trees.rank(player, Skill.EXCAVATION, ExcavationNodes.KEEN_EYE)
+                                * ExcavationNodes.keenEyeSecondFind(),
+                        (player, chance) -> abilities.isActive(player, gigaDrillBreaker)
+                                && trees.hasCapstone(player, Skill.EXCAVATION, ExcavationNodes.BURIED_RICHES)
+                                ? chance * ExcavationNodes.buriedRichesMultiplier() : chance),
+                List.of(
+                        TreasureTableSwap.of(trees, ExcavationNodes.GOLD_DIGGER,
+                                Set.of(TreasureTier.COMMON, TreasureTier.UNCOMMON)),
+                        TreasureTableSwap.of(trees, ExcavationNodes.FOSSIL_HUNTER, Set.of(TreasureTier.COMMON))),
+                core.levels(), core.xp(), core.placedBlocks(), new TreasureFeedback(core.actionBar()),
+                ChanceSource.of(RandomSource.create())).register();
+    }
+
+    /** Skill XP from breaking blocks and from sword fights. */
+    private static void registerXpSources(Core core) {
+        new BlockBreakXpHandler(core.xp(), core.placedBlocks(),
+                List.of(MiningXp.table(), WoodcuttingXp.table(), ExcavationXp.table())).register();
+
+        SpawnOriginTracker spawnOrigins = new AttachmentSpawnOriginTracker();
+        MobSpawnedCallback.EVENT.register(spawnOrigins::record);
+        new CombatXpHandler(core.xp(), new CombatXpRules(() -> Config.get().xp.killBonusFactor),
+                SwordsmanshipXp.mobTable(), spawnOrigins).register();
+    }
+
+    /**
+     * Everything that changes a natural block's drops, in the order it must run: cooking and
+     * extra items first, then Yield copies the result, then Sawmill turns logs (Yield's copies
+     * included) into planks, then Lucky Strike adds its bonus item, which Yield never copies.
+     */
+    private static void registerDropHandlers(Core core, SweepHandler sweep) {
+        TreeService trees = core.trees();
+        AbilityService abilities = core.abilities();
+        SkillLevels levels = core.levels();
+        PlacedBlockTracker placedBlocks = core.placedBlocks();
+
+        new SmeltersTouch(trees, placedBlocks).register();
+        new Glassblower(trees, placedBlocks).register();
+        new ClayCollector(trees, placedBlocks).register();
         new YieldDropHandler(List.of(
                 new LevelYield(Skill.MINING, MiningTags.MINING_YIELD, levels),        // Bountiful Veins
                 new NodeYield(trees, Skill.MINING, MiningNodes.RICH_VEINS, MiningNodes::richVeinsYield, MiningTags.MINING_YIELD),
                 new NodeYield(trees, Skill.MINING, MiningNodes.GEM_SENSE, MiningNodes::gemSenseYield, MiningTags.GEM_ORES),
                 new NodeYield(trees, Skill.MINING, MiningNodes.DEEPSLATE_RICHES, MiningNodes::deepslateRichesYield,
                         MiningTags.DEEPSLATE_ORES),
-                new Jackpot(trees, procs, actionBar),
+                new Jackpot(trees, core.procs(), core.actionBar()),
                 new LevelYield(Skill.WOODCUTTING, WoodcuttingTags.WOODCUTTING_YIELD, levels), // Timber Yield
                 new NodeYield(trees, Skill.WOODCUTTING, WoodcuttingNodes.BOUNTIFUL_LOGS,
                         WoodcuttingNodes::bountifulLogsYield, WoodcuttingTags.WOODCUTTING_YIELD),
                 new Timber(trees, sweep),
-                new AbilityYield(superBreaker, MiningTags.MINING_YIELD, abilities, levels),
-                new AbilityYield(lumberFrenzy, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels),
-                new AbilityYield(gigaDrillBreaker, ExcavationTags.EXCAVATION_YIELD, abilities, levels),
+                new AbilityYield(SuperAbilities.SUPER_BREAKER, MiningTags.MINING_YIELD, abilities, levels),
+                new AbilityYield(SuperAbilities.LUMBER_FRENZY, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels),
+                new AbilityYield(SuperAbilities.GIGA_DRILL_BREAKER, ExcavationTags.EXCAVATION_YIELD, abilities, levels),
                 new NodeYield(trees, Skill.EXCAVATION, ExcavationNodes.RICH_SOIL, ExcavationNodes::richSoilYield,
                         ExcavationTags.EXCAVATION_YIELD),
-                new ActiveNodeYield(abilities, gigaDrillBreaker, trees, ExcavationNodes.POWER_DIG,
+                new ActiveNodeYield(abilities, SuperAbilities.GIGA_DRILL_BREAKER, trees, ExcavationNodes.POWER_DIG,
                         ExcavationNodes::powerDigYield, ExcavationTags.EXCAVATION_YIELD)
-        ), new YieldRoller(procs), placedBlocks).register();
-        new Sawmill(trees, placedBlocks).register(); // after Yield, so Yield's extra logs become planks
-        new LumberFrenzyOrbs(abilities, lumberFrenzy, placedBlocks, procs).register();
+        ), new YieldRoller(core.procs()), placedBlocks).register();
+        new Sawmill(trees, placedBlocks).register();
+        new LuckyStrikeDropHandler(
+                Stream.of("stone", "deepslate", "netherrack").map(LuckyStrikeList::of).toList(),
+                levels, core.procs(), placedBlocks).register();
+    }
 
-        new LuckyStrikeDropHandler(List.of(
-                LuckyStrikeList.of("stone"),
-                LuckyStrikeList.of("deepslate"),
-                LuckyStrikeList.of("netherrack")
-        ), levels, procs, placedBlocks).register();
-
-        // Mining tree (the Yield nodes, Jackpot and Smelter's Touch are with the drop handlers above)
+    /** Ore Sense and the Mining tree (its Yield nodes, Jackpot and Smelter's Touch are drop handlers). */
+    private static void registerMiningPerks(Core core) {
+        TreeService trees = core.trees();
+        AbilityService abilities = core.abilities();
+        SuperAbility superBreaker = SuperAbilities.SUPER_BREAKER;
+        new OreSense(abilities, superBreaker, core.placedBlocks(),
+                (player, ores) -> SkillCraftPayloads.send(player, new OreSensePayload(ores)),
+                player -> trees.rank(player, Skill.MINING, MiningNodes.DEEP_SENSE) * MiningNodes.deepSenseBlocks())
+                .register();
         VeinMinerKeys veinMinerKeys = new VeinMinerKeys();
         veinMinerKeys.register();
-        new VeinMiner(trees, veinMinerKeys, chain, placedBlocks).register();
-        TunnelBore.create(abilities, superBreaker, trees, chain, placedBlocks).register();
-        Overdrive.create(abilities, superBreaker, trees, placedBlocks).register();
+        new VeinMiner(trees, veinMinerKeys, core.chain(), core.placedBlocks()).register();
+        TunnelBore.create(abilities, superBreaker, trees, core.chain(), core.placedBlocks()).register();
+        Overdrive.create(abilities, superBreaker, trees, core.placedBlocks()).register();
         new Magnetism(trees).register();
         new DeepDweller(abilities, superBreaker, trees).register();
         BlockXpBoosts.register(new Spelunker(trees));
@@ -181,56 +240,79 @@ public class SkillCraft implements ModInitializer {
         // Common code, so the client works out the same mining speed as the server.
         BreakSpeedBoosts.register(new NodeSpeedBoost(trees, Skill.MINING, MiningNodes.SWIFT_STRIKES,
                 MiningNodes::swiftStrikesSpeed, ItemTags.PICKAXES, BlockTags.MINEABLE_WITH_PICKAXE));
+    }
 
-        // Woodcutting tree (Bountiful Logs, Timber! and Sawmill are with the drop handlers above,
-        // Wider Sweep, Forest Walker, Replanter and Golden Harvest are part of Sweep)
+    /**
+     * Lumber Frenzy's orbs and the Woodcutting tree (Bountiful Logs, Timber! and Sawmill are drop
+     * handlers; Wider Sweep, Forest Walker, Replanter and Golden Harvest are part of Sweep).
+     */
+    private static void registerWoodcuttingPerks(Core core) {
+        TreeService trees = core.trees();
+        PlacedBlockTracker placedBlocks = core.placedBlocks();
+        new LumberFrenzyOrbs(core.abilities(), SuperAbilities.LUMBER_FRENZY, placedBlocks, core.procs()).register();
         new LeafFall(trees, placedBlocks).register();
         new LeafBonus(trees, placedBlocks).register();
-        new MushroomLogger(trees, chain, placedBlocks).register();
+        new MushroomLogger(trees, core.chain(), placedBlocks).register();
         new GreenThumb(trees).register();
-        new AbilityExtender(abilities, lumberFrenzy, trees, WoodcuttingNodes.MOMENTUM, WoodcuttingTags.WOODCUTTING_YIELD,
-                WoodcuttingNodes::momentumTicksPerLog, WoodcuttingNodes::momentumMaxTicks, placedBlocks).register();
+        new AbilityExtender(core.abilities(), SuperAbilities.LUMBER_FRENZY, trees, WoodcuttingNodes.MOMENTUM,
+                WoodcuttingTags.WOODCUTTING_YIELD, WoodcuttingNodes::momentumTicksPerLog,
+                WoodcuttingNodes::momentumMaxTicks, placedBlocks).register();
         DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.WOODCUTTING, WoodcuttingNodes.HARDENED_AXES,
                 WoodcuttingNodes::hardenedAxesSave, ItemTags.AXES));
         BreakSpeedBoosts.register(new NodeSpeedBoost(trees, Skill.WOODCUTTING, WoodcuttingNodes.SHARP_AXES,
                 WoodcuttingNodes::sharpAxesSpeed, ItemTags.AXES, BlockTags.MINEABLE_WITH_AXE));
+    }
 
-
-        // Excavation tree (Treasure Sense, Keen Eye, Buried Riches, Gold Digger and Fossil Hunter are
-        // part of Treasure Hunter; Rich Soil, Power Dig, Glassblower and Clay Collector are with the
-        // drop handlers above)
+    /**
+     * The Excavation tree (the treasure nodes are part of Treasure Hunter; Rich Soil, Power Dig,
+     * Glassblower and Clay Collector are drop handlers).
+     */
+    private static void registerExcavationPerks(Core core) {
+        TreeService trees = core.trees();
         new Dowsing(trees).register();
-        WideDig.create(abilities, gigaDrillBreaker, trees, chain, placedBlocks).register();
+        WideDig.create(core.abilities(), SuperAbilities.GIGA_DRILL_BREAKER, trees, core.chain(), core.placedBlocks())
+                .register();
         new PathMaker(trees).register();
         Archaeologist.install(trees);
-        new AbilityExtender(abilities, gigaDrillBreaker, trees, ExcavationNodes.MOMENTUM, ExcavationTags.EXCAVATION_YIELD,
-                ExcavationNodes::momentumTicksPerBlock, ExcavationNodes::momentumMaxTicks, placedBlocks).register();
+        new AbilityExtender(core.abilities(), SuperAbilities.GIGA_DRILL_BREAKER, trees, ExcavationNodes.MOMENTUM,
+                ExcavationTags.EXCAVATION_YIELD, ExcavationNodes::momentumTicksPerBlock,
+                ExcavationNodes::momentumMaxTicks, core.placedBlocks()).register();
         DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.EXCAVATION, ExcavationNodes.HARDENED_SHOVELS,
                 ExcavationNodes::hardenedShovelsSave, ItemTags.SHOVELS));
+    }
 
-        // Swordsmanship passives and tree. The damage nodes go before Stab, so their percentages
-        // don't multiply Stab's bonus.
+    /**
+     * Swordsmanship's passives and tree. The Duelist damage nodes go before Stab, so their
+     * percentages don't multiply Stab's bonus.
+     *
+     * @return the bleed handler, which Whirlwind needs
+     */
+    private static RuptureHandler registerSwordsmanshipPerks(Core core) {
+        TreeService trees = core.trees();
         SuperAbility serratedStrikes = SuperAbilities.SERRATED_STRIKES;
-        RuptureHandler rupture = new RuptureHandler(levels, procs, abilities, serratedStrikes, trees);
+        RuptureHandler rupture = new RuptureHandler(core.levels(), core.procs(), core.abilities(), serratedStrikes,
+                trees);
         rupture.register();
         new DuelistPerks(trees).register();
-        new StabHandler(levels).register();
+        new StabHandler(core.levels()).register();
         CritPerks.install(trees);
         new SwiftBlade(trees).register();
-        new Bloodrush(abilities, serratedStrikes, trees).register();
+        new Bloodrush(core.abilities(), serratedStrikes, trees).register();
         DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.SWORDSMANSHIP, SwordsmanshipNodes.HARDENED_BLADES,
                 SwordsmanshipNodes::hardenedBladesSave, ItemTags.SWORDS));
+        return rupture;
+    }
 
+    /** The four V-key actives and their saved cooldowns. */
+    private static void registerKeyActives(Core core, SweepHandler sweep, RuptureHandler rupture) {
+        TreeService trees = core.trees();
         List<KeyActive> keyActives = List.of(
-                new Detonate(trees, chain, placedBlocks, actionBar),
-                new Hurl(trees, sweep, placedBlocks, actionBar),
-                new GroundPound(trees, chain, placedBlocks, actionBar),
-                new Whirlwind(trees, rupture, actionBar));
+                new Detonate(trees, core.chain(), core.placedBlocks(), core.actionBar()),
+                new Hurl(trees, sweep, core.placedBlocks(), core.actionBar()),
+                new GroundPound(trees, core.chain(), core.placedBlocks(), core.actionBar()),
+                new Whirlwind(trees, rupture, core.actionBar()));
         // Before KeyActiveService, so a rejoining player's cooldowns are back before they're sent.
-        SavedCooldowns.register(abilities, keyActives);
+        SavedCooldowns.register(core.abilities(), keyActives);
         new KeyActiveService(keyActives).register();
-
-        ConfigSync.register();
-        new SkillCraftCommand(xpService, curve, trees).register();
     }
 }
