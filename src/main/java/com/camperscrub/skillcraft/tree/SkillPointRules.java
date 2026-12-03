@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.tree;
 
+import com.camperscrub.skillcraft.skill.Skill;
+
 import java.util.List;
 import java.util.OptionalInt;
 
@@ -13,15 +15,14 @@ import java.util.OptionalInt;
  */
 public final class SkillPointRules {
 
-    public static final int MAX_LEVEL = 1000;
     /** Points at level 1000: exactly what every tree costs to max. */
     public static final int POINTS_AT_MAX = 150;
-    public static final List<Integer> MILESTONES = List.of(250, 500, 750, 1000);
+    public static final List<Integer> MILESTONES = List.of(250, 500, 750, Skill.MAX_LEVEL);
 
     /** Total points a skill has earned by this level, rounded down: 4 at 30, 15 at 100, 150 at 1000. */
     public int pointsAt(int level) {
-        int clamped = Math.clamp(level, 0, MAX_LEVEL);
-        return clamped * POINTS_AT_MAX / MAX_LEVEL;
+        int clamped = Math.clamp(level, 0, Skill.MAX_LEVEL);
+        return clamped * POINTS_AT_MAX / Skill.MAX_LEVEL;
     }
 
     /** Points gained going from oldLevel to newLevel. */

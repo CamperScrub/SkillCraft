@@ -2,6 +2,7 @@ package com.camperscrub.skillcraft.xp;
 
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.config.SkillCraftConfig;
+import com.camperscrub.skillcraft.skill.Skill;
 
 /**
  * The XP curve from {@code config/skillcraft.json}. Rebuilds its table when the config changes
@@ -17,7 +18,7 @@ public final class ConfiguredXpCurve implements XpCurve {
         int version = Config.version();
         if (version != builtFor || curve == null) {
             SkillCraftConfig.Xp xp = Config.get().xp;
-            curve = new LinearTailXpCurve(new LinearTailSettings(LinearTailSettings.DEFAULTS.maxLevel(),
+            curve = new LinearTailXpCurve(new LinearTailSettings(Skill.MAX_LEVEL,
                     xp.curveBase, xp.curveSlope, xp.curveTailSize, xp.curveTailDoubling));
             builtFor = version;
         }
@@ -26,7 +27,7 @@ public final class ConfiguredXpCurve implements XpCurve {
 
     @Override
     public int maxLevel() {
-        return LinearTailSettings.DEFAULTS.maxLevel();
+        return Skill.MAX_LEVEL;
     }
 
     @Override

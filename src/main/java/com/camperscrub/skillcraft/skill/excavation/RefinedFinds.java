@@ -1,7 +1,9 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
 import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.config.SkillCraftConfig;
 import com.camperscrub.skillcraft.proc.ChanceSource;
+import com.camperscrub.skillcraft.skill.LevelSteps;
 
 import java.util.Optional;
 
@@ -20,24 +22,22 @@ import java.util.Optional;
  */
 public final class RefinedFinds {
 
-    public static final int UNLOCK_LEVEL = 400;
+    public static final LevelSteps STEPS = LevelSteps.PASSIVE;
+    public static final int UNLOCK_LEVEL = STEPS.unlockLevel();
 
     private RefinedFinds() {
     }
 
     /** The second find chance (0 to 1): 0 below level 400, then 20% plus 5% per whole 100 levels. */
     public static double secondFindChance(int level) {
-        return level < UNLOCK_LEVEL ? 0 : Config.get().passives.refinedSecondFindBase + Config.get().passives.refinedSecondFindPerStep * steps(level);
+        SkillCraftConfig.Passives passives = Config.get().passives;
+        return STEPS.valueAt(level, passives.refinedSecondFindBase, passives.refinedSecondFindPerStep);
     }
 
     /** The upgrade chance (0 to 1): 0 below level 400, then 10% plus 2.5% per whole 100 levels. */
     public static double upgradeChance(int level) {
-        return level < UNLOCK_LEVEL ? 0 : Config.get().passives.refinedUpgradeBase + Config.get().passives.refinedUpgradePerStep * steps(level);
-    }
-
-    /** Whole 100s past level 400: 0 at 400–499, 6 at 1000. */
-    private static int steps(int level) {
-        return (level - UNLOCK_LEVEL) / 100;
+        SkillCraftConfig.Passives passives = Config.get().passives;
+        return STEPS.valueAt(level, passives.refinedUpgradeBase, passives.refinedUpgradePerStep);
     }
 
     /**
@@ -63,11 +63,11 @@ public final class RefinedFinds {
     }
 
     public static boolean unlockedBetween(int oldLevel, int newLevel) {
-        return oldLevel < UNLOCK_LEVEL && newLevel >= UNLOCK_LEVEL;
+        return STEPS.unlockedBetween(oldLevel, newLevel);
     }
 
     /** True if a level-up raised the chances after Refined Finds was already unlocked. */
     public static boolean improvedBetween(int oldLevel, int newLevel) {
-        return oldLevel >= UNLOCK_LEVEL && secondFindChance(newLevel) > secondFindChance(oldLevel);
+        return STEPS.improvedBetween(oldLevel, newLevel, RefinedFinds::secondFindChance);
     }
-}
+}

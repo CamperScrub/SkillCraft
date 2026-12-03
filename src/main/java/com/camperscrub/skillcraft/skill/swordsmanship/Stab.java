@@ -1,6 +1,9 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
 import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.config.SkillCraftConfig;
+import com.camperscrub.skillcraft.skill.LevelSteps;
+
 /**
  * Stab numbers. Pure logic: no Minecraft classes.
  *
@@ -14,7 +17,8 @@ import com.camperscrub.skillcraft.config.Config;
  */
 public final class Stab {
 
-    public static final int UNLOCK_LEVEL = 400;
+    public static final LevelSteps STEPS = LevelSteps.PASSIVE;
+    public static final int UNLOCK_LEVEL = STEPS.unlockLevel();
 
     /** Players take three quarters of the bonus, to keep PvP fair. */
     public static double playerFactor() {
@@ -26,10 +30,8 @@ public final class Stab {
 
     /** The bonus against mobs: 0 below level 400, then 1 plus 0.5 for every whole 100 levels past 400. */
     public static double bonusDamage(int level) {
-        if (level < UNLOCK_LEVEL) {
-            return 0;
-        }
-        return Config.get().passives.stabBase + Config.get().passives.stabPerStep * ((level - UNLOCK_LEVEL) / 100);
+        SkillCraftConfig.Passives passives = Config.get().passives;
+        return STEPS.valueAt(level, passives.stabBase, passives.stabPerStep);
     }
 
     /** The bonus against players: {@link #bonusDamage} scaled by {@link #playerFactor()}. */
@@ -38,11 +40,11 @@ public final class Stab {
     }
 
     public static boolean unlockedBetween(int oldLevel, int newLevel) {
-        return oldLevel < UNLOCK_LEVEL && newLevel >= UNLOCK_LEVEL;
+        return STEPS.unlockedBetween(oldLevel, newLevel);
     }
 
     /** True if a level-up raised the bonus after Stab was already unlocked. */
     public static boolean improvedBetween(int oldLevel, int newLevel) {
-        return oldLevel >= UNLOCK_LEVEL && bonusDamage(newLevel) > bonusDamage(oldLevel);
+        return STEPS.improvedBetween(oldLevel, newLevel, Stab::bonusDamage);
     }
-}
+}

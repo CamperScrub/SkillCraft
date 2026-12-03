@@ -11,6 +11,9 @@ public enum Skill {
     EXCAVATION(SkillCategory.GATHERING),
     SWORDSMANSHIP(SkillCategory.COMBAT);
 
+    /** The highest level any skill reaches. The XP curve, points, milestones and passives are all built around it. */
+    public static final int MAX_LEVEL = 1000;
+
     private final SkillCategory skillCategory;
 
     Skill(SkillCategory skillCategory) {

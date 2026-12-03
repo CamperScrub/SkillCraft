@@ -7,7 +7,7 @@ package com.camperscrub.skillcraft.xp;
 public interface XpCurve {
 
     /**
-     * Highest achievable level, for example 999.
+     * Highest achievable level ({@code Skill.MAX_LEVEL} in the mod).
      */
     int maxLevel();
 

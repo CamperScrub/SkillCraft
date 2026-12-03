@@ -1,6 +1,9 @@
 package com.camperscrub.skillcraft.skill.mining;
 
 import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.config.SkillCraftConfig;
+import com.camperscrub.skillcraft.skill.LevelSteps;
+
 /**
  * Lucky Strike numbers. Pure logic: no Minecraft classes.
  *
@@ -10,7 +13,8 @@ import com.camperscrub.skillcraft.config.Config;
  */
 public final class LuckyStrike {
 
-    public static final int UNLOCK_LEVEL = 400;
+    public static final LevelSteps STEPS = LevelSteps.PASSIVE;
+    public static final int UNLOCK_LEVEL = STEPS.unlockLevel();
 
     private LuckyStrike() {
     }
@@ -20,19 +24,16 @@ public final class LuckyStrike {
      * levels past 400. So 400 and 499 → 1%, 500 → 1.5%, 950 → 3.5%, 1000 → 4%.
      */
     public static double chanceAtLevel(int level) {
-        if (level < UNLOCK_LEVEL) {
-            return 0;
-        }
-        int jumps = (level - UNLOCK_LEVEL) / 100;
-        return Config.get().passives.luckyStrikeBase + Config.get().passives.luckyStrikePerStep * jumps;
+        SkillCraftConfig.Passives passives = Config.get().passives;
+        return STEPS.valueAt(level, passives.luckyStrikeBase, passives.luckyStrikePerStep);
     }
 
     public static boolean unlockedBetween(int oldLevel, int newLevel) {
-        return oldLevel < UNLOCK_LEVEL && newLevel >= UNLOCK_LEVEL;
+        return STEPS.unlockedBetween(oldLevel, newLevel);
     }
 
     /** True if a level-up from {@code oldLevel} to {@code newLevel} raised the chance after it was already unlocked. */
     public static boolean improvedBetween(int oldLevel, int newLevel) {
-        return oldLevel >= UNLOCK_LEVEL && chanceAtLevel(newLevel) > chanceAtLevel(oldLevel);
+        return STEPS.improvedBetween(oldLevel, newLevel, LuckyStrike::chanceAtLevel);
     }
-}
+}

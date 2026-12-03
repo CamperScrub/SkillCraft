@@ -26,7 +26,7 @@ class SkillPointRulesTest {
     @Test
     void aMaxedSkillCanOwnItsWholeTree() {
         for (Skill skill : Skill.values()) {
-            assertEquals(rules.pointsAt(SkillPointRules.MAX_LEVEL), SkillTrees.of(skill).totalCost(), skill.id());
+            assertEquals(rules.pointsAt(Skill.MAX_LEVEL), SkillTrees.of(skill).totalCost(), skill.id());
         }
     }
 

@@ -59,9 +59,8 @@ public record PassiveSummary(String id, int unlockLevel, IntFunction<String> val
                     yieldPassive("timber_yield"),
                     new PassiveSummary("sweep", Sweep.UNLOCK_LEVEL, level -> Sweep.logsAtLevel(level) + " logs"));
             case EXCAVATION -> List.of(
-                    new PassiveSummary("treasure_hunter", 0, level -> Numbers.percent(
-                            TreasureChances.startFraction() + (1 - TreasureChances.startFraction()) * level
-                                    / TreasureChances.MAX_LEVEL) + " rare-tier strength"),
+                    new PassiveSummary("treasure_hunter", 0,
+                            level -> Numbers.percent(TreasureChances.strength(level)) + " rare-tier strength"),
                     new PassiveSummary("refined_finds", RefinedFinds.UNLOCK_LEVEL,
                             level -> Numbers.percent(RefinedFinds.secondFindChance(level)) + " second find, "
                                     + Numbers.percent(RefinedFinds.upgradeChance(level)) + " upgrade"));

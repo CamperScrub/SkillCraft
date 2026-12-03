@@ -1,5 +1,7 @@
 package com.camperscrub.skillcraft.feedback;
 
+import com.camperscrub.skillcraft.skill.Skill;
+
 /**
  * A skill card's frame on the skills screen. It upgrades at the milestones, so each one shows at
  * a glance. Pure logic: no Minecraft classes. Colours are 0xRRGGBB.
@@ -13,7 +15,7 @@ public enum SkillTier {
     BRONZE(250, 0xB87333, 4000),
     SILVER(500, 0xC9D1D9, 3500),
     GOLD(750, 0xF2C12E, 2500),
-    DIAMOND(1000, 0xB9F2FF, 0);
+    DIAMOND(Skill.MAX_LEVEL, 0xB9F2FF, 0);
 
     private final int minLevel;
     private final int border;

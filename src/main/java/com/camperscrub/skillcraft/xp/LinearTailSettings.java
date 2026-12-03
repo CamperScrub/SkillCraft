@@ -1,8 +1,15 @@
 package com.camperscrub.skillcraft.xp;
 
+import com.camperscrub.skillcraft.skill.Skill;
+
+/**
+ * The shape of the XP curve: what level 1 costs ({@code base}), how much more each level costs
+ * ({@code slope}), and a doubling tail ({@code tailSize}, doubling every {@code tailDoubling}
+ * levels) that makes the last levels steep.
+ */
 public record LinearTailSettings(int maxLevel, long base, double slope, double tailSize, double tailDoubling) {
 
-    public static final LinearTailSettings DEFAULTS = new LinearTailSettings(1000, 2000, 17, 55, 111);
+    public static final LinearTailSettings DEFAULTS = new LinearTailSettings(Skill.MAX_LEVEL, 2000, 17, 55, 111);
 
     // A "compact constructor": runs before the fields are set, so it can reject bad values.
     public LinearTailSettings {
