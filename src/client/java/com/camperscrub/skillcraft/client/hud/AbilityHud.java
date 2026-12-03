@@ -26,11 +26,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import java.util.Map;
-import net.minecraft.world.item.Items;
-import com.camperscrub.skillcraft.skill.Skill;
 
 import java.util.List;
 import java.util.Optional;
@@ -125,14 +121,6 @@ public final class AbilityHud implements HudElement {
         }
     }
 
-    /** The V perk's slot shows the wooden version of its tool, so it reads apart from the ability above it. */
-    private static final Map<Skill, Item> PERK_ICONS = Map.of(
-            Skill.MINING, Items.WOODEN_PICKAXE,
-            Skill.WOODCUTTING, Items.WOODEN_AXE,
-            Skill.EXCAVATION, Items.WOODEN_SHOVEL,
-            Skill.SWORDSMANSHIP, Items.WOODEN_SWORD);
-    /** Built on first draw: an ItemStack can't be made while the mod is still starting up. */
-    private static final Map<Skill, ItemStack> PERK_STACKS = new java.util.EnumMap<>(Skill.class);
 
     /**
      * The held tool's V perk (Detonate, Hurl, Ground Pound or Whirlwind), if the player owns it,
@@ -160,13 +148,10 @@ public final class AbilityHud implements HudElement {
         drawFrame(graphics, left, top);
         int iconLeft = left + ICON_INSET;
         int iconTop = top + ICON_INSET;
-        graphics.item(PERK_STACKS.computeIfAbsent(info.skill(), skill -> new ItemStack(PERK_ICONS.get(skill))),
-                iconLeft, iconTop);
+        // The wooden version of its tool, so it reads apart from the ability above it
+        graphics.item(SkillIcons.perkOf(info.skill()), iconLeft, iconTop);
         if (cooling) {
-            graphics.nextStratum();
-            graphics.fill(iconLeft, iconTop, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x70303030);
-            int filled = Math.round(ICON_SIZE * refilled);
-            graphics.fill(iconLeft, iconTop + ICON_SIZE - filled, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x60FFFFFF);
+            drawRefilling(graphics, iconLeft, iconTop, refilled);
         }
 
         // Line 1: the name, then the time left while it cools down
@@ -182,9 +167,7 @@ public final class AbilityHud implements HudElement {
         if (cooling) {
             HudBar.draw(graphics, x, top + 14, BAR_WIDTH, BAR_HEIGHT, refilled, HudBar.Colours.GREY, 255);
         } else {
-            graphics.text(font, Component.translatable("skillcraft.hud.press",
-                            activeKey.getTranslatedKeyMessage().copy().withColor(KEY_YELLOW)).withColor(GREY),
-                    x, top + 12, HudBar.argb(WHITE, 255), true);
+            graphics.text(font, pressKey(activeKey), x, top + 12, HudBar.argb(WHITE, 255), true);
         }
         return true;
     }
@@ -220,12 +203,22 @@ public final class AbilityHud implements HudElement {
         int iconTop = top + ICON_INSET;
         graphics.item(held, iconLeft, iconTop);
         if (phase == AbilityPhase.COOLDOWN) {
-            // Over the item: dim it, then fill it back up from the bottom as the cooldown runs out
-            graphics.nextStratum();
-            graphics.fill(iconLeft, iconTop, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x70303030);
-            int refilled = Math.round(ICON_SIZE * AbilityDisplay.barFill(status));
-            graphics.fill(iconLeft, iconTop + ICON_SIZE - refilled, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x60FFFFFF);
+            drawRefilling(graphics, iconLeft, iconTop, AbilityDisplay.barFill(status));
         }
+    }
+
+    /** Over an icon: dims it, then fills it back up from the bottom as a cooldown runs out ({@code refilled} 0 to 1). */
+    private static void drawRefilling(GuiGraphicsExtractor graphics, int iconLeft, int iconTop, float refilled) {
+        graphics.nextStratum();
+        graphics.fill(iconLeft, iconTop, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x70303030);
+        int filled = Math.round(ICON_SIZE * refilled);
+        graphics.fill(iconLeft, iconTop + ICON_SIZE - filled, iconLeft + ICON_SIZE, iconTop + ICON_SIZE, 0x60FFFFFF);
+    }
+
+    /** "Press R" with the key in yellow. */
+    private static Component pressKey(KeyMapping key) {
+        return Component.translatable("skillcraft.hud.press", key.getTranslatedKeyMessage().copy().withColor(KEY_YELLOW))
+                .withColor(GREY);
     }
 
     private void drawText(GuiGraphicsExtractor graphics, Font font, SuperAbility ability, AbilityMirror.Status status,
@@ -244,9 +237,7 @@ public final class AbilityHud implements HudElement {
         // Line 2: what to do next, or the bar
         int lineTwo = top + 12;
         switch (phase) {
-            case READY -> graphics.text(font, Component.translatable("skillcraft.hud.press",
-                            readyKey.getTranslatedKeyMessage().copy().withColor(KEY_YELLOW)).withColor(GREY),
-                    x, lineTwo, HudBar.argb(WHITE, 255), true);
+            case READY -> graphics.text(font, pressKey(readyKey), x, lineTwo, HudBar.argb(WHITE, 255), true);
             case READIED -> graphics.text(font, Component.translatable("skillcraft.hud.activate." + ability.id())
                     .withColor(palette.light()), x, lineTwo, HudBar.argb(WHITE, 255), true);
             case ACTIVE, COOLDOWN -> HudBar.draw(graphics, x, top + 14, BAR_WIDTH, BAR_HEIGHT,
