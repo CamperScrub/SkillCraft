@@ -2,14 +2,12 @@ package com.camperscrub.skillcraft.skill.excavation;
 
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.feedback.ParticleRing;
+import com.camperscrub.skillcraft.feedback.PlayerEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -68,10 +66,7 @@ public final class TreasureFeedback {
                 .withColor(TreasureStyle.colour(TreasureTier.MYTHIC));
         Component name = items.isEmpty() ? Component.empty()
                 : items.get(0).getHoverName().copy().withStyle(ChatFormatting.GOLD);
-        // Subtitle before title: the title packet is what makes both appear.
-        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(name));
-        player.connection.send(new ClientboundSetTitleTextPacket(title));
+        PlayerEffects.title(player, title, name, 70);
 
         playSound(player, SoundEvents.END_PORTAL_SPAWN, 1.0f);
         Vec3 centre = Vec3.atCenterOf(pos);
@@ -99,7 +94,6 @@ public final class TreasureFeedback {
     }
 
     private static void playSound(ServerPlayer player, SoundEvent sound, float pitch) {
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                sound, SoundSource.PLAYERS, 0.75f, pitch);
+        PlayerEffects.soundAround(player, sound, 0.75f, pitch);
     }
 }

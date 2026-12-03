@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.client.hud;
 
+import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
@@ -69,7 +70,7 @@ public final class XpBarHud implements HudElement {
         Component name = Component.translatable(skill.translationKey()).append(" " + level);
         Component gain = maxed
                 ? Component.translatable("skillcraft.hud.mastered")
-                : Component.literal(String.format("+%,d XP", tracker.recentGain()));
+                : Component.literal("+" + Numbers.grouped(tracker.recentGain()) + " XP");
         boolean showIcon = alpha == 255;
         int iconWidth = showIcon ? ICON_SIZE + ICON_GAP : 0;
         int labelWidth = iconWidth + font.width(name) + GAIN_GAP + font.width(gain);

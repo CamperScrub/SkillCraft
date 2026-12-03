@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.client.screen;
 
+import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.client.hud.SkillIcons;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.PlayerTrees;
@@ -136,9 +137,9 @@ public final class SkillsScreen extends Screen {
 
         // XP detail and unspent points
         Component detail = level == curve.maxLevel()
-                ? Component.translatable("skillcraft.screen.skills.maxed", SkillPage.formatted(xp))
+                ? Component.translatable("skillcraft.screen.skills.maxed", Numbers.grouped(xp))
                 : Component.translatable("skillcraft.screen.skills.progress",
-                SkillPage.formatted(curve.xpIntoLevel(xp)), SkillPage.formatted(curve.xpSpanOfLevel(xp)));
+                Numbers.grouped(curve.xpIntoLevel(xp)), Numbers.grouped(curve.xpSpanOfLevel(xp)));
         graphics.text(font, detail, barLeft, top + 39, 0xFFDDDDDD);
         int unspent = Math.max(treeRules.pointsAvailable(SkillTrees.of(skill), trees.ranks(skill), level), 0);
         Component points = Component.translatable("skillcraft.screen.skills.points", unspent);

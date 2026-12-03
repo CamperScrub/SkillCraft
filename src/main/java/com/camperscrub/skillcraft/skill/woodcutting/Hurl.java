@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.skill.woodcutting;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.feedback.ActionBar;
+import com.camperscrub.skillcraft.feedback.PlayerEffects;
 import com.camperscrub.skillcraft.perk.CooldownKeyActive;
 import com.camperscrub.skillcraft.perk.KeyActiveInfo;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -11,7 +12,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -51,11 +51,9 @@ public final class Hurl extends CooldownKeyActive {
             return false;
         }
         trail(level, from, Vec3.atCenterOf(target));
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THROW,
-                SoundSource.PLAYERS, 1.0f, 0.8f);
+        PlayerEffects.soundAround(player, SoundEvents.TRIDENT_THROW, 1.0f, 0.8f);
         sweep.chopFrom(player, target);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RETURN,
-                SoundSource.PLAYERS, 1.0f, 1.0f);
+        PlayerEffects.soundAround(player, SoundEvents.TRIDENT_RETURN, 1.0f, 1.0f);
         return true;
     }
 

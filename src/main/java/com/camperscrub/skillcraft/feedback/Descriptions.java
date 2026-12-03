@@ -10,9 +10,6 @@ import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
 import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
 import com.camperscrub.skillcraft.tree.SharedNodes;
 
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 
 /**
  * The numbers that go into node, capstone and ability descriptions, read from the config, so a
@@ -21,8 +18,6 @@ import java.util.Locale;
  */
 public final class Descriptions {
 
-    private static final DecimalFormat TWO_DECIMALS =
-            new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private static final Object[] NONE = {};
 
     private Descriptions() {
@@ -149,30 +144,30 @@ public final class Descriptions {
     }
 
     /** Up to two decimal places, no trailing zeros: 0.25 → "0.25", 2.0 → "2". */
-    static String number(double value) {
-        return TWO_DECIMALS.format(value);
+    private static String number(double value) {
+        return Numbers.precise(value);
     }
 
-    static String percent(double fraction) {
-        return number(fraction * 100) + "%";
+    private static String percent(double fraction) {
+        return Numbers.precisePercent(fraction);
     }
 
-    static String seconds(long ticks) {
+    private static String seconds(long ticks) {
         return number(Ticks.toSeconds(ticks));
     }
 
     /** Jackpot's Yield as how many of the drop you get: 200 → "triple". */
-    static String timesYield(double yield) {
+    private static String timesYield(double yield) {
         return timesWord(1 + yield / 100);
     }
 
     /** 2 → "doubled"/"double" style words are awkward to reuse, so: 2 → "2×", 3 → "3×". */
-    static String timesWord(double times) {
+    private static String timesWord(double times) {
         return number(times) + "×";
     }
 
     /** 3 → "third", other numbers as "4th"; for "every third hit". */
-    static String ordinal(int n) {
+    private static String ordinal(int n) {
         return switch (n) {
             case 1 -> "1st";
             case 2 -> "second";

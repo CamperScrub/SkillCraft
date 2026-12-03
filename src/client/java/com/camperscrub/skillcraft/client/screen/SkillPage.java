@@ -24,7 +24,4 @@ final class SkillPage {
         }
     }
 
-    static String formatted(long number) {
-        return String.format("%,d", number);
-    }
 }

@@ -225,7 +225,7 @@ public final class SkillScreen extends Screen {
     private Component respecLabel() {
         return Util.getMillis() < respecArmedUntil
                 ? Component.translatable("skillcraft.screen.respec.confirm").withStyle(ChatFormatting.RED)
-                : Component.translatable("skillcraft.screen.respec", String.format("%,d", TreeRules.respecXpCost()));
+                : Component.translatable("skillcraft.screen.respec", Numbers.grouped(TreeRules.respecXpCost()));
     }
 
     /** Respec needs two clicks within 3 seconds, so it can't happen by accident. */
@@ -310,12 +310,12 @@ public final class SkillScreen extends Screen {
         SkillPage.bar(graphics, x, y + 2, inner, 6, curve.progressToNextLevel(xp), palette);
         y += 12;
         if (level >= curve.maxLevel()) {
-            graphics.text(font, Component.translatable("skillcraft.screen.skills.maxed", SkillPage.formatted(xp)), x, y, GREY);
+            graphics.text(font, Component.translatable("skillcraft.screen.skills.maxed", Numbers.grouped(xp)), x, y, GREY);
         } else {
             long toNext = curve.xpSpanOfLevel(xp) - curve.xpIntoLevel(xp);
             graphics.text(font, Component.translatable("skillcraft.screen.overview.xp",
-                    SkillPage.formatted(curve.xpIntoLevel(xp)), SkillPage.formatted(curve.xpSpanOfLevel(xp)),
-                    SkillPage.formatted(toNext)), x, y, GREY);
+                    Numbers.grouped(curve.xpIntoLevel(xp)), Numbers.grouped(curve.xpSpanOfLevel(xp)),
+                    Numbers.grouped(toNext)), x, y, GREY);
         }
         Optional<Capstone> next = tree.capstones().stream().filter(c -> level < c.level()).findFirst();
         Component milestone = next

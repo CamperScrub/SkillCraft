@@ -74,8 +74,7 @@ public final class AbilityEffects implements AbilityFeedback {
         int light = gold ? MASTERY_LIGHT : SkillPalette.of(ability.skill()).light();
         int fill = gold ? MASTERY_FILL : SkillPalette.of(ability.skill()).fill();
         player.sendOverlayMessage(Component.translatable("skillcraft.ability.activated", ability.name()).withColor(light));
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0f, 1.4f);
+        PlayerEffects.soundAround(player, SoundEvents.BEACON_POWER_SELECT, 1.0f, 1.4f);
         ring(player, fill, 24, 1.0, 1.0, 1.2f);
         if (player.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(),

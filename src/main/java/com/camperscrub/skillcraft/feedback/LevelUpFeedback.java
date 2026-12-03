@@ -8,14 +8,10 @@ import com.camperscrub.skillcraft.xp.XpAward;
 import com.camperscrub.skillcraft.xp.XpListener;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.OptionalInt;
@@ -90,14 +86,10 @@ public final class LevelUpFeedback implements XpListener {
         Component subtitle = mastery
                 ? Component.translatable("skillcraft.mastery.subtitle").withStyle(ChatFormatting.GOLD)
                 : Component.translatable("skillcraft.milestone.subtitle").withStyle(ChatFormatting.GRAY);
-        // Subtitle before title: the title packet is what makes both appear.
-        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
-        player.connection.send(new ClientboundSetTitleTextPacket(title));
+        PlayerEffects.title(player, title, subtitle, 50);
     }
 
     private static void playSound(Player player, SoundEvent sound) {
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                sound, SoundSource.PLAYERS, 0.75f, 1.0f);
+        PlayerEffects.soundAround(player, sound, 0.75f, 1.0f);
     }
 }

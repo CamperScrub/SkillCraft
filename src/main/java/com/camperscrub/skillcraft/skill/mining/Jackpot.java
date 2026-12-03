@@ -2,6 +2,7 @@ package com.camperscrub.skillcraft.skill.mining;
 
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.feedback.ActionBar;
+import com.camperscrub.skillcraft.feedback.PlayerEffects;
 import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -11,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -48,8 +48,7 @@ public final class Jackpot implements YieldSource {
             return 0;
         }
         actionBar.show(player, Component.translatable("skillcraft.mining.jackpot").withStyle(ChatFormatting.GOLD));
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 0.8f);
+        PlayerEffects.soundAround(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 0.8f);
         return yieldAmount();
     }
 }
