@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.client.screen;
 
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.SuperAbilities;
 import com.camperscrub.skillcraft.ability.SuperAbility;
@@ -378,7 +379,7 @@ public final class SkillScreen extends Screen {
         long cooldown = Math.round(AbilityTimings.cooldownSeconds() * TreeAbilityTuning.cooldownMultiplier(
                 ranks.getOrDefault(TreeAbilityTuning.QUICK_RECOVERY, 0), mastered));
         y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.timing", seconds,
-                AbilityTimings.minutesAndSeconds(cooldown)), x + 4, y, width - 4, WHITE);
+                Ticks.minutesAndSeconds(cooldown)), x + 4, y, width - 4, WHITE);
         y = wrapped(graphics, growingEffect(level), x + 4, y, width - 4, WHITE);
         y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.ready_key",
                 Component.keybind("key.skillcraft.ready_ability").withStyle(ChatFormatting.YELLOW)),
@@ -395,7 +396,7 @@ public final class SkillScreen extends Screen {
         Component status = owned
                 ? Component.translatable("skillcraft.screen.overview.active_timing",
                 Component.keybind("key.skillcraft.use_active").withStyle(ChatFormatting.YELLOW),
-                active.cooldownTicks() / AbilityTimings.TICKS_PER_SECOND)
+                Ticks.toSecondsRoundedUp(active.cooldownTicks()))
                 : Component.translatable("skillcraft.screen.overview.active_unowned",
                 tree.node(active.node()).map(TreeNode::minLevel).orElse(0));
         wrapped(graphics, status, x + 4, y, width - 4, owned ? WHITE : DARK_GREY);

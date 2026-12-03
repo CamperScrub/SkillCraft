@@ -1,9 +1,9 @@
 package com.camperscrub.skillcraft.perk;
 
+import com.camperscrub.skillcraft.util.Ticks;
 import java.util.function.ToIntFunction;
 import com.camperscrub.skillcraft.config.SkillCraftConfig;
 import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.skill.Skill;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -19,7 +19,7 @@ import java.util.Optional;
  * @param skill         the skill whose tree it's in
  * @param node          its node id, for its name ({@code tree.skillcraft.<skill>.<node>})
  * @param tools         the tools that use it
- * @param cooldownTicks how long it rests after a use
+ * @param cooldownSeconds how long it rests after a use, read from the config
  */
 public record KeyActiveInfo(Skill skill, String node, TagKey<Item> tools, ToIntFunction<SkillCraftConfig> cooldownSeconds) {
 
@@ -50,6 +50,6 @@ public record KeyActiveInfo(Skill skill, String node, TagKey<Item> tools, ToIntF
 
     /** The cooldown in ticks, from the config. */
     public long cooldownTicks() {
-        return (long) cooldownSeconds.applyAsInt(Config.get()) * AbilityTimings.TICKS_PER_SECOND;
+        return Ticks.ofSeconds(cooldownSeconds.applyAsInt(Config.get()));
     }
 }

@@ -1,6 +1,6 @@
 package com.camperscrub.skillcraft.feedback;
 
-import com.camperscrub.skillcraft.ability.AbilityTimings;
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.config.SkillCraftConfig;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -152,7 +152,7 @@ public final class Descriptions {
     }
 
     static String seconds(long ticks) {
-        return number((double) ticks / AbilityTimings.TICKS_PER_SECOND);
+        return number(Ticks.toSeconds(ticks));
     }
 
     /** Jackpot's Yield as how many of the drop you get: 200 → "triple". */

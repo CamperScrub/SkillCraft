@@ -31,14 +31,6 @@ public final class AbilityService {
         long activatedAt = -1;
     }
 
-    private static long readiedTicks() {
-        return (long) AbilityTimings.readiedSeconds() * AbilityTimings.TICKS_PER_SECOND;
-    }
-
-    private static long cooldownTicks() {
-        return (long) AbilityTimings.cooldownSeconds() * AbilityTimings.TICKS_PER_SECOND;
-    }
-
     private final List<SuperAbility> abilities;
     private final SkillLevels levels;
     private final AbilityStatusListener status;
@@ -70,7 +62,7 @@ public final class AbilityService {
         long now = now(player);
         switch (tracked.timer.phase(now)) {
             case READY -> {
-                tracked.timer.ready(now, readiedTicks());
+                tracked.timer.ready(now, AbilityTimings.readiedTicks());
                 changed(player, ability, tracked, now);
                 feedback.readied(player, ability);
             }
@@ -80,8 +72,7 @@ public final class AbilityService {
                 feedback.lowered(player, ability);
             }
             case COOLDOWN -> {
-                long seconds = Math.ceilDiv(tracked.timer.ticksLeft(now), AbilityTimings.TICKS_PER_SECOND);
-                feedback.onCooldown(player, ability, seconds);
+                feedback.onCooldown(player, ability, tracked.timer.ticksLeft(now));
             }
             case ACTIVE -> {
                 // Already running: nothing to do.
@@ -221,16 +212,12 @@ public final class AbilityService {
         status.onStatus(player, ability, tracked.lastPhase, tracked.timer.ticksLeft(now), active, cooldown);
     }
 
-    private static long activeTicks(int level) {
-        return (long) AbilityTimings.durationSeconds(level) * AbilityTimings.TICKS_PER_SECOND;
-    }
-
     private long tunedActiveTicks(ServerPlayer player, SuperAbility ability, int level) {
-        return activeTicks(level) + tuning.extraActiveTicks(player, ability);
+        return AbilityTimings.durationTicks(level) + tuning.extraActiveTicks(player, ability);
     }
 
     private long tunedCooldownTicks(ServerPlayer player, SuperAbility ability) {
-        return Math.round(cooldownTicks() * tuning.cooldownMultiplier(player, ability));
+        return Math.round(AbilityTimings.baseCooldownTicks() * tuning.cooldownMultiplier(player, ability));
     }
 
     /**

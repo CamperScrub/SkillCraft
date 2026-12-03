@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.feedback;
 
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.ability.AbilityFeedback;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.SuperAbility;
@@ -62,9 +63,9 @@ public final class AbilityEffects implements AbilityFeedback {
     }
 
     @Override
-    public void onCooldown(ServerPlayer player, SuperAbility ability, long secondsLeft) {
+    public void onCooldown(ServerPlayer player, SuperAbility ability, long ticksLeft) {
         message(player, Component.translatable("skillcraft.ability.cooldown", ability.name(),
-                AbilityTimings.minutesAndSeconds(secondsLeft)), ChatFormatting.RED);
+                Ticks.countdown(ticksLeft)), ChatFormatting.RED);
     }
 
     @Override

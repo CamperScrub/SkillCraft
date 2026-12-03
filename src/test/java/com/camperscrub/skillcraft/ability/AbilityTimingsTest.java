@@ -50,12 +50,6 @@ class AbilityTimingsTest {
     }
 
     @Test
-    void formatsMinutesAndSeconds() {
-        assertEquals("3:12", AbilityTimings.minutesAndSeconds(192));
-        assertEquals("0:05", AbilityTimings.minutesAndSeconds(5));
-    }
-
-    @Test
     void improvesEvery50LevelsAfterUnlocking() {
         assertTrue(AbilityTimings.improvedBetween(99, 100));
         assertTrue(AbilityTimings.improvedBetween(990, 1000));

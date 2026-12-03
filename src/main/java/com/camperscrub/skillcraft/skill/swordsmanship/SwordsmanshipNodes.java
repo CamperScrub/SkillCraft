@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
 
 /**
@@ -84,7 +85,7 @@ public final class SwordsmanshipNodes {
 
     /** In ticks (the config has seconds). */
     public static long riposteWindowTicks() {
-        return Config.get().swordsmanship.riposteWindowSeconds * 20L;
+        return Ticks.ofSeconds(Config.get().swordsmanship.riposteWindowSeconds);
     }
 
     public static double lungeDamage() {

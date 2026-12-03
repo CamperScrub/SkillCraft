@@ -16,11 +16,6 @@ import java.util.Map;
  */
 public final class AbilityMirror {
 
-    /** The cooldown everyone has before skill tree nodes shorten it: 4 minutes. */
-    public static long baseCooldownTicks() {
-        return (long) AbilityTimings.cooldownSeconds() * AbilityTimings.TICKS_PER_SECOND;
-    }
-
     private record Entry(AbilityPhase phase, long endsAt, long activeTicks, long cooldownTicks) {
     }
 
@@ -29,7 +24,7 @@ public final class AbilityMirror {
 
         /** A status with the base cooldown. */
         public Status(AbilityPhase phase, long ticksLeft, long activeTicks) {
-            this(phase, ticksLeft, activeTicks, baseCooldownTicks());
+            this(phase, ticksLeft, activeTicks, AbilityTimings.baseCooldownTicks());
         }
     }
 
@@ -43,7 +38,7 @@ public final class AbilityMirror {
 
     /** {@link #update(String, AbilityPhase, long, long, long, long)} with the base cooldown. */
     public void update(String abilityId, AbilityPhase phase, long now, long ticksLeft, long activeTicks) {
-        update(abilityId, phase, now, ticksLeft, activeTicks, baseCooldownTicks());
+        update(abilityId, phase, now, ticksLeft, activeTicks, AbilityTimings.baseCooldownTicks());
     }
 
     /** True if the ability is active at tick {@code now}; false if there's no status for it yet. */

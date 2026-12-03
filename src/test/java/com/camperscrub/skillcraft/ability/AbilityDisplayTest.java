@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AbilityDisplayTest {
 
     private static final float DELTA = 1e-6f;
-    private static final long COOLDOWN = (long) AbilityTimings.cooldownSeconds() * AbilityTimings.TICKS_PER_SECOND;
+    private static final long COOLDOWN = AbilityTimings.baseCooldownTicks();
 
     private static AbilityMirror.Status status(AbilityPhase phase, long ticksLeft) {
         return new AbilityMirror.Status(phase, ticksLeft, 280); // a 14-second ability

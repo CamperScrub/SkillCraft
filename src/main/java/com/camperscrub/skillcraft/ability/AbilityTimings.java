@@ -1,6 +1,9 @@
 package com.camperscrub.skillcraft.ability;
 
 import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.skill.LevelSteps;
+import com.camperscrub.skillcraft.util.Ticks;
+
 /**
  * Numbers shared by every super ability. Pure logic: no Minecraft classes.
  *
@@ -10,7 +13,11 @@ import com.camperscrub.skillcraft.config.Config;
 public final class AbilityTimings {
 
     public static final int UNLOCK_LEVEL = 50;
-    public static final int TICKS_PER_SECOND = 20;
+    /** Unlocks at 50 and steps up every 50 levels after that. */
+    private static final LevelSteps STEPS = new LevelSteps(UNLOCK_LEVEL, 50);
+
+    private AbilityTimings() {
+    }
 
     public static int readiedSeconds() {
         return Config.get().abilities.readiedSeconds;
@@ -20,7 +27,14 @@ public final class AbilityTimings {
         return Config.get().abilities.cooldownSeconds;
     }
 
-    private AbilityTimings() {
+    /** How long a readied ability waits for the first block or hit, in ticks. */
+    public static long readiedTicks() {
+        return Ticks.ofSeconds(readiedSeconds());
+    }
+
+    /** The cooldown everyone has before skill tree nodes shorten it, in ticks. */
+    public static long baseCooldownTicks() {
+        return Ticks.ofSeconds(cooldownSeconds());
     }
 
     /**
@@ -28,10 +42,12 @@ public final class AbilityTimings {
      * levels past 50. So 50 and 99 → 5, 100 → 6, 500 → 14, 1000 → 24.
      */
     public static int durationSeconds(int level) {
-        if (level < UNLOCK_LEVEL) {
-            return 0;
-        }
-        return 4 + (level / 50);
+        return STEPS.valueAt(level, 5, 1);
+    }
+
+    /** {@link #durationSeconds} in ticks. */
+    public static long durationTicks(int level) {
+        return Ticks.ofSeconds(durationSeconds(level));
     }
 
     /**
@@ -40,24 +56,16 @@ public final class AbilityTimings {
      * +5 at level 50, +50 at 500 and +100 at 1000.
      */
     public static int steps(int level) {
-        if (level < UNLOCK_LEVEL) {
-            return 0;
-        }
-        return level / 50;
+        return STEPS.valueAt(level, 1, 1);
     }
 
     /** True if a level-up from {@code oldLevel} to {@code newLevel} crosses level 50. */
     public static boolean unlockedBetween(int oldLevel, int newLevel) {
-        return oldLevel < UNLOCK_LEVEL && newLevel >= UNLOCK_LEVEL;
-    }
-
-    /** "3:12" for 192 seconds. */
-    public static String minutesAndSeconds(long seconds) {
-        return "%d:%02d".formatted(seconds / 60, seconds % 60);
+        return STEPS.unlockedBetween(oldLevel, newLevel);
     }
 
     /** True if a level-up from {@code oldLevel} to {@code newLevel} stepped the growing effect up after it was already unlocked. */
     public static boolean improvedBetween(int oldLevel, int newLevel) {
-        return oldLevel >= UNLOCK_LEVEL && steps(newLevel) > steps(oldLevel);
+        return STEPS.improvedBetween(oldLevel, newLevel, AbilityTimings::steps);
     }
-}
+}

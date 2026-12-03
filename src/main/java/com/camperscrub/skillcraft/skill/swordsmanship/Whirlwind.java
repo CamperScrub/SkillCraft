@@ -1,7 +1,7 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.perk.Cooldowns;
 import com.camperscrub.skillcraft.perk.KeyActive;
@@ -87,9 +87,8 @@ public final class Whirlwind implements KeyActive {
         long left = cooldowns.ticksLeft(player.getUUID(), now);
         if (left > 0) {
             Component name = Component.translatable(SkillTrees.SWORDSMANSHIP.translationKey(SwordsmanshipNodes.WHIRLWIND));
-            long seconds = Math.ceilDiv(left, AbilityTimings.TICKS_PER_SECOND);
             actionBar.show(player, Component.translatable("skillcraft.ability.cooldown", name,
-                    AbilityTimings.minutesAndSeconds(seconds)).withStyle(ChatFormatting.RED));
+                    Ticks.countdown(left)).withStyle(ChatFormatting.RED));
             return;
         }
         ServerLevel level = player.level();

@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.client.hud;
 
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.client.ClientClock;
 import com.camperscrub.skillcraft.ability.AbilityDisplay;
 import com.camperscrub.skillcraft.ability.AbilityMirror;
@@ -173,8 +174,7 @@ public final class AbilityHud implements HudElement {
         MutableComponent line = Component.translatable(SkillTrees.of(info.skill()).translationKey(info.node()))
                 .withColor(cooling ? GREY : WHITE);
         if (cooling) {
-            long seconds = Math.ceilDiv(ticksLeft, AbilityTimings.TICKS_PER_SECOND);
-            line.append(Component.literal(" " + AbilityTimings.minutesAndSeconds(seconds)).withColor(PALE));
+            line.append(Component.literal(" " + Ticks.countdown(ticksLeft)).withColor(PALE));
         }
         graphics.text(font, line, x, top + 2, HudBar.argb(WHITE, 255), true);
 

@@ -1,7 +1,7 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.perk.Cooldowns;
@@ -89,9 +89,8 @@ public final class Hurl implements KeyActive {
         long left = cooldowns.ticksLeft(player.getUUID(), now);
         if (left > 0) {
             Component name = Component.translatable(SkillTrees.WOODCUTTING.translationKey(WoodcuttingNodes.HURL));
-            long seconds = Math.ceilDiv(left, AbilityTimings.TICKS_PER_SECOND);
             actionBar.show(player, Component.translatable("skillcraft.ability.cooldown", name,
-                    AbilityTimings.minutesAndSeconds(seconds)).withStyle(ChatFormatting.RED));
+                    Ticks.countdown(left)).withStyle(ChatFormatting.RED));
             return;
         }
         ServerLevel level = player.level();

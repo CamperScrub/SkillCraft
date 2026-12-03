@@ -16,8 +16,8 @@ public interface AbilityFeedback {
     /** Lowered with the key, or the readied window ran out. */
     void lowered(ServerPlayer player, SuperAbility ability);
 
-    /** Tried to ready it while on cooldown. */
-    void onCooldown(ServerPlayer player, SuperAbility ability, long secondsLeft);
+    /** Tried to ready it while on cooldown, with {@code ticksLeft} to go. */
+    void onCooldown(ServerPlayer player, SuperAbility ability, long ticksLeft);
 
     void activated(ServerPlayer player, SuperAbility ability);
 

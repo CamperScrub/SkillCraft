@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.ability;
 
+import com.camperscrub.skillcraft.util.Ticks;
 /**
  * What the ability HUD shows for a {@link AbilityMirror.Status}: how full its bar is and the time
  * text. Pure logic: no Minecraft classes.
@@ -23,10 +24,9 @@ public final class AbilityDisplay {
 
     /** "14s" while active, "3:12" on cooldown, nothing otherwise. Seconds round up, so it never shows 0s early. */
     public static String timeLeft(AbilityMirror.Status status) {
-        long seconds = Math.ceilDiv(status.ticksLeft(), AbilityTimings.TICKS_PER_SECOND);
         return switch (status.phase()) {
-            case ACTIVE -> seconds + "s";
-            case COOLDOWN -> AbilityTimings.minutesAndSeconds(seconds);
+            case ACTIVE -> Ticks.toSecondsRoundedUp(status.ticksLeft()) + "s";
+            case COOLDOWN -> Ticks.countdown(status.ticksLeft());
             default -> "";
         };
     }

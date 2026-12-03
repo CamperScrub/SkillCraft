@@ -1,7 +1,7 @@
 package com.camperscrub.skillcraft.perk;
 
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.AbilityTuning;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -51,8 +51,7 @@ public final class TreeAbilityTuning implements AbilityTuning {
         if (extended == null) {
             return 0;
         }
-        return (long) trees.rank(player, ability.skill(), extended) * extraSecondsPerRank()
-                * AbilityTimings.TICKS_PER_SECOND;
+        return Ticks.ofSeconds((long) trees.rank(player, ability.skill(), extended) * extraSecondsPerRank());
     }
 
     @Override
