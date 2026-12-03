@@ -2,8 +2,11 @@ package com.camperscrub.skillcraft.proc;
 
 import java.util.UUID;
 
-/** Plain random: every roll is independent. Used for frequent, low-value procs. */
-public final class PlainProcRoller implements ProcRoller {
+/**
+ * Plain random: every roll is independent. A test double for comparing against the pseudo-random
+ * roller; the mod itself always rolls pseudo-randomly.
+ */
+final class PlainProcRoller implements ProcRoller {
 
     private final ChanceSource source;
 

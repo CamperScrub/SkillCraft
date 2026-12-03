@@ -1,6 +1,5 @@
 package com.camperscrub.skillcraft.ability;
 
-import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;

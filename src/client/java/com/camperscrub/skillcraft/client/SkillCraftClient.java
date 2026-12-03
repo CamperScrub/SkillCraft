@@ -22,8 +22,6 @@ import com.camperscrub.skillcraft.network.VeinMinerKeyPayload;
 import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.tree.TreeRules;
-import com.camperscrub.skillcraft.xp.LinearTailSettings;
-import com.camperscrub.skillcraft.xp.LinearTailXpCurve;
 import com.camperscrub.skillcraft.xp.XpChangeTracker;
 import com.camperscrub.skillcraft.xp.XpCurve;
 import com.mojang.blaze3d.platform.InputConstants;

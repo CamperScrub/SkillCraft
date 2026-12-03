@@ -2,7 +2,6 @@ package com.camperscrub.skillcraft.event;
 
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.feedback.TreeMessages;
-import com.camperscrub.skillcraft.network.BuyNodePayload;
 import com.camperscrub.skillcraft.network.BuyNodesPayload;
 import com.camperscrub.skillcraft.network.RespecPayload;
 import com.camperscrub.skillcraft.network.TogglePerkPayload;
@@ -29,13 +28,10 @@ public final class TreeEventHandler {
 
     public void register() {
         // Registered here, in common code, so both sides know them.
-        PayloadTypeRegistry.serverboundPlay().register(BuyNodePayload.TYPE, BuyNodePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(RespecPayload.TYPE, RespecPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(TogglePerkPayload.TYPE, TogglePerkPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(BuyNodesPayload.TYPE, BuyNodesPayload.CODEC);
         // Fabric runs play payload handlers on the server thread. An unknown skill id is ignored.
-        ServerPlayNetworking.registerGlobalReceiver(BuyNodePayload.TYPE, (payload, context) ->
-                Skill.byId(payload.skillId()).ifPresent(skill -> buy(context.player(), skill, payload.nodeId())));
         ServerPlayNetworking.registerGlobalReceiver(RespecPayload.TYPE, (payload, context) ->
                 Skill.byId(payload.skillId()).ifPresent(skill -> respec(context.player(), skill)));
         ServerPlayNetworking.registerGlobalReceiver(BuyNodesPayload.TYPE, (payload, context) ->
@@ -57,10 +53,6 @@ public final class TreeEventHandler {
 
     private void toggle(ServerPlayer player, Skill skill, String nodeId) {
         actionBar.show(player, TreeMessages.toggle(skill, nodeId, trees.toggle(player, skill, nodeId)));
-    }
-
-    private void buy(ServerPlayer player, Skill skill, String nodeId) {
-        showProblem(player, skill, nodeId, trees.buy(player, skill, nodeId));
     }
 
     /**

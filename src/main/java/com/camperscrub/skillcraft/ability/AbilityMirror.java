@@ -1,6 +1,5 @@
 package com.camperscrub.skillcraft.ability;
 
-import com.camperscrub.skillcraft.config.Config;
 
 import java.util.HashMap;
 import java.util.Map;
