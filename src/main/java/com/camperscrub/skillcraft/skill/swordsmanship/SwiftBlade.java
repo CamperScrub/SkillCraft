@@ -1,7 +1,6 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
 import com.camperscrub.skillcraft.SkillCraft;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.resources.Identifier;
@@ -42,7 +41,7 @@ public final class SwiftBlade {
                 continue;
             }
             int rank = player.getMainHandItem().is(ItemTags.SWORDS)
-                    ? trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.SWIFT_BLADE) : 0;
+                    ? trees.rank(player, SwordsmanshipNodes.SWIFT_BLADE) : 0;
             double bonus = rank * SwordsmanshipNodes.swiftBladeSpeed();
             AttributeModifier current = speed.getModifier(ID);
             if (bonus == 0) {

@@ -1,7 +1,6 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
 import com.camperscrub.skillcraft.event.DamageAfterArmorCallback;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -55,16 +54,16 @@ public final class DuelistPerks {
             float health = target.getHealth();
             float max = target.getMaxHealth();
             double multiplier = 1;
-            int executioner = trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.EXECUTIONER);
+            int executioner = trees.rank(player, SwordsmanshipNodes.EXECUTIONER);
             if (executioner > 0 && health < max * SwordsmanshipNodes.executionerHealth()) {
                 multiplier += executioner * SwordsmanshipNodes.executionerDamage();
             }
-            if (trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.RIPOSTE) > 0
+            if (trees.rank(player, SwordsmanshipNodes.RIPOSTE) > 0
                     && hitMeRecently(player, target, now)) {
                 multiplier += SwordsmanshipNodes.riposteDamage();
             }
             float result = damage * (float) multiplier;
-            if (trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.LUNGE) > 0
+            if (trees.rank(player, SwordsmanshipNodes.LUNGE) > 0
                     && health > max * SwordsmanshipNodes.lungeHealth()) {
                 result += (float) SwordsmanshipNodes.lungeDamage();
             }

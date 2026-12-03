@@ -1,38 +1,43 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
-import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.skill.NodeRef;
+import com.camperscrub.skillcraft.skill.SharedNodes;
+import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.util.Ticks;
 
 /**
- * The ids of Swordsmanship's tree nodes and capstones (see {@code SkillTrees.SWORDSMANSHIP}), and
+ * Swordsmanship's tree nodes and capstones (see {@code SkillTrees.SWORDSMANSHIP}), and
  * the numbers the simpler ones use. The bigger perks keep their numbers in their own class.
  */
 public final class SwordsmanshipNodes {
 
-    // Milestone track
-    public static final String CRIPPLING_CUTS = "crippling_cuts";
-    public static final String BLADE_DANCER = "blade_dancer";
-    public static final String EXSANGUINATE = "exsanguinate";
+    // Milestone track (Mastery, at level 1000, is the same in every tree)
+    public static final NodeRef CRIPPLING_CUTS = node("crippling_cuts");
+    public static final NodeRef BLADE_DANCER = node("blade_dancer");
+    public static final NodeRef EXSANGUINATE = node("exsanguinate");
+    public static final NodeRef MASTERY = SharedNodes.mastery(Skill.SWORDSMANSHIP);
 
     // Bleeder
-    public static final String DEEP_CUTS = "deep_cuts";
-    public static final String OPEN_WOUNDS = "open_wounds";
-    public static final String LINGERING_WOUNDS = "lingering_wounds";
-    public static final String THIN_BLOOD = "thin_blood";
+    public static final NodeRef DEEP_CUTS = node("deep_cuts");
+    public static final NodeRef OPEN_WOUNDS = node("open_wounds");
+    public static final NodeRef LINGERING_WOUNDS = node("lingering_wounds");
+    public static final NodeRef THIN_BLOOD = node("thin_blood");
 
     // Duelist
-    public static final String HARDENED_BLADES = "hardened_blades";
-    public static final String KEEN_EDGE = "keen_edge";
-    public static final String SWIFT_BLADE = "swift_blade";
-    public static final String EXECUTIONER = "executioner";
-    public static final String RIPOSTE = "riposte";
-    public static final String LUNGE = "lunge";
+    public static final NodeRef HARDENED_BLADES = node("hardened_blades");
+    public static final NodeRef KEEN_EDGE = node("keen_edge");
+    public static final NodeRef SWIFT_BLADE = node("swift_blade");
+    public static final NodeRef EXECUTIONER = node("executioner");
+    public static final NodeRef RIPOSTE = node("riposte");
+    public static final NodeRef LUNGE = node("lunge");
 
     // Serrated
-    public static final String EXTENDED_STRIKES = "extended_strikes";
-    public static final String WIDE_SPREAD = "wide_spread";
-    public static final String BLOODRUSH = "bloodrush";
-    public static final String WHIRLWIND = "whirlwind";
+    public static final NodeRef EXTENDED_STRIKES = node("extended_strikes");
+    public static final NodeRef QUICK_RECOVERY = SharedNodes.quickRecovery(Skill.SWORDSMANSHIP);
+    public static final NodeRef WIDE_SPREAD = node("wide_spread");
+    public static final NodeRef BLOODRUSH = node("bloodrush");
+    public static final NodeRef WHIRLWIND = node("whirlwind");
 
     // Numbers from config/skillcraft.json, read fresh each time so /skillcraft reload applies.
 
@@ -114,6 +119,10 @@ public final class SwordsmanshipNodes {
     }
 
     private SwordsmanshipNodes() {
+    }
+
+    private static NodeRef node(String id) {
+        return new NodeRef(Skill.SWORDSMANSHIP, id);
     }
 
     /** How long a bleed lasts with or without Lingering Wounds. Pure logic. */

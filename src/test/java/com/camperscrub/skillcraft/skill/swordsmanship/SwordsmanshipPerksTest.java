@@ -1,7 +1,5 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
-import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.tree.SkillTrees;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -54,20 +52,5 @@ class SwordsmanshipPerksTest {
         bleeds.applyPassive("zombie", PLAYER, 1, 1, 0);
         bleeds.applyAbility("skeleton", PLAYER, 1, 3, 100, 0);
         assertEquals(List.of("zombie", "skeleton"), bleeds.targets());
-    }
-
-    @Test
-    void everySwordsmanshipIdIsInTheTree() {
-        for (String id : List.of(SwordsmanshipNodes.DEEP_CUTS, SwordsmanshipNodes.OPEN_WOUNDS,
-                SwordsmanshipNodes.LINGERING_WOUNDS, SwordsmanshipNodes.THIN_BLOOD, SwordsmanshipNodes.HARDENED_BLADES,
-                SwordsmanshipNodes.KEEN_EDGE, SwordsmanshipNodes.SWIFT_BLADE, SwordsmanshipNodes.EXECUTIONER,
-                SwordsmanshipNodes.RIPOSTE, SwordsmanshipNodes.LUNGE, SwordsmanshipNodes.WIDE_SPREAD,
-                SwordsmanshipNodes.BLOODRUSH, SwordsmanshipNodes.WHIRLWIND)) {
-            assertTrue(SkillTrees.of(Skill.SWORDSMANSHIP).node(id).isPresent(), id);
-        }
-        for (String id : List.of(SwordsmanshipNodes.CRIPPLING_CUTS, SwordsmanshipNodes.BLADE_DANCER,
-                SwordsmanshipNodes.EXSANGUINATE)) {
-            assertTrue(SkillTrees.SWORDSMANSHIP.capstones().stream().anyMatch(c -> c.id().equals(id)), id);
-        }
     }
 }

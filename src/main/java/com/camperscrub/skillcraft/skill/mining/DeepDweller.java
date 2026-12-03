@@ -1,9 +1,8 @@
 package com.camperscrub.skillcraft.skill.mining;
 
-import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
-import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
@@ -48,7 +47,7 @@ public final class DeepDweller {
         }
         boolean resync = tick % RESYNC_TICKS == 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.getY() < belowY() && trees.rank(player, Skill.MINING, MiningNodes.DEEP_DWELLER) > 0) {
+            if (player.getY() < belowY() && trees.rank(player, MiningNodes.DEEP_DWELLER) > 0) {
                 abilities.shortenCooldown(player, superBreaker, 1, resync);
             }
         }

@@ -1,6 +1,5 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
@@ -48,7 +47,7 @@ public final class PathMaker {
                 || player.isSpectator() || player.isShiftKeyDown() || !held.is(ItemTags.SHOVELS)
                 || hit.getDirection() == Direction.DOWN
                 || !canFlatten(level, hit.getBlockPos())
-                || trees.rank(serverPlayer, Skill.EXCAVATION, ExcavationNodes.PATH_MAKER) == 0) {
+                || trees.rank(serverPlayer, ExcavationNodes.PATH_MAKER) == 0) {
             return InteractionResult.PASS;
         }
         BlockPos centre = hit.getBlockPos();

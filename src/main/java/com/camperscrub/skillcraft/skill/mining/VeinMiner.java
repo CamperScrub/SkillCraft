@@ -4,7 +4,6 @@ import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.ConnectedBlocks;
 import com.camperscrub.skillcraft.perk.ChainBreaker;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -57,7 +56,7 @@ public final class VeinMiner {
                 || !state.is(MiningTags.MINING_YIELD)
                 // The mark is still there: PlacedBlockCleanup forgets it at the end of the tick.
                 || placedBlocks.isPlaced(level, pos)
-                || !trees.hasCapstone(serverPlayer, Skill.MINING, MiningNodes.VEIN_MINER)) {
+                || !trees.hasCapstone(serverPlayer, MiningNodes.VEIN_MINER)) {
             return;
         }
         Block ore = state.getBlock();

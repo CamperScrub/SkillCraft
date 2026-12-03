@@ -5,7 +5,6 @@ import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.feedback.PlayerEffects;
 import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.yield.YieldSource;
 import net.minecraft.ChatFormatting;
@@ -43,7 +42,7 @@ public final class Jackpot implements YieldSource {
 
     @Override
     public double yieldFor(ServerPlayer player, BlockState state) {
-        if (!state.is(MiningTags.MINING_YIELD) || !trees.hasCapstone(player, Skill.MINING, MiningNodes.JACKPOT)
+        if (!state.is(MiningTags.MINING_YIELD) || !trees.hasCapstone(player, MiningNodes.JACKPOT)
                 || !procs.roll(player.getUUID(), KEY, chance())) {
             return 0;
         }

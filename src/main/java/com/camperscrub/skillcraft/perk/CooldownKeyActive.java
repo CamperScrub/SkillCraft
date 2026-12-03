@@ -1,7 +1,6 @@
 package com.camperscrub.skillcraft.perk;
 
 import com.camperscrub.skillcraft.feedback.ActionBar;
-import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.util.Ticks;
 import net.minecraft.ChatFormatting;
@@ -43,7 +42,7 @@ public abstract class CooldownKeyActive implements KeyActive {
 
     @Override
     public boolean usableWith(ServerPlayer player, ItemStack held) {
-        return held.is(info.tools()) && trees.rank(player, info.skill(), info.node()) > 0;
+        return held.is(info.tools()) && trees.rank(player, info.node()) > 0;
     }
 
     @Override
@@ -82,6 +81,6 @@ public abstract class CooldownKeyActive implements KeyActive {
 
     /** The node's display name, such as "Detonate". */
     protected final Component name() {
-        return Component.translatable(SkillTrees.of(info.skill()).translationKey(info.node()));
+        return Component.translatable(info.node().translationKey());
     }
 }

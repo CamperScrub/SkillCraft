@@ -3,7 +3,6 @@ package com.camperscrub.skillcraft.skill.mining;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
 import com.camperscrub.skillcraft.drops.RecipeResults;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +41,7 @@ public final class SmeltersTouch {
 
     private void onDrops(NaturalBreak broken, LootContext context, List<ItemStack> drops) {
         if (!broken.state().is(MiningTags.MINING_YIELD)
-                || trees.rank(broken.player(), Skill.MINING, MiningNodes.SMELTERS_TOUCH) == 0) {
+                || trees.rank(broken.player(), MiningNodes.SMELTERS_TOUCH) == 0) {
             return;
         }
         ServerLevel level = context.getLevel();

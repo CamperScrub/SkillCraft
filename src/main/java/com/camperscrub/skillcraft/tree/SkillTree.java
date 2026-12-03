@@ -1,6 +1,6 @@
 package com.camperscrub.skillcraft.tree;
 
-import com.camperscrub.skillcraft.SkillCraft;
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.Skill;
 
 import java.util.ArrayList;
@@ -45,6 +45,11 @@ public final class SkillTree {
         return Optional.ofNullable(nodes.get(id));
     }
 
+    /** The node or capstone {@code id} of this tree as a {@link NodeRef}, whether or not it exists. */
+    public NodeRef ref(String id) {
+        return new NodeRef(skill, id);
+    }
+
     /** The milestone track, lowest level first. */
     public List<Capstone> capstones() {
         return capstones;
@@ -70,12 +75,12 @@ public final class SkillTree {
 
     /** For example "tree.skillcraft.mining.rich_veins": a node's or capstone's display name. */
     public String translationKey(String id) {
-        return "tree." + SkillCraft.MOD_ID + "." + skill.id() + "." + id;
+        return ref(id).translationKey();
     }
 
     /** For example "tree.skillcraft.mining.rich_veins.desc": what a node or capstone does. */
     public String descriptionKey(String id) {
-        return translationKey(id) + ".desc";
+        return ref(id).descriptionKey();
     }
 
     /** For example "tree.skillcraft.mining.branch.prospector": a branch's column heading. */
@@ -85,7 +90,9 @@ public final class SkillTree {
 
     /**
      * Builds a tree branch by branch. Each node's parent is the node added just before it in the
-     * same branch, so a branch reads top down like the design doc.
+     * same branch, so a branch reads top down like the design doc. Nodes are given as
+     * {@link NodeRef}s, and one from another skill's tree is refused, so a tree can't be wired to
+     * the wrong skill's node by mistake.
      */
     public static final class Builder {
 
@@ -100,13 +107,13 @@ public final class SkillTree {
         }
 
         /** The four capstones, unlocked in this order at the milestones 250, 500, 750 and 1000. */
-        public Builder capstones(String... ids) {
+        public Builder capstones(NodeRef... refs) {
             List<Integer> milestones = SkillPointRules.MILESTONES;
-            if (ids.length != milestones.size()) {
-                throw new IllegalArgumentException("Need one capstone per milestone, got " + ids.length);
+            if (refs.length != milestones.size()) {
+                throw new IllegalArgumentException("Need one capstone per milestone, got " + refs.length);
             }
-            for (int i = 0; i < ids.length; i++) {
-                capstones.add(new Capstone(ids[i], milestones.get(i)));
+            for (int i = 0; i < refs.length; i++) {
+                capstones.add(new Capstone(id(refs[i]), milestones.get(i)));
             }
             return this;
         }
@@ -118,16 +125,17 @@ public final class SkillTree {
             return this;
         }
 
-        public Builder node(String id, int minLevel, int maxRank, int costPerRank) {
-            return node(id, minLevel, maxRank, costPerRank, false);
+        public Builder node(NodeRef ref, int minLevel, int maxRank, int costPerRank) {
+            return node(ref, minLevel, maxRank, costPerRank, false);
         }
 
         /** A node the player can switch off and on again once bought, such as Sawmill. */
-        public Builder switchable(String id, int minLevel, int maxRank, int costPerRank) {
-            return node(id, minLevel, maxRank, costPerRank, true);
+        public Builder switchable(NodeRef ref, int minLevel, int maxRank, int costPerRank) {
+            return node(ref, minLevel, maxRank, costPerRank, true);
         }
 
-        private Builder node(String id, int minLevel, int maxRank, int costPerRank, boolean switchable) {
+        private Builder node(NodeRef ref, int minLevel, int maxRank, int costPerRank, boolean switchable) {
+            String id = id(ref);
             add(new TreeNode(id, branch(), minLevel, maxRank, costPerRank,
                     Optional.ofNullable(previous), Optional.empty(), switchable));
             previous = id;
@@ -135,11 +143,13 @@ public final class SkillTree {
         }
 
         /** An either/or pair in one slot: same parent, same gate and cost, and each locks the other. */
-        public Builder choice(String first, String second, int minLevel, int maxRank, int costPerRank) {
+        public Builder choice(NodeRef first, NodeRef second, int minLevel, int maxRank, int costPerRank) {
+            String firstId = id(first);
+            String secondId = id(second);
             Optional<String> parent = Optional.ofNullable(previous);
-            add(new TreeNode(first, branch(), minLevel, maxRank, costPerRank, parent, Optional.of(second), false));
-            add(new TreeNode(second, branch(), minLevel, maxRank, costPerRank, parent, Optional.of(first), false));
-            previous = first; // a node below a choice needs either side (see TreeRules)
+            add(new TreeNode(firstId, branch(), minLevel, maxRank, costPerRank, parent, Optional.of(secondId), false));
+            add(new TreeNode(secondId, branch(), minLevel, maxRank, costPerRank, parent, Optional.of(firstId), false));
+            previous = firstId; // a node below a choice needs either side (see TreeRules)
             return this;
         }
 
@@ -154,6 +164,15 @@ public final class SkillTree {
             }
             return new SkillTree(skill, Collections.unmodifiableMap(new LinkedHashMap<>(nodes)),
                     List.copyOf(capstones));
+        }
+
+        /** The node's id in this tree, refusing a node from another skill's tree. */
+        private String id(NodeRef ref) {
+            if (ref.skill() != skill) {
+                throw new IllegalArgumentException(ref + " belongs to the " + ref.skill().id() + " tree, not "
+                        + skill.id());
+            }
+            return ref.id();
         }
 
         private String branch() {

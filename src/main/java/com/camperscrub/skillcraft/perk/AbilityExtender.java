@@ -1,9 +1,9 @@
 package com.camperscrub.skillcraft.perk;
 
-import java.util.function.LongSupplier;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.LongSupplier;
 
 /**
  * A tree node that makes a super ability last longer the more it's used: each natural block in
@@ -35,19 +36,19 @@ public final class AbilityExtender {
     private final AbilityService abilities;
     private final SuperAbility ability;
     private final TreeService trees;
-    private final String node;
+    private final NodeRef node;
     private final TagKey<Block> blocks;
     private final LongSupplier ticksPerBlock;
     private final LongSupplier maxTicks;
     private final PlacedBlockTracker placedBlocks;
     private final Map<UUID, Extension> extensions = new HashMap<>(); // server thread only
 
-    public AbilityExtender(AbilityService abilities, SuperAbility ability, TreeService trees, String node,
+    public AbilityExtender(AbilityService abilities, SuperAbility ability, TreeService trees, NodeRef node,
                            TagKey<Block> blocks, LongSupplier ticksPerBlock, LongSupplier maxTicks, PlacedBlockTracker placedBlocks) {
         this.abilities = abilities;
         this.ability = ability;
         this.trees = trees;
-        this.node = node;
+        this.node = node.requireIn(ability.skill());
         this.blocks = blocks;
         this.ticksPerBlock = ticksPerBlock;
         this.maxTicks = maxTicks;
@@ -55,7 +56,7 @@ public final class AbilityExtender {
     }
 
     /** A version for perks that count something other than blocks: call {@link #extend} yourself. */
-    public AbilityExtender(AbilityService abilities, SuperAbility ability, TreeService trees, String node,
+    public AbilityExtender(AbilityService abilities, SuperAbility ability, TreeService trees, NodeRef node,
                            LongSupplier ticksPerUse, LongSupplier maxTicks) {
         this(abilities, ability, trees, node, null, ticksPerUse, maxTicks, null);
     }
@@ -75,7 +76,7 @@ public final class AbilityExtender {
 
     /** One more use (a block, a hit): extends the ability if it's running and the player owns the node. */
     public void extend(ServerPlayer serverPlayer) {
-        if (trees.rank(serverPlayer, ability.skill(), node) == 0) {
+        if (trees.rank(serverPlayer, node) == 0) {
             return;
         }
         long activatedAt = abilities.activeSince(serverPlayer, ability);

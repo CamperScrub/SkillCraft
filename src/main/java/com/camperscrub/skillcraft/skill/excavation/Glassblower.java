@@ -3,7 +3,6 @@ package com.camperscrub.skillcraft.skill.excavation;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
 import com.camperscrub.skillcraft.drops.RecipeResults;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +35,7 @@ public final class Glassblower {
 
     private void onDrops(NaturalBreak broken, LootContext context, List<ItemStack> drops) {
         if (broken.state().is(BlockTags.SAND)
-                && trees.isOn(broken.player(), Skill.EXCAVATION, ExcavationNodes.GLASSBLOWER)) {
+                && trees.isOn(broken.player(), ExcavationNodes.GLASSBLOWER)) {
             smelting.convert(context.getLevel(), drops, drop -> true);
         }
     }

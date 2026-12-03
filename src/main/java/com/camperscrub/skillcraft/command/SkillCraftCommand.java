@@ -1,10 +1,11 @@
 package com.camperscrub.skillcraft.command;
 
-import com.camperscrub.skillcraft.config.ConfigSync;
 import com.camperscrub.skillcraft.SkillCraft;
+import com.camperscrub.skillcraft.config.ConfigSync;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.feedback.SkillStyle;
 import com.camperscrub.skillcraft.feedback.TreeMessages;
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.Capstone;
@@ -133,7 +134,7 @@ public final class SkillCraftCommand {
 
         context.getSource().sendSuccess(() -> SkillStyle.name(skill).append(" tree"), false);
         for (TreeNode node : tree.nodes()) {
-            int rank = trees.rank(player, skill, node.id());
+            int rank = trees.rank(player, tree.ref(node.id()));
             String line = "  %s · %s %d/%d (level %d, %d × %d)".formatted(node.branch(), node.id(), rank,
                     node.maxRank(), node.minLevel(), node.maxRank(), node.costPerRank());
             ChatFormatting colour = rank == node.maxRank() ? ChatFormatting.GREEN
@@ -156,20 +157,18 @@ public final class SkillCraftCommand {
 
     private int buyNode(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        Skill skill = skillArgument(context);
-        String nodeId = StringArgumentType.getString(context, "node");
+        NodeRef node = nodeArgument(context);
 
-        BuyResult result = trees.buy(player, skill, nodeId);
-        return reply(context, result.ok(), TreeMessages.buy(trees, player, skill, nodeId, result));
+        BuyResult result = trees.buy(player, node);
+        return reply(context, result.ok(), TreeMessages.buy(trees, player, node, result));
     }
 
     private int toggleNode(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        Skill skill = skillArgument(context);
-        String nodeId = StringArgumentType.getString(context, "node");
+        NodeRef node = nodeArgument(context);
 
-        Optional<Boolean> on = trees.toggle(player, skill, nodeId);
-        return reply(context, on.isPresent(), TreeMessages.toggle(skill, nodeId, on));
+        Optional<Boolean> on = trees.toggle(player, node);
+        return reply(context, on.isPresent(), TreeMessages.toggle(node, on));
     }
 
     private int respec(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -209,6 +208,11 @@ public final class SkillCraftCommand {
     private static Skill skillArgument(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         String id = StringArgumentType.getString(context, "skill");
         return Skill.byId(id).orElseThrow(() -> UNKNOWN_SKILL.create(id));
+    }
+
+    /** The "skill" and "node" arguments together. The node may not exist: buying it says so. */
+    private static NodeRef nodeArgument(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        return new NodeRef(skillArgument(context), StringArgumentType.getString(context, "node"));
     }
 
     /** Reads config/skillcraft.json again and sends it to every player. */

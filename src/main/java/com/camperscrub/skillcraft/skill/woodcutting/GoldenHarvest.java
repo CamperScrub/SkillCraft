@@ -3,7 +3,6 @@ package com.camperscrub.skillcraft.skill.woodcutting;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +41,7 @@ public final class GoldenHarvest implements TreeFelledListener {
 
     @Override
     public void onFelled(ServerPlayer player, ServerLevel level, FelledTree tree) {
-        int rank = trees.rank(player, Skill.WOODCUTTING, WoodcuttingNodes.GOLDEN_HARVEST);
+        int rank = trees.rank(player, WoodcuttingNodes.GOLDEN_HARVEST);
         if (rank == 0) {
             return;
         }

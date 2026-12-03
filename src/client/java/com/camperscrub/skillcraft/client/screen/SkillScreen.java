@@ -256,7 +256,8 @@ public final class SkillScreen extends Screen {
 
     private boolean isOn(String nodeId) {
         return minecraft == null || minecraft.player == null
-                || minecraft.player.getAttachedOrElse(SkillAttachments.PERK_TOGGLES, PerkToggles.EMPTY).isOn(skill, nodeId);
+                || minecraft.player.getAttachedOrElse(SkillAttachments.PERK_TOGGLES, PerkToggles.EMPTY)
+                .isOn(tree.ref(nodeId));
     }
 
     // ---- Drawing ----
@@ -408,7 +409,7 @@ public final class SkillScreen extends Screen {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable(tree.translationKey(capstone.id())).withStyle(ChatFormatting.GOLD));
         lines.addAll(wrapped(Component.translatable(tree.descriptionKey(capstone.id()),
-                Descriptions.node(skill, capstone.id()))));
+                Descriptions.node(tree.ref(capstone.id())))));
         lines.add(unlocked
                 ? Component.translatable("skillcraft.screen.tree.unlocked").withStyle(ChatFormatting.GREEN)
                 : Component.translatable("skillcraft.screen.tree.free_at", capstone.level()).withStyle(ChatFormatting.GRAY));
@@ -420,7 +421,7 @@ public final class SkillScreen extends Screen {
         int rank = ranks.getOrDefault(node.id(), 0);
         lines.add(Component.translatable(tree.translationKey(node.id())).withStyle(ChatFormatting.WHITE));
         lines.addAll(wrapped(Component.translatable(tree.descriptionKey(node.id()),
-                Descriptions.node(skill, node.id()))));
+                Descriptions.node(tree.ref(node.id())))));
         lines.add(Component.translatable("skillcraft.screen.tree.rank", rank, node.maxRank(), node.costPerRank())
                 .withStyle(ChatFormatting.GRAY));
         node.excludes().ifPresent(other -> lines.add(Component.translatable("skillcraft.screen.tree.either_or",

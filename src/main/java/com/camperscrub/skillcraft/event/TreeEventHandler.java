@@ -5,6 +5,7 @@ import com.camperscrub.skillcraft.feedback.TreeMessages;
 import com.camperscrub.skillcraft.network.BuyNodesPayload;
 import com.camperscrub.skillcraft.network.RespecPayload;
 import com.camperscrub.skillcraft.network.TogglePerkPayload;
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.TreeService;
@@ -31,22 +32,24 @@ public final class TreeEventHandler {
         ServerPlayNetworking.registerGlobalReceiver(BuyNodesPayload.TYPE, (payload, context) ->
                 Skill.byId(payload.skillId()).ifPresent(skill -> buyAll(context.player(), skill, payload.nodeIds())));
         ServerPlayNetworking.registerGlobalReceiver(TogglePerkPayload.TYPE, (payload, context) ->
-                Skill.byId(payload.skillId()).ifPresent(skill -> toggle(context.player(), skill, payload.nodeId())));
+                Skill.byId(payload.skillId())
+                        .ifPresent(skill -> toggle(context.player(), new NodeRef(skill, payload.nodeId()))));
     }
 
     /** The tree screen's confirmed ranks, bought in order until one fails. */
     private void buyAll(ServerPlayer player, Skill skill, List<String> nodeIds) {
         for (String nodeId : nodeIds) {
-            BuyResult result = trees.buy(player, skill, nodeId);
+            NodeRef node = new NodeRef(skill, nodeId);
+            BuyResult result = trees.buy(player, node);
             if (!result.ok()) {
-                showProblem(player, skill, nodeId, result);
+                showProblem(player, node, result);
                 return;
             }
         }
     }
 
-    private void toggle(ServerPlayer player, Skill skill, String nodeId) {
-        actionBar.show(player, TreeMessages.toggle(skill, nodeId, trees.toggle(player, skill, nodeId)));
+    private void toggle(ServerPlayer player, NodeRef node) {
+        actionBar.show(player, TreeMessages.toggle(node, trees.toggle(player, node)));
     }
 
     /**
@@ -54,9 +57,9 @@ public final class TreeEventHandler {
      * purchase the server turned down (the screen was out of date) gets an action bar message,
      * and an already maxed node doesn't count.
      */
-    private void showProblem(ServerPlayer player, Skill skill, String nodeId, BuyResult result) {
+    private void showProblem(ServerPlayer player, NodeRef node, BuyResult result) {
         if (!result.ok() && result != BuyResult.MAX_RANK) {
-            actionBar.show(player, TreeMessages.buy(trees, player, skill, nodeId, result));
+            actionBar.show(player, TreeMessages.buy(trees, player, node, result));
         }
     }
 

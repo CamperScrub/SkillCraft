@@ -1,36 +1,41 @@
 package com.camperscrub.skillcraft.skill.mining;
 
 import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.skill.NodeRef;
+import com.camperscrub.skillcraft.skill.SharedNodes;
+import com.camperscrub.skillcraft.skill.Skill;
 
 /**
- * The ids of Mining's tree nodes and capstones (see {@code SkillTrees.MINING}), and the numbers
+ * Mining's tree nodes and capstones (see {@code SkillTrees.MINING}), and the numbers
  * the simpler ones use. The bigger perks keep their numbers in their own class.
  */
 public final class MiningNodes {
 
-    // Milestone track
-    public static final String VEIN_MINER = "vein_miner";
-    public static final String JACKPOT = "jackpot";
-    public static final String TUNNEL_BORE = "tunnel_bore";
+    // Milestone track (Mastery, at level 1000, is the same in every tree)
+    public static final NodeRef VEIN_MINER = node("vein_miner");
+    public static final NodeRef JACKPOT = node("jackpot");
+    public static final NodeRef TUNNEL_BORE = node("tunnel_bore");
+    public static final NodeRef MASTERY = SharedNodes.mastery(Skill.MINING);
 
     // Prospector
-    public static final String RICH_VEINS = "rich_veins";
-    public static final String GEM_SENSE = "gem_sense";
-    public static final String SMELTERS_TOUCH = "smelters_touch";
-    public static final String MAGNETISM = "magnetism";
+    public static final NodeRef RICH_VEINS = node("rich_veins");
+    public static final NodeRef GEM_SENSE = node("gem_sense");
+    public static final NodeRef SMELTERS_TOUCH = node("smelters_touch");
+    public static final NodeRef MAGNETISM = node("magnetism");
 
     // Demolition
-    public static final String HARDENED_PICKS = "hardened_picks";
-    public static final String SWIFT_STRIKES = "swift_strikes";
-    public static final String EXTENDED_BREAKER = "extended_breaker";
-    public static final String OVERDRIVE = "overdrive";
-    public static final String DETONATE = "detonate";
+    public static final NodeRef HARDENED_PICKS = node("hardened_picks");
+    public static final NodeRef SWIFT_STRIKES = node("swift_strikes");
+    public static final NodeRef EXTENDED_BREAKER = node("extended_breaker");
+    public static final NodeRef QUICK_RECOVERY = SharedNodes.quickRecovery(Skill.MINING);
+    public static final NodeRef OVERDRIVE = node("overdrive");
+    public static final NodeRef DETONATE = node("detonate");
 
     // Delver
-    public static final String DEEP_SENSE = "deep_sense";
-    public static final String DEEPSLATE_RICHES = "deepslate_riches";
-    public static final String SPELUNKER = "spelunker";
-    public static final String DEEP_DWELLER = "deep_dweller";
+    public static final NodeRef DEEP_SENSE = node("deep_sense");
+    public static final NodeRef DEEPSLATE_RICHES = node("deepslate_riches");
+    public static final NodeRef SPELUNKER = node("spelunker");
+    public static final NodeRef DEEP_DWELLER = node("deep_dweller");
 
     // Numbers from config/skillcraft.json, read fresh each time so /skillcraft reload applies.
 
@@ -59,5 +64,9 @@ public final class MiningNodes {
     }
 
     private MiningNodes() {
+    }
+
+    private static NodeRef node(String id) {
+        return new NodeRef(Skill.MINING, id);
     }
 }

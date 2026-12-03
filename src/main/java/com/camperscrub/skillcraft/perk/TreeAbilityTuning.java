@@ -4,12 +4,13 @@ import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.AbilityTuning;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.skill.NodeRef;
+import com.camperscrub.skillcraft.skill.SharedNodes;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
 import com.camperscrub.skillcraft.skill.mining.MiningNodes;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
 import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
-import com.camperscrub.skillcraft.tree.SharedNodes;
 import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.util.Ticks;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +27,7 @@ import java.util.Map;
 public final class TreeAbilityTuning implements AbilityTuning {
 
     /** Each skill's "Extended …" node. */
-    private static final Map<Skill, String> EXTENDED = Map.of(
+    private static final Map<Skill, NodeRef> EXTENDED = Map.of(
             Skill.MINING, MiningNodes.EXTENDED_BREAKER,
             Skill.WOODCUTTING, WoodcuttingNodes.EXTENDED_FRENZY,
             Skill.EXCAVATION, ExcavationNodes.EXTENDED_DRILL,
@@ -51,7 +52,7 @@ public final class TreeAbilityTuning implements AbilityTuning {
     }
 
     /** The node that makes {@code skill}'s ability last longer (Extended Breaker and so on). */
-    public static String extendedNode(Skill skill) {
+    public static NodeRef extendedNode(Skill skill) {
         return EXTENDED.get(skill);
     }
 
@@ -73,13 +74,14 @@ public final class TreeAbilityTuning implements AbilityTuning {
 
     @Override
     public long extraActiveTicks(ServerPlayer player, SuperAbility ability) {
-        String extended = extendedNode(ability.skill());
-        return extended == null ? 0 : Ticks.ofSeconds(extraSeconds(trees.rank(player, ability.skill(), extended)));
+        NodeRef extended = extendedNode(ability.skill());
+        return extended == null ? 0 : Ticks.ofSeconds(extraSeconds(trees.rank(player, extended)));
     }
 
     @Override
     public double cooldownMultiplier(ServerPlayer player, SuperAbility ability) {
-        return cooldownMultiplier(trees.rank(player, ability.skill(), SharedNodes.QUICK_RECOVERY),
-                trees.hasCapstone(player, ability.skill(), SharedNodes.MASTERY));
+        Skill skill = ability.skill();
+        return cooldownMultiplier(trees.rank(player, SharedNodes.quickRecovery(skill)),
+                trees.hasCapstone(player, SharedNodes.mastery(skill)));
     }
 }

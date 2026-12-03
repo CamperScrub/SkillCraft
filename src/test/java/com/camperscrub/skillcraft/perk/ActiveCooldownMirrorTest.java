@@ -26,7 +26,8 @@ class ActiveCooldownMirrorTest {
         for (var skill : com.camperscrub.skillcraft.skill.Skill.values()) {
             KeyActiveInfo info = KeyActiveInfo.of(skill);
             assertEquals(info, KeyActiveInfo.byKey(info.key()).orElseThrow());
-            assertTrue(com.camperscrub.skillcraft.tree.SkillTrees.of(skill).node(info.node()).isPresent(), info.key());
+            assertTrue(com.camperscrub.skillcraft.tree.SkillTrees.of(skill).node(info.node().id()).isPresent(),
+                    info.key());
         }
     }
 }

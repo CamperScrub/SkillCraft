@@ -1,15 +1,19 @@
 package com.camperscrub.skillcraft.feedback;
 
-import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.config.SkillCraftConfig;
+import com.camperscrub.skillcraft.skill.NodeRef;
+import com.camperscrub.skillcraft.skill.SharedNodes;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
 import com.camperscrub.skillcraft.skill.mining.MiningNodes;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
 import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
-import com.camperscrub.skillcraft.tree.SharedNodes;
+import com.camperscrub.skillcraft.util.Ticks;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 
 /**
  * The numbers that go into node, capstone and ability descriptions, read from the config, so a
@@ -20,34 +24,16 @@ public final class Descriptions {
 
     private static final Object[] NONE = {};
 
+    /** Each node with numbers in its description, and how to read them from the config. */
+    private static final Map<NodeRef, Function<SkillCraftConfig, Object[]>> NODES = nodeTable();
+
     private Descriptions() {
     }
 
-    /** The arguments for {@code tree.skillcraft.<skill>.<id>.desc}. Empty for descriptions without numbers. */
-    public static Object[] node(Skill skill, String id) {
-        SkillCraftConfig c = Config.get();
-        SkillCraftConfig.Abilities a = c.abilities;
-        // Shared by every tree
-        switch (id) {
-            case MiningNodes.EXTENDED_BREAKER, WoodcuttingNodes.EXTENDED_FRENZY, ExcavationNodes.EXTENDED_DRILL,
-                 SwordsmanshipNodes.EXTENDED_STRIKES -> {
-                return args(a.extendedSecondsPerRank);
-            }
-            case SharedNodes.QUICK_RECOVERY -> {
-                return args(percent(a.quickRecoveryPerRank));
-            }
-            case SharedNodes.MASTERY -> {
-                return args(percent(1 - a.masteryCooldownMultiplier));
-            }
-            default -> {
-            }
-        }
-        return switch (skill) {
-            case MINING -> mining(c.mining, id);
-            case WOODCUTTING -> woodcutting(c.woodcutting, id);
-            case EXCAVATION -> excavation(c.excavation, id);
-            case SWORDSMANSHIP -> swordsmanship(c.swordsmanship, id);
-        };
+    /** The arguments for {@code node}'s description key. Empty for descriptions without numbers. */
+    public static Object[] node(NodeRef node) {
+        Function<SkillCraftConfig, Object[]> args = NODES.get(node);
+        return args == null ? NONE : args.apply(Config.get());
     }
 
     /** The arguments for {@code skillcraft.screen.overview.ability_desc.<ability>}. */
@@ -61,82 +47,126 @@ public final class Descriptions {
         };
     }
 
-    private static Object[] mining(SkillCraftConfig.Mining m, String id) {
-        return switch (id) {
-            case MiningNodes.VEIN_MINER -> args(m.veinMinerMaxOres);
-            case MiningNodes.JACKPOT -> args(percent(m.jackpotChance), timesYield(m.jackpotYield));
-            case MiningNodes.RICH_VEINS -> args(number(m.richVeinsYieldPerRank));
-            case MiningNodes.GEM_SENSE -> args(number(m.gemSenseYieldPerRank));
-            case MiningNodes.MAGNETISM -> args(number(m.magnetismRadius));
-            case MiningNodes.HARDENED_PICKS -> args(percent(m.hardenedPicksSavePerRank));
-            case MiningNodes.SWIFT_STRIKES -> args(percent(m.swiftStrikesSpeedPerRank));
-            case MiningNodes.OVERDRIVE -> args(seconds(m.overdriveTicksPerOre), seconds(m.overdriveMaxTicks));
-            case MiningNodes.DETONATE -> args(m.detonateRadius, number(m.detonateRange), m.detonateCooldownSeconds);
-            case MiningNodes.DEEP_SENSE -> args(m.deepSenseBlocksPerRank);
-            case MiningNodes.DEEPSLATE_RICHES -> args(number(m.deepslateRichesYieldPerRank));
-            case MiningNodes.SPELUNKER -> args(percent(m.spelunkerXpPerRank));
-            case MiningNodes.DEEP_DWELLER -> args(number(m.deepDwellerBelowY), percent(1.0 / m.deepDwellerEveryTicks));
-            default -> NONE;
-        };
+    private static Map<NodeRef, Function<SkillCraftConfig, Object[]>> nodeTable() {
+        Table t = new Table();
+
+        // Shared by every tree
+        for (NodeRef extended : new NodeRef[]{MiningNodes.EXTENDED_BREAKER, WoodcuttingNodes.EXTENDED_FRENZY,
+                ExcavationNodes.EXTENDED_DRILL, SwordsmanshipNodes.EXTENDED_STRIKES}) {
+            t.abilities(extended, a -> args(a.extendedSecondsPerRank));
+        }
+        for (Skill skill : Skill.values()) {
+            t.abilities(SharedNodes.quickRecovery(skill), a -> args(percent(a.quickRecoveryPerRank)));
+            t.abilities(SharedNodes.mastery(skill), a -> args(percent(1 - a.masteryCooldownMultiplier)));
+        }
+
+        t.mining(MiningNodes.VEIN_MINER, m -> args(m.veinMinerMaxOres));
+        t.mining(MiningNodes.JACKPOT, m -> args(percent(m.jackpotChance), timesYield(m.jackpotYield)));
+        t.mining(MiningNodes.RICH_VEINS, m -> args(number(m.richVeinsYieldPerRank)));
+        t.mining(MiningNodes.GEM_SENSE, m -> args(number(m.gemSenseYieldPerRank)));
+        t.mining(MiningNodes.MAGNETISM, m -> args(number(m.magnetismRadius)));
+        t.mining(MiningNodes.HARDENED_PICKS, m -> args(percent(m.hardenedPicksSavePerRank)));
+        t.mining(MiningNodes.SWIFT_STRIKES, m -> args(percent(m.swiftStrikesSpeedPerRank)));
+        t.mining(MiningNodes.OVERDRIVE, m -> args(seconds(m.overdriveTicksPerOre), seconds(m.overdriveMaxTicks)));
+        t.mining(MiningNodes.DETONATE, m -> args(m.detonateRadius, number(m.detonateRange), m.detonateCooldownSeconds));
+        t.mining(MiningNodes.DEEP_SENSE, m -> args(m.deepSenseBlocksPerRank));
+        t.mining(MiningNodes.DEEPSLATE_RICHES, m -> args(number(m.deepslateRichesYieldPerRank)));
+        t.mining(MiningNodes.SPELUNKER, m -> args(percent(m.spelunkerXpPerRank)));
+        t.mining(MiningNodes.DEEP_DWELLER,
+                m -> args(number(m.deepDwellerBelowY), percent(1.0 / m.deepDwellerEveryTicks)));
+
+        t.woodcutting(WoodcuttingNodes.TIMBER, w -> args(number(w.timberYield)));
+        t.woodcutting(WoodcuttingNodes.FOREST_WALKER, w -> args(w.forestWalkerReach));
+        t.woodcutting(WoodcuttingNodes.BOUNTIFUL_LOGS, w -> args(number(w.bountifulLogsYieldPerRank)));
+        t.woodcutting(WoodcuttingNodes.GOLDEN_HARVEST, w -> args(percent(w.goldenHarvestAppleChancePerRank),
+                percent(w.goldenHarvestGoldenAppleChancePerRank)));
+        t.woodcutting(WoodcuttingNodes.ORCHARDIST, w -> args(w.leafBonusExtraRolls + 1));
+        t.woodcutting(WoodcuttingNodes.FORAGER, w -> args(w.leafBonusExtraRolls + 1));
+        t.woodcutting(WoodcuttingNodes.HARDENED_AXES, w -> args(percent(w.hardenedAxesSavePerRank)));
+        t.woodcutting(WoodcuttingNodes.SHARP_AXES, w -> args(percent(w.sharpAxesSpeedPerRank)));
+        t.woodcutting(WoodcuttingNodes.WIDER_SWEEP, w -> args(w.widerSweepLogsPerRank));
+        t.woodcutting(WoodcuttingNodes.MOMENTUM,
+                w -> args(seconds(w.momentumTicksPerLog), seconds(w.momentumMaxTicks)));
+        t.woodcutting(WoodcuttingNodes.HURL, w -> args(number(w.hurlRange), w.hurlCooldownSeconds));
+        t.woodcutting(WoodcuttingNodes.GREEN_THUMB, w -> args(w.greenThumbRadius, percent(w.greenThumbFasterPerRank)));
+        t.woodcutting(WoodcuttingNodes.SAWMILL, w -> args(w.sawmillPlanksPerLog));
+
+        t.excavation(ExcavationNodes.DOWSING, e -> args(e.dowsingRadius));
+        t.excavation(ExcavationNodes.BURIED_RICHES, e -> args(timesWord(e.buriedRichesMultiplier)));
+        t.excavation(ExcavationNodes.TREASURE_SENSE, e -> args(number(e.treasureSenseFindPerRank)));
+        t.excavation(ExcavationNodes.KEEN_EYE, e -> args(percent(e.keenEyeSecondFindPerRank)));
+        t.excavation(ExcavationNodes.GOLD_DIGGER, e -> args(percent(e.treasureSwapChance)));
+        t.excavation(ExcavationNodes.FOSSIL_HUNTER, e -> args(percent(e.treasureSwapChance)));
+        t.excavation(ExcavationNodes.HARDENED_SHOVELS, e -> args(percent(e.hardenedShovelsSavePerRank)));
+        t.excavation(ExcavationNodes.POWER_DIG, e -> args(number(e.powerDigYieldPerRank)));
+        t.excavation(ExcavationNodes.MOMENTUM,
+                e -> args(seconds(e.momentumTicksPerBlock), seconds(e.momentumMaxTicks)));
+        t.excavation(ExcavationNodes.GROUND_POUND, e -> args(e.groundPoundWidth, e.groundPoundDepth,
+                number(e.groundPoundRange), e.groundPoundCooldownSeconds));
+        t.excavation(ExcavationNodes.RICH_SOIL, e -> args(number(e.richSoilYieldPerRank)));
+        t.excavation(ExcavationNodes.CLAY_COLLECTOR, e -> args(e.clayCollectorBallsPerRank));
+
+        t.swordsmanship(SwordsmanshipNodes.CRIPPLING_CUTS, s -> args(percent(s.cripplingCutsSlow)));
+        t.swordsmanship(SwordsmanshipNodes.BLADE_DANCER,
+                s -> args(ordinal(s.bladeDancerEvery), number(s.bladeDancerCrit)));
+        t.swordsmanship(SwordsmanshipNodes.EXSANGUINATE, s -> args(percent(s.exsanguinateHealth)));
+        t.swordsmanship(SwordsmanshipNodes.DEEP_CUTS, s -> args(percent(s.deepCutsChancePerRank)));
+        t.swordsmanship(SwordsmanshipNodes.OPEN_WOUNDS, s -> args(percent(s.openWoundsDamagePerRank)));
+        t.swordsmanship(SwordsmanshipNodes.LINGERING_WOUNDS, s -> args(percent(s.lingeringWoundsLonger)));
+        t.swordsmanship(SwordsmanshipNodes.THIN_BLOOD, s -> args(percent(s.thinBloodDamage)));
+        t.swordsmanship(SwordsmanshipNodes.HARDENED_BLADES, s -> args(percent(s.hardenedBladesSavePerRank)));
+        t.swordsmanship(SwordsmanshipNodes.KEEN_EDGE, s -> args(percent(s.keenEdgeCritPerRank)));
+        t.swordsmanship(SwordsmanshipNodes.SWIFT_BLADE, s -> args(percent(s.swiftBladeSpeedPerRank)));
+        t.swordsmanship(SwordsmanshipNodes.EXECUTIONER,
+                s -> args(percent(s.executionerDamagePerRank), percent(s.executionerHealth)));
+        t.swordsmanship(SwordsmanshipNodes.RIPOSTE, s -> args(percent(s.riposteDamage), s.riposteWindowSeconds));
+        t.swordsmanship(SwordsmanshipNodes.LUNGE, s -> args(number(s.lungeDamage), percent(s.lungeHealth)));
+        t.swordsmanship(SwordsmanshipNodes.WIDE_SPREAD,
+                s -> args(s.wideSpreadTargetsPerRank, number(s.wideSpreadReachPerRank)));
+        t.swordsmanship(SwordsmanshipNodes.BLOODRUSH,
+                s -> args(seconds(s.bloodrushTicksPerHit), seconds(s.bloodrushMaxTicks)));
+        t.swordsmanship(SwordsmanshipNodes.WHIRLWIND, s -> args(number(s.whirlwindRadius), s.whirlwindCooldownSeconds));
+
+        return t.entries();
     }
 
-    private static Object[] woodcutting(SkillCraftConfig.Woodcutting w, String id) {
-        return switch (id) {
-            case WoodcuttingNodes.TIMBER -> args(number(w.timberYield));
-            case WoodcuttingNodes.FOREST_WALKER -> args(w.forestWalkerReach);
-            case WoodcuttingNodes.BOUNTIFUL_LOGS -> args(number(w.bountifulLogsYieldPerRank));
-            case WoodcuttingNodes.GOLDEN_HARVEST -> args(percent(w.goldenHarvestAppleChancePerRank),
-                    percent(w.goldenHarvestGoldenAppleChancePerRank));
-            case WoodcuttingNodes.ORCHARDIST, WoodcuttingNodes.FORAGER -> args(w.leafBonusExtraRolls + 1);
-            case WoodcuttingNodes.HARDENED_AXES -> args(percent(w.hardenedAxesSavePerRank));
-            case WoodcuttingNodes.SHARP_AXES -> args(percent(w.sharpAxesSpeedPerRank));
-            case WoodcuttingNodes.WIDER_SWEEP -> args(w.widerSweepLogsPerRank);
-            case WoodcuttingNodes.MOMENTUM -> args(seconds(w.momentumTicksPerLog), seconds(w.momentumMaxTicks));
-            case WoodcuttingNodes.HURL -> args(number(w.hurlRange), w.hurlCooldownSeconds);
-            case WoodcuttingNodes.GREEN_THUMB -> args(w.greenThumbRadius, percent(w.greenThumbFasterPerRank));
-            case WoodcuttingNodes.SAWMILL -> args(w.sawmillPlanksPerLog);
-            default -> NONE;
-        };
-    }
+    /**
+     * Collects {@link #NODES}, reading each skill's part of the config. Refuses a node listed
+     * twice or under another skill, so a copy-paste slip fails as soon as the class loads.
+     */
+    private static final class Table {
 
-    private static Object[] excavation(SkillCraftConfig.Excavation e, String id) {
-        return switch (id) {
-            case ExcavationNodes.DOWSING -> args(e.dowsingRadius);
-            case ExcavationNodes.BURIED_RICHES -> args(timesWord(e.buriedRichesMultiplier));
-            case ExcavationNodes.TREASURE_SENSE -> args(number(e.treasureSenseFindPerRank));
-            case ExcavationNodes.KEEN_EYE -> args(percent(e.keenEyeSecondFindPerRank));
-            case ExcavationNodes.GOLD_DIGGER, ExcavationNodes.FOSSIL_HUNTER -> args(percent(e.treasureSwapChance));
-            case ExcavationNodes.HARDENED_SHOVELS -> args(percent(e.hardenedShovelsSavePerRank));
-            case ExcavationNodes.POWER_DIG -> args(number(e.powerDigYieldPerRank));
-            case ExcavationNodes.MOMENTUM -> args(seconds(e.momentumTicksPerBlock), seconds(e.momentumMaxTicks));
-            case ExcavationNodes.GROUND_POUND -> args(e.groundPoundWidth, e.groundPoundDepth, number(e.groundPoundRange),
-                    e.groundPoundCooldownSeconds);
-            case ExcavationNodes.RICH_SOIL -> args(number(e.richSoilYieldPerRank));
-            case ExcavationNodes.CLAY_COLLECTOR -> args(e.clayCollectorBallsPerRank);
-            default -> NONE;
-        };
-    }
+        private final Map<NodeRef, Function<SkillCraftConfig, Object[]>> entries = new HashMap<>();
 
-    private static Object[] swordsmanship(SkillCraftConfig.Swordsmanship s, String id) {
-        return switch (id) {
-            case SwordsmanshipNodes.CRIPPLING_CUTS -> args(percent(s.cripplingCutsSlow));
-            case SwordsmanshipNodes.BLADE_DANCER -> args(ordinal(s.bladeDancerEvery), number(s.bladeDancerCrit));
-            case SwordsmanshipNodes.EXSANGUINATE -> args(percent(s.exsanguinateHealth));
-            case SwordsmanshipNodes.DEEP_CUTS -> args(percent(s.deepCutsChancePerRank));
-            case SwordsmanshipNodes.OPEN_WOUNDS -> args(percent(s.openWoundsDamagePerRank));
-            case SwordsmanshipNodes.LINGERING_WOUNDS -> args(percent(s.lingeringWoundsLonger));
-            case SwordsmanshipNodes.THIN_BLOOD -> args(percent(s.thinBloodDamage));
-            case SwordsmanshipNodes.HARDENED_BLADES -> args(percent(s.hardenedBladesSavePerRank));
-            case SwordsmanshipNodes.KEEN_EDGE -> args(percent(s.keenEdgeCritPerRank));
-            case SwordsmanshipNodes.SWIFT_BLADE -> args(percent(s.swiftBladeSpeedPerRank));
-            case SwordsmanshipNodes.EXECUTIONER -> args(percent(s.executionerDamagePerRank), percent(s.executionerHealth));
-            case SwordsmanshipNodes.RIPOSTE -> args(percent(s.riposteDamage), s.riposteWindowSeconds);
-            case SwordsmanshipNodes.LUNGE -> args(number(s.lungeDamage), percent(s.lungeHealth));
-            case SwordsmanshipNodes.WIDE_SPREAD -> args(s.wideSpreadTargetsPerRank, number(s.wideSpreadReachPerRank));
-            case SwordsmanshipNodes.BLOODRUSH -> args(seconds(s.bloodrushTicksPerHit), seconds(s.bloodrushMaxTicks));
-            case SwordsmanshipNodes.WHIRLWIND -> args(number(s.whirlwindRadius), s.whirlwindCooldownSeconds);
-            default -> NONE;
-        };
+        void abilities(NodeRef node, Function<SkillCraftConfig.Abilities, Object[]> args) {
+            put(node, c -> args.apply(c.abilities));
+        }
+
+        void mining(NodeRef node, Function<SkillCraftConfig.Mining, Object[]> args) {
+            put(node.requireIn(Skill.MINING), c -> args.apply(c.mining));
+        }
+
+        void woodcutting(NodeRef node, Function<SkillCraftConfig.Woodcutting, Object[]> args) {
+            put(node.requireIn(Skill.WOODCUTTING), c -> args.apply(c.woodcutting));
+        }
+
+        void excavation(NodeRef node, Function<SkillCraftConfig.Excavation, Object[]> args) {
+            put(node.requireIn(Skill.EXCAVATION), c -> args.apply(c.excavation));
+        }
+
+        void swordsmanship(NodeRef node, Function<SkillCraftConfig.Swordsmanship, Object[]> args) {
+            put(node.requireIn(Skill.SWORDSMANSHIP), c -> args.apply(c.swordsmanship));
+        }
+
+        private void put(NodeRef node, Function<SkillCraftConfig, Object[]> args) {
+            if (entries.putIfAbsent(node, args) != null) {
+                throw new IllegalStateException("Description listed twice: " + node);
+            }
+        }
+
+        Map<NodeRef, Function<SkillCraftConfig, Object[]>> entries() {
+            return Map.copyOf(entries);
+        }
     }
 
     private static Object[] args(Object... values) {

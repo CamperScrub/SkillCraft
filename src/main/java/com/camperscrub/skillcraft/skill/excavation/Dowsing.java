@@ -4,9 +4,8 @@ import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.network.DowsingPayload;
 import com.camperscrub.skillcraft.network.SkillCraftPayloads;
 import com.camperscrub.skillcraft.perk.BlockHighlighter;
-import com.camperscrub.skillcraft.world.BlockShapes;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
+import com.camperscrub.skillcraft.world.BlockShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
@@ -33,7 +32,7 @@ public final class Dowsing {
     public Dowsing(TreeService trees) {
         this.highlighter = new BlockHighlighter(
                 player -> !player.isSpectator() && player.getMainHandItem().is(ItemTags.SHOVELS)
-                        && trees.hasCapstone(player, Skill.EXCAVATION, ExcavationNodes.DOWSING),
+                        && trees.hasCapstone(player, ExcavationNodes.DOWSING),
                 Dowsing::scan,
                 (player, blocks) -> SkillCraftPayloads.send(player, new DowsingPayload(blocks)));
     }

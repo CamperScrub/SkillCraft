@@ -1,7 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
 import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -54,7 +53,7 @@ public final class GreenThumb {
             if (player.isSpectator()) {
                 continue;
             }
-            int rank = trees.rank(player, Skill.WOODCUTTING, WoodcuttingNodes.GREEN_THUMB);
+            int rank = trees.rank(player, WoodcuttingNodes.GREEN_THUMB);
             if (rank > 0) {
                 boost(player.level(), player.blockPosition(), bonusChance(rank));
             }

@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.feedback;
 
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.BuyResult;
 import com.camperscrub.skillcraft.tree.Capstone;
@@ -23,20 +24,20 @@ public final class TreeMessages {
     }
 
     /**
-     * What happened when {@code player} tried to buy {@code nodeId}: "✦ Rich Veins 2/5" on
+     * What happened when {@code player} tried to buy {@code ref}: "✦ Rich Veins 2/5" on
      * success, otherwise the first rule that stopped it, in red. Call after {@link TreeService#buy}.
      */
-    public static Component buy(TreeService trees, Player player, Skill skill, String nodeId, BuyResult result) {
-        SkillTree tree = SkillTrees.of(skill);
+    public static Component buy(TreeService trees, Player player, NodeRef ref, BuyResult result) {
+        SkillTree tree = SkillTrees.of(ref.skill());
         if (result == BuyResult.UNKNOWN_NODE) {
-            return Component.translatable("skillcraft.tree.unknown", nodeId).withStyle(ChatFormatting.RED);
+            return Component.translatable("skillcraft.tree.unknown", ref.id()).withStyle(ChatFormatting.RED);
         }
-        TreeNode node = tree.node(nodeId).orElseThrow();
+        TreeNode node = tree.node(ref.id()).orElseThrow();
         if (result.ok()) {
-            return Component.translatable("skillcraft.tree.bought", nodeName(tree, nodeId),
-                    trees.rank(player, skill, nodeId), node.maxRank()).withStyle(ChatFormatting.GREEN);
+            return Component.translatable("skillcraft.tree.bought", nodeName(ref),
+                    trees.rank(player, ref), node.maxRank()).withStyle(ChatFormatting.GREEN);
         }
-        return refusal(tree, node, result, trees.pointsAvailable(player, skill)).withStyle(ChatFormatting.RED);
+        return refusal(tree, node, result, trees.pointsAvailable(player, ref.skill())).withStyle(ChatFormatting.RED);
     }
 
     /**
@@ -80,12 +81,11 @@ public final class TreeMessages {
      * What happened after switching a perk: "Sawmill: on" in green or "Sawmill: off" in gray, or in
      * red that it can't be switched. {@code on} is {@link TreeService#toggle}'s answer.
      */
-    public static Component toggle(Skill skill, String nodeId, Optional<Boolean> on) {
-        SkillTree tree = SkillTrees.of(skill);
-        if (tree.node(nodeId).isEmpty()) {
-            return Component.translatable("skillcraft.tree.unknown", nodeId).withStyle(ChatFormatting.RED);
+    public static Component toggle(NodeRef ref, Optional<Boolean> on) {
+        if (SkillTrees.of(ref.skill()).node(ref.id()).isEmpty()) {
+            return Component.translatable("skillcraft.tree.unknown", ref.id()).withStyle(ChatFormatting.RED);
         }
-        MutableComponent name = nodeName(tree, nodeId);
+        MutableComponent name = nodeName(ref);
         if (on.isEmpty()) {
             return Component.translatable("skillcraft.tree.not_switchable", name).withStyle(ChatFormatting.RED);
         }
@@ -102,6 +102,11 @@ public final class TreeMessages {
 
     /** A node's or capstone's display name, such as "Rich Veins". */
     public static MutableComponent nodeName(SkillTree tree, String id) {
-        return Component.translatable(tree.translationKey(id));
+        return nodeName(tree.ref(id));
+    }
+
+    /** A node's or capstone's display name, such as "Rich Veins". */
+    public static MutableComponent nodeName(NodeRef ref) {
+        return Component.translatable(ref.translationKey());
     }
 }

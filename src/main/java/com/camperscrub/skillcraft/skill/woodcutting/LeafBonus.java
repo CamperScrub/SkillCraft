@@ -3,7 +3,6 @@ package com.camperscrub.skillcraft.skill.woodcutting;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
@@ -58,9 +57,9 @@ public final class LeafBonus {
             return;
         }
         Predicate<ItemStack> keep;
-        if (trees.rank(found.get().player(), Skill.WOODCUTTING, WoodcuttingNodes.ORCHARDIST) > 0) {
+        if (trees.rank(found.get().player(), WoodcuttingNodes.ORCHARDIST) > 0) {
             keep = APPLES;
-        } else if (trees.rank(found.get().player(), Skill.WOODCUTTING, WoodcuttingNodes.FORAGER) > 0) {
+        } else if (trees.rank(found.get().player(), WoodcuttingNodes.FORAGER) > 0) {
             keep = STICKS_AND_SAPLINGS;
         } else {
             return;

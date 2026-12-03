@@ -3,8 +3,8 @@ package com.camperscrub.skillcraft.skill.woodcutting;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.perk.ChainBreaker;
 import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.world.BlockShapes;
 import com.camperscrub.skillcraft.tree.TreeService;
+import com.camperscrub.skillcraft.world.BlockShapes;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -120,7 +120,7 @@ public final class SweepHandler {
         int budget = 0;
         if (player.getMainHandItem().is(ItemTags.AXES) && (hurling || !player.isShiftKeyDown())) {
             budget = sweepLogs(levels.level(player, Skill.WOODCUTTING),
-                    trees.rank(serverPlayer, Skill.WOODCUTTING, WoodcuttingNodes.WIDER_SWEEP));
+                    trees.rank(serverPlayer, WoodcuttingNodes.WIDER_SWEEP));
         }
         Block choppedBlock = state.getBlock();
         FelledTree felled = describe(serverLevel, tree, pos, choppedBlock);
@@ -134,7 +134,7 @@ public final class SweepHandler {
         }
         if (isGone(serverLevel, tree, pos)) {
             announceFelled(serverPlayer, serverLevel, felled);
-            if (budget > 0 && trees.hasCapstone(serverPlayer, Skill.WOODCUTTING, WoodcuttingNodes.FOREST_WALKER)) {
+            if (budget > 0 && trees.hasCapstone(serverPlayer, WoodcuttingNodes.FOREST_WALKER)) {
                 swept.addAll(walkOn(serverPlayer, serverLevel, tree, budget));
             }
         }

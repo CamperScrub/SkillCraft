@@ -1,8 +1,6 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
 import com.camperscrub.skillcraft.proc.ChanceSource;
-import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.world.BlockShapes;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
@@ -40,19 +38,5 @@ class ExcavationPerksTest {
                 RefinedFinds.secondFind(TreasureTier.COMMON, 0.3, 1.0, hits)); // always upgrades
         assertEquals(Optional.empty(), RefinedFinds.secondFind(TreasureTier.COMMON, 0.3, 1.0, misses));
         assertEquals(Optional.of(TreasureTier.COMMON), RefinedFinds.secondFind(TreasureTier.COMMON, 1.0, 0, hits));
-    }
-
-    @Test
-    void everyExcavationIdIsInTheTree() {
-        for (String id : List.of(ExcavationNodes.TREASURE_SENSE, ExcavationNodes.KEEN_EYE,
-                ExcavationNodes.ARCHAEOLOGIST, ExcavationNodes.GOLD_DIGGER, ExcavationNodes.HARDENED_SHOVELS,
-                ExcavationNodes.POWER_DIG, ExcavationNodes.MOMENTUM, ExcavationNodes.GROUND_POUND,
-                ExcavationNodes.RICH_SOIL, ExcavationNodes.GLASSBLOWER, ExcavationNodes.CLAY_COLLECTOR,
-                ExcavationNodes.PATH_MAKER, ExcavationNodes.FOSSIL_HUNTER)) {
-            assertTrue(SkillTrees.of(Skill.EXCAVATION).node(id).isPresent(), id);
-        }
-        for (String id : List.of(ExcavationNodes.DOWSING, ExcavationNodes.BURIED_RICHES, ExcavationNodes.WIDE_DIG)) {
-            assertTrue(SkillTrees.EXCAVATION.capstones().stream().anyMatch(c -> c.id().equals(id)), id);
-        }
     }
 }

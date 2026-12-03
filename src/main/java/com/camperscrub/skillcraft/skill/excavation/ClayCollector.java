@@ -2,7 +2,6 @@ package com.camperscrub.skillcraft.skill.excavation;
 
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,7 +34,7 @@ public final class ClayCollector {
         if (!broken.state().is(Blocks.CLAY) || drops.stream().noneMatch(stack -> stack.is(Items.CLAY_BALL))) {
             return;
         }
-        int rank = trees.rank(broken.player(), Skill.EXCAVATION, ExcavationNodes.CLAY_COLLECTOR);
+        int rank = trees.rank(broken.player(), ExcavationNodes.CLAY_COLLECTOR);
         if (rank > 0) {
             drops.add(new ItemStack(Items.CLAY_BALL, rank * ExcavationNodes.clayCollectorBalls()));
         }

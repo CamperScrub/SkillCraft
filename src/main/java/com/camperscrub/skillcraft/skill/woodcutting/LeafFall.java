@@ -1,7 +1,6 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -74,7 +73,7 @@ public final class LeafFall {
         if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)
                 || player.isCreative() || !state.is(WoodcuttingTags.WOODCUTTING_YIELD)
                 || placedBlocks.isPlaced(level, pos)
-                || !trees.hasCapstone(serverPlayer, Skill.WOODCUTTING, WoodcuttingNodes.LEAF_FALL)) {
+                || !trees.hasCapstone(serverPlayer, WoodcuttingNodes.LEAF_FALL)) {
             return;
         }
         long now = serverLevel.getServer().getTickCount();

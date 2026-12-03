@@ -4,7 +4,6 @@ import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
 import com.camperscrub.skillcraft.drops.RecipeResults;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
@@ -46,7 +45,7 @@ public final class Sawmill {
 
     private void onDrops(NaturalBreak broken, LootContext context, List<ItemStack> drops) {
         if (!broken.state().is(WoodcuttingTags.WOODCUTTING_YIELD)
-                || !trees.isOn(broken.player(), Skill.WOODCUTTING, WoodcuttingNodes.SAWMILL)) {
+                || !trees.isOn(broken.player(), WoodcuttingNodes.SAWMILL)) {
             return;
         }
         ServerLevel level = context.getLevel();

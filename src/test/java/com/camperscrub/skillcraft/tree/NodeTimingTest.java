@@ -45,7 +45,7 @@ class NodeTimingTest {
                 assertTrue(SkillTrees.of(skill).node(id).orElseThrow().minLevel() >= AbilityTimings.UNLOCK_LEVEL,
                         skill.id() + "." + id);
             }
-            assertTrue(ids.contains(TreeAbilityTuning.extendedNode(skill)), skill.id());
+            assertTrue(ids.contains(TreeAbilityTuning.extendedNode(skill).id()), skill.id());
         });
     }
 

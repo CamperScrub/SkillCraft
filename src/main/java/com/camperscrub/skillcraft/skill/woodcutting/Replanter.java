@@ -1,6 +1,5 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,7 +34,7 @@ public final class Replanter implements TreeFelledListener {
 
     @Override
     public void onFelled(ServerPlayer player, ServerLevel level, FelledTree tree) {
-        if (!trees.isOn(player, Skill.WOODCUTTING, WoodcuttingNodes.REPLANTER)) {
+        if (!trees.isOn(player, WoodcuttingNodes.REPLANTER)) {
             return;
         }
         BlockPos at = tree.base();

@@ -1,13 +1,11 @@
 package com.camperscrub.skillcraft;
 
-import com.camperscrub.skillcraft.xp.ConfiguredXpCurve;
-import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.config.ConfigSync;
-import com.camperscrub.skillcraft.perk.KeyActive;
-import com.camperscrub.skillcraft.data.SavedCooldowns;
 import com.camperscrub.skillcraft.ability.*;
 import com.camperscrub.skillcraft.command.SkillCraftCommand;
+import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.config.ConfigSync;
 import com.camperscrub.skillcraft.data.*;
+import com.camperscrub.skillcraft.data.SavedCooldowns;
 import com.camperscrub.skillcraft.event.*;
 import com.camperscrub.skillcraft.feedback.AbilityEffects;
 import com.camperscrub.skillcraft.feedback.ActionBar;
@@ -21,9 +19,11 @@ import com.camperscrub.skillcraft.network.OreSensePayload;
 import com.camperscrub.skillcraft.network.SkillCraftPayloads;
 import com.camperscrub.skillcraft.particle.SkillCraftParticles;
 import com.camperscrub.skillcraft.perk.*;
+import com.camperscrub.skillcraft.perk.KeyActive;
 import com.camperscrub.skillcraft.proc.ChanceSource;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.proc.PseudoRandomProcRoller;
+import com.camperscrub.skillcraft.skill.SharedNodes;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.SteppedPassives;
 import com.camperscrub.skillcraft.skill.excavation.*;
@@ -32,10 +32,10 @@ import com.camperscrub.skillcraft.skill.swordsmanship.*;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.woodcutting.*;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
-import com.camperscrub.skillcraft.tree.SharedNodes;
 import com.camperscrub.skillcraft.tree.TreeRules;
 import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.xp.*;
+import com.camperscrub.skillcraft.xp.ConfiguredXpCurve;
 import com.camperscrub.skillcraft.yield.LevelYield;
 import com.camperscrub.skillcraft.yield.YieldDropHandler;
 import com.camperscrub.skillcraft.yield.YieldRoller;
@@ -121,7 +121,8 @@ public class SkillCraft implements ModInitializer {
         TreeService trees = new TreeService(new TreeRules(pointRules), levels);
         new TreeEventHandler(trees, actionBar).register();
         AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender(),
-                new AbilityEffects((player, ability) -> trees.hasCapstone(player, ability.skill(), SharedNodes.MASTERY)),
+                new AbilityEffects((player, ability) ->
+                        trees.hasCapstone(player, SharedNodes.mastery(ability.skill()))),
                 new TreeAbilityTuning(trees));
         new AbilityEventHandler(abilities).register();
         BreakSpeedBoosts.register((player, state) ->
@@ -151,14 +152,14 @@ public class SkillCraft implements ModInitializer {
                         .map(TreasureGround::of).toList(),
                 List.of(
                         player -> abilities.isActive(player, gigaDrillBreaker) ? GigaDrillBreaker.treasureFind() : 0,
-                        player -> trees.rank(player, Skill.EXCAVATION, ExcavationNodes.TREASURE_SENSE)
+                        player -> trees.rank(player, ExcavationNodes.TREASURE_SENSE)
                                 * ExcavationNodes.treasureSenseFind()),
                 List.of(
                         // Keen Eye adds, then Buried Riches doubles the total during Giga Drill Breaker.
-                        (player, chance) -> chance + trees.rank(player, Skill.EXCAVATION, ExcavationNodes.KEEN_EYE)
+                        (player, chance) -> chance + trees.rank(player, ExcavationNodes.KEEN_EYE)
                                 * ExcavationNodes.keenEyeSecondFind(),
                         (player, chance) -> abilities.isActive(player, gigaDrillBreaker)
-                                && trees.hasCapstone(player, Skill.EXCAVATION, ExcavationNodes.BURIED_RICHES)
+                                && trees.hasCapstone(player, ExcavationNodes.BURIED_RICHES)
                                 ? chance * ExcavationNodes.buriedRichesMultiplier() : chance),
                 List.of(
                         TreasureTableSwap.of(trees, ExcavationNodes.GOLD_DIGGER,
@@ -195,19 +196,19 @@ public class SkillCraft implements ModInitializer {
         new ClayCollector(trees, placedBlocks).register();
         new YieldDropHandler(List.of(
                 new LevelYield(Skill.MINING, MiningTags.MINING_YIELD, levels),        // Bountiful Veins
-                new NodeYield(trees, Skill.MINING, MiningNodes.RICH_VEINS, MiningNodes::richVeinsYield, MiningTags.MINING_YIELD),
-                new NodeYield(trees, Skill.MINING, MiningNodes.GEM_SENSE, MiningNodes::gemSenseYield, MiningTags.GEM_ORES),
-                new NodeYield(trees, Skill.MINING, MiningNodes.DEEPSLATE_RICHES, MiningNodes::deepslateRichesYield,
+                new NodeYield(trees, MiningNodes.RICH_VEINS, MiningNodes::richVeinsYield, MiningTags.MINING_YIELD),
+                new NodeYield(trees, MiningNodes.GEM_SENSE, MiningNodes::gemSenseYield, MiningTags.GEM_ORES),
+                new NodeYield(trees, MiningNodes.DEEPSLATE_RICHES, MiningNodes::deepslateRichesYield,
                         MiningTags.DEEPSLATE_ORES),
                 new Jackpot(trees, core.procs(), core.actionBar()),
                 new LevelYield(Skill.WOODCUTTING, WoodcuttingTags.WOODCUTTING_YIELD, levels), // Timber Yield
-                new NodeYield(trees, Skill.WOODCUTTING, WoodcuttingNodes.BOUNTIFUL_LOGS,
+                new NodeYield(trees, WoodcuttingNodes.BOUNTIFUL_LOGS,
                         WoodcuttingNodes::bountifulLogsYield, WoodcuttingTags.WOODCUTTING_YIELD),
                 new Timber(trees, sweep),
                 new AbilityYield(SuperAbilities.SUPER_BREAKER, MiningTags.MINING_YIELD, abilities, levels),
                 new AbilityYield(SuperAbilities.LUMBER_FRENZY, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels),
                 new AbilityYield(SuperAbilities.GIGA_DRILL_BREAKER, ExcavationTags.EXCAVATION_YIELD, abilities, levels),
-                new NodeYield(trees, Skill.EXCAVATION, ExcavationNodes.RICH_SOIL, ExcavationNodes::richSoilYield,
+                new NodeYield(trees, ExcavationNodes.RICH_SOIL, ExcavationNodes::richSoilYield,
                         ExcavationTags.EXCAVATION_YIELD),
                 new ActiveNodeYield(abilities, SuperAbilities.GIGA_DRILL_BREAKER, trees, ExcavationNodes.POWER_DIG,
                         ExcavationNodes::powerDigYield, ExcavationTags.EXCAVATION_YIELD)
@@ -225,7 +226,7 @@ public class SkillCraft implements ModInitializer {
         SuperAbility superBreaker = SuperAbilities.SUPER_BREAKER;
         new OreSense(abilities, superBreaker, core.placedBlocks(),
                 (player, ores) -> SkillCraftPayloads.send(player, new OreSensePayload(ores)),
-                player -> trees.rank(player, Skill.MINING, MiningNodes.DEEP_SENSE) * MiningNodes.deepSenseBlocks())
+                player -> trees.rank(player, MiningNodes.DEEP_SENSE) * MiningNodes.deepSenseBlocks())
                 .register();
         VeinMinerKeys veinMinerKeys = new VeinMinerKeys();
         veinMinerKeys.register();
@@ -235,10 +236,10 @@ public class SkillCraft implements ModInitializer {
         new Magnetism(trees).register();
         new DeepDweller(abilities, superBreaker, trees).register();
         BlockXpBoosts.register(new Spelunker(trees));
-        DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.MINING, MiningNodes.HARDENED_PICKS,
+        DurabilitySavers.register(new NodeDurabilitySaver(trees, MiningNodes.HARDENED_PICKS,
                 MiningNodes::hardenedPicksSave, ItemTags.PICKAXES));
         // Common code, so the client works out the same mining speed as the server.
-        BreakSpeedBoosts.register(new NodeSpeedBoost(trees, Skill.MINING, MiningNodes.SWIFT_STRIKES,
+        BreakSpeedBoosts.register(new NodeSpeedBoost(trees, MiningNodes.SWIFT_STRIKES,
                 MiningNodes::swiftStrikesSpeed, ItemTags.PICKAXES, BlockTags.MINEABLE_WITH_PICKAXE));
     }
 
@@ -257,9 +258,9 @@ public class SkillCraft implements ModInitializer {
         new AbilityExtender(core.abilities(), SuperAbilities.LUMBER_FRENZY, trees, WoodcuttingNodes.MOMENTUM,
                 WoodcuttingTags.WOODCUTTING_YIELD, WoodcuttingNodes::momentumTicksPerLog,
                 WoodcuttingNodes::momentumMaxTicks, placedBlocks).register();
-        DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.WOODCUTTING, WoodcuttingNodes.HARDENED_AXES,
+        DurabilitySavers.register(new NodeDurabilitySaver(trees, WoodcuttingNodes.HARDENED_AXES,
                 WoodcuttingNodes::hardenedAxesSave, ItemTags.AXES));
-        BreakSpeedBoosts.register(new NodeSpeedBoost(trees, Skill.WOODCUTTING, WoodcuttingNodes.SHARP_AXES,
+        BreakSpeedBoosts.register(new NodeSpeedBoost(trees, WoodcuttingNodes.SHARP_AXES,
                 WoodcuttingNodes::sharpAxesSpeed, ItemTags.AXES, BlockTags.MINEABLE_WITH_AXE));
     }
 
@@ -277,7 +278,7 @@ public class SkillCraft implements ModInitializer {
         new AbilityExtender(core.abilities(), SuperAbilities.GIGA_DRILL_BREAKER, trees, ExcavationNodes.MOMENTUM,
                 ExcavationTags.EXCAVATION_YIELD, ExcavationNodes::momentumTicksPerBlock,
                 ExcavationNodes::momentumMaxTicks, core.placedBlocks()).register();
-        DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.EXCAVATION, ExcavationNodes.HARDENED_SHOVELS,
+        DurabilitySavers.register(new NodeDurabilitySaver(trees, ExcavationNodes.HARDENED_SHOVELS,
                 ExcavationNodes::hardenedShovelsSave, ItemTags.SHOVELS));
     }
 
@@ -298,7 +299,7 @@ public class SkillCraft implements ModInitializer {
         CritPerks.install(trees);
         new SwiftBlade(trees).register();
         new Bloodrush(core.abilities(), serratedStrikes, trees).register();
-        DurabilitySavers.register(new NodeDurabilitySaver(trees, Skill.SWORDSMANSHIP, SwordsmanshipNodes.HARDENED_BLADES,
+        DurabilitySavers.register(new NodeDurabilitySaver(trees, SwordsmanshipNodes.HARDENED_BLADES,
                 SwordsmanshipNodes::hardenedBladesSave, ItemTags.SWORDS));
         return rupture;
     }

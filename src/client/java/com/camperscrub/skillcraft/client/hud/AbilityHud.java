@@ -1,19 +1,18 @@
 package com.camperscrub.skillcraft.client.hud;
 
-import com.camperscrub.skillcraft.util.Ticks;
-import com.camperscrub.skillcraft.client.ClientClock;
 import com.camperscrub.skillcraft.ability.AbilityDisplay;
 import com.camperscrub.skillcraft.ability.AbilityMirror;
 import com.camperscrub.skillcraft.ability.AbilityPhase;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.SuperAbility;
+import com.camperscrub.skillcraft.client.ClientClock;
 import com.camperscrub.skillcraft.data.PlayerSkills;
-import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.data.PlayerTrees;
+import com.camperscrub.skillcraft.data.SkillAttachments;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.perk.ActiveCooldownMirror;
 import com.camperscrub.skillcraft.perk.KeyActiveInfo;
-import com.camperscrub.skillcraft.tree.SkillTrees;
+import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.xp.XpCurve;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
@@ -137,7 +136,7 @@ public final class AbilityHud implements HudElement {
         }
         KeyActiveInfo info = found.get();
         PlayerTrees trees = player.getAttachedOrElse(SkillAttachments.PLAYER_TREES, PlayerTrees.EMPTY);
-        if (trees.rank(info.skill(), info.node()) == 0) {
+        if (trees.rank(info.node()) == 0) {
             return false;
         }
         long ticksLeft = activeCooldowns.ticksLeft(info.key(), now);
@@ -156,7 +155,7 @@ public final class AbilityHud implements HudElement {
 
         // Line 1: the name, then the time left while it cools down
         int x = left + SLOT + TEXT_GAP;
-        MutableComponent line = Component.translatable(SkillTrees.of(info.skill()).translationKey(info.node()))
+        MutableComponent line = Component.translatable(info.node().translationKey())
                 .withColor(cooling ? GREY : WHITE);
         if (cooling) {
             line.append(Component.literal(" " + Ticks.countdown(ticksLeft)).withColor(PALE));

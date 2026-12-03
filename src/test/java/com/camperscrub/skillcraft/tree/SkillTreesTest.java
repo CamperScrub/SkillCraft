@@ -1,6 +1,9 @@
 package com.camperscrub.skillcraft.tree;
 
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
+import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -87,10 +90,22 @@ class SkillTreesTest {
     @Test
     void duplicateIdsAreRejected() {
         SkillTree.Builder builder = SkillTree.builder(Skill.MINING)
-                .capstones("a", "b", "c", "d")
+                .capstones(mining("a"), mining("b"), mining("c"), mining("d"))
                 .branch("one")
-                .node("same", 0, 1, 1);
-        assertThrows(IllegalArgumentException.class, () -> builder.node("same", 0, 1, 1));
+                .node(mining("same"), 0, 1, 1);
+        assertThrows(IllegalArgumentException.class, () -> builder.node(mining("same"), 0, 1, 1));
+    }
+
+    @Test
+    void anotherSkillsNodeIsRejected() {
+        SkillTree.Builder builder = SkillTree.builder(Skill.MINING).branch("one");
+        assertThrows(IllegalArgumentException.class, () -> builder.node(ExcavationNodes.RICH_SOIL, 0, 1, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> builder.capstones(mining("a"), mining("b"), mining("c"), SwordsmanshipNodes.MASTERY));
+    }
+
+    private static NodeRef mining(String id) {
+        return new NodeRef(Skill.MINING, id);
     }
 
     @Test

@@ -1,6 +1,5 @@
 package com.camperscrub.skillcraft.skill.excavation;
 
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +41,7 @@ public final class Archaeologist {
     public static ItemStack extraFind(ServerLevel level, LivingEntity brusher, ItemInstance brush,
                                       ResourceKey<LootTable> lootTable, BlockPos pos) {
         if (trees == null || !(brusher instanceof ServerPlayer player)
-                || trees.rank(player, Skill.EXCAVATION, ExcavationNodes.ARCHAEOLOGIST) == 0) {
+                || trees.rank(player, ExcavationNodes.ARCHAEOLOGIST) == 0) {
             return ItemStack.EMPTY;
         }
         LootTable table = level.getServer().reloadableRegistries().getLootTable(lootTable);

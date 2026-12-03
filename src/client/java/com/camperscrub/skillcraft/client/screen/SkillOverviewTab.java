@@ -9,10 +9,11 @@ import com.camperscrub.skillcraft.feedback.PassiveSummary;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.perk.KeyActiveInfo;
 import com.camperscrub.skillcraft.perk.TreeAbilityTuning;
+import com.camperscrub.skillcraft.skill.NodeRef;
+import com.camperscrub.skillcraft.skill.SharedNodes;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.swordsmanship.Hemorrhage;
 import com.camperscrub.skillcraft.tree.Capstone;
-import com.camperscrub.skillcraft.tree.SharedNodes;
 import com.camperscrub.skillcraft.tree.SkillTree;
 import com.camperscrub.skillcraft.tree.SkillTrees;
 import com.camperscrub.skillcraft.tree.TreeNode;
@@ -140,9 +141,10 @@ final class SkillOverviewTab {
             return;
         }
         int seconds = AbilityTimings.durationSeconds(level)
-                + TreeAbilityTuning.extraSeconds(ranks.getOrDefault(TreeAbilityTuning.extendedNode(skill), 0));
-        boolean mastered = tree.capstone(SharedNodes.MASTERY).map(c -> c.unlockedAt(level)).orElse(false);
-        long cooldown = TreeAbilityTuning.cooldownSeconds(ranks.getOrDefault(SharedNodes.QUICK_RECOVERY, 0), mastered);
+                + TreeAbilityTuning.extraSeconds(ranks.getOrDefault(TreeAbilityTuning.extendedNode(skill).id(), 0));
+        boolean mastered = tree.capstone(SharedNodes.mastery(skill).id()).map(c -> c.unlockedAt(level)).orElse(false);
+        long cooldown = TreeAbilityTuning.cooldownSeconds(
+                ranks.getOrDefault(SharedNodes.quickRecovery(skill).id(), 0), mastered);
         y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.timing", seconds,
                 Ticks.minutesAndSeconds(cooldown)), x + 4, y, width - 4, WHITE);
         y = wrapped(graphics, growingEffect(level), x + 4, y, width - 4, WHITE);
@@ -152,18 +154,18 @@ final class SkillOverviewTab {
 
         // The tree's V perk: what it does, and whether it's bought yet
         KeyActiveInfo active = KeyActiveInfo.of(skill);
-        boolean owned = ranks.getOrDefault(active.node(), 0) > 0;
+        NodeRef node = active.node();
+        boolean owned = ranks.getOrDefault(node.id(), 0) > 0;
         y = heading(graphics, "skillcraft.screen.overview.active_perk", x, y);
-        graphics.text(font(), Component.translatable(tree.translationKey(active.node())), x, y, owned ? light : GREY);
-        y = wrapped(graphics, Component.translatable(tree.descriptionKey(active.node()),
-                Descriptions.node(skill, active.node())),
+        graphics.text(font(), Component.translatable(node.translationKey()), x, y, owned ? light : GREY);
+        y = wrapped(graphics, Component.translatable(node.descriptionKey(), Descriptions.node(node)),
                 x + 4, y + LINE, width - 4, GREY) + 3;
         Component status = owned
                 ? Component.translatable("skillcraft.screen.overview.active_timing",
                 Component.keybind("key.skillcraft.use_active").withStyle(ChatFormatting.YELLOW),
                 Ticks.toSecondsRoundedUp(active.cooldownTicks()))
                 : Component.translatable("skillcraft.screen.overview.active_unowned",
-                tree.node(active.node()).map(TreeNode::minLevel).orElse(0));
+                tree.node(node.id()).map(TreeNode::minLevel).orElse(0));
         wrapped(graphics, status, x + 4, y, width - 4, owned ? WHITE : DARK_GREY);
     }
 

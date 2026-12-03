@@ -1,7 +1,6 @@
 package com.camperscrub.skillcraft.skill.swordsmanship;
 
 import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,7 +62,7 @@ public final class CritPerks {
         Streak streak = streaks.get(player.getUUID());
         int hits = streak != null && streak.target().equals(target.getUUID()) ? streak.hits() + 1 : 1;
         streaks.put(player.getUUID(), new Streak(target.getUUID(), hits));
-        if (isDanceHit(hits) && trees.hasCapstone(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.BLADE_DANCER)) {
+        if (isDanceHit(hits) && trees.hasCapstone(player, SwordsmanshipNodes.BLADE_DANCER)) {
             dancing = true;
             return true;
         }
@@ -75,7 +74,7 @@ public final class CritPerks {
         if (trees == null || !(attacker instanceof ServerPlayer player) || !player.getMainHandItem().is(ItemTags.SWORDS)) {
             return vanilla;
         }
-        int keenEdge = trees.rank(player, Skill.SWORDSMANSHIP, SwordsmanshipNodes.KEEN_EDGE);
+        int keenEdge = trees.rank(player, SwordsmanshipNodes.KEEN_EDGE);
         return (float) multiplier(dancing, keenEdge);
     }
 

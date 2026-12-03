@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.tree;
 import com.camperscrub.skillcraft.data.PerkToggles;
 import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.data.SkillAttachments;
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.xp.SkillLevels;
 import net.minecraft.world.entity.player.Player;
@@ -31,13 +32,14 @@ public final class TreeService {
         return player.getAttachedOrElse(SkillAttachments.PLAYER_TREES, PlayerTrees.EMPTY);
     }
 
-    /** Buys the next rank of {@code nodeId} if the rules allow it. Nothing changes otherwise. */
-    public BuyResult buy(Player player, Skill skill, String nodeId) {
+    /** Buys the next rank of {@code node} if the rules allow it. Nothing changes otherwise. */
+    public BuyResult buy(Player player, NodeRef node) {
+        Skill skill = node.skill();
         PlayerTrees trees = treesOf(player);
-        BuyResult result = rules.check(SkillTrees.of(skill), trees.ranks(skill), levels.level(player, skill), nodeId);
+        BuyResult result = rules.check(SkillTrees.of(skill), trees.ranks(skill), levels.level(player, skill),
+                node.id());
         if (result.ok()) {
-            player.setAttached(SkillAttachments.PLAYER_TREES,
-                    trees.withRank(skill, nodeId, trees.rank(skill, nodeId) + 1));
+            player.setAttached(SkillAttachments.PLAYER_TREES, trees.withRank(skill, node.id(), trees.rank(node) + 1));
         }
         return result;
     }
@@ -67,14 +69,13 @@ public final class TreeService {
     }
 
     /** Ranks owned in a node: 0 if not bought. */
-    public int rank(Player player, Skill skill, String nodeId) {
-        return treesOf(player).rank(skill, nodeId);
+    public int rank(Player player, NodeRef node) {
+        return treesOf(player).rank(node);
     }
 
-    /** True if the player owns {@code nodeId} and hasn't switched it off (Replanter, Sawmill, Glassblower). */
-    public boolean isOn(Player player, Skill skill, String nodeId) {
-        return rank(player, skill, nodeId) > 0
-                && player.getAttachedOrElse(SkillAttachments.PERK_TOGGLES, PerkToggles.EMPTY).isOn(skill, nodeId);
+    /** True if the player owns {@code node} and hasn't switched it off (Replanter, Sawmill, Glassblower). */
+    public boolean isOn(Player player, NodeRef node) {
+        return rank(player, node) > 0 && togglesOf(player).isOn(node);
     }
 
     /**
@@ -82,15 +83,18 @@ public final class TreeService {
      *
      * @return the new state (true = on), or empty if it isn't switchable or isn't owned
      */
-    public Optional<Boolean> toggle(Player player, Skill skill, String nodeId) {
-        boolean switchable = SkillTrees.of(skill).node(nodeId).map(TreeNode::switchable).orElse(false);
-        if (!switchable || rank(player, skill, nodeId) == 0) {
+    public Optional<Boolean> toggle(Player player, NodeRef node) {
+        boolean switchable = SkillTrees.of(node.skill()).node(node.id()).map(TreeNode::switchable).orElse(false);
+        if (!switchable || rank(player, node) == 0) {
             return Optional.empty();
         }
-        PerkToggles toggles = player.getAttachedOrElse(SkillAttachments.PERK_TOGGLES, PerkToggles.EMPTY)
-                .flipped(skill, nodeId);
+        PerkToggles toggles = togglesOf(player).flipped(node);
         player.setAttached(SkillAttachments.PERK_TOGGLES, toggles);
-        return Optional.of(toggles.isOn(skill, nodeId));
+        return Optional.of(toggles.isOn(node));
+    }
+
+    private static PerkToggles togglesOf(Player player) {
+        return player.getAttachedOrElse(SkillAttachments.PERK_TOGGLES, PerkToggles.EMPTY);
     }
 
     /** Sets the player's vanilla experience to {@code points - cost}, rebuilding their level and bar. */
@@ -104,10 +108,10 @@ public final class TreeService {
     }
 
     /** True once the skill's level has reached the capstone's milestone. */
-    public boolean hasCapstone(Player player, Skill skill, String capstoneId) {
-        int level = levels.level(player, skill);
-        return SkillTrees.of(skill).capstone(capstoneId)
-                .map(capstone -> capstone.unlockedAt(level))
+    public boolean hasCapstone(Player player, NodeRef capstone) {
+        int level = levels.level(player, capstone.skill());
+        return SkillTrees.of(capstone.skill()).capstone(capstone.id())
+                .map(found -> found.unlockedAt(level))
                 .orElse(false);
     }
 

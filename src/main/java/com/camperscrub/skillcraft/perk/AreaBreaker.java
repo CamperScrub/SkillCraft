@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.perk;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.world.BlockShapes;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -29,19 +30,19 @@ public final class AreaBreaker {
     private final AbilityService abilities;
     private final SuperAbility ability;
     private final TreeService trees;
-    private final String capstone;
+    private final NodeRef capstone;
     private final TagKey<Item> tools;
     private final TagKey<Block> blocks;
     private final ChainBreaker chain;
     private final PlacedBlockTracker placedBlocks;
 
     /** @param capstone the capstone in {@code ability}'s skill tree that turns it on */
-    public AreaBreaker(AbilityService abilities, SuperAbility ability, TreeService trees, String capstone,
+    public AreaBreaker(AbilityService abilities, SuperAbility ability, TreeService trees, NodeRef capstone,
                        TagKey<Item> tools, TagKey<Block> blocks, ChainBreaker chain, PlacedBlockTracker placedBlocks) {
         this.abilities = abilities;
         this.ability = ability;
         this.trees = trees;
-        this.capstone = capstone;
+        this.capstone = capstone.requireIn(ability.skill());
         this.tools = tools;
         this.blocks = blocks;
         this.chain = chain;
@@ -56,7 +57,7 @@ public final class AreaBreaker {
         if (chain.isBreaking() || !(player instanceof ServerPlayer serverPlayer)
                 || !state.is(blocks) || !serverPlayer.getMainHandItem().is(tools)
                 || !abilities.isActive(serverPlayer, ability)
-                || !trees.hasCapstone(serverPlayer, ability.skill(), capstone)) {
+                || !trees.hasCapstone(serverPlayer, capstone)) {
             return;
         }
         Direction facing = Direction.orderedByNearest(serverPlayer)[0];

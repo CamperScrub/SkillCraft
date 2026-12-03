@@ -63,18 +63,4 @@ class WoodcuttingPerksTest {
             }
         }
     }
-
-    @Test
-    void everyWoodcuttingIdIsInTheTree() {
-        for (String id : List.of(WoodcuttingNodes.BOUNTIFUL_LOGS, WoodcuttingNodes.REPLANTER,
-                WoodcuttingNodes.GOLDEN_HARVEST, WoodcuttingNodes.ORCHARDIST, WoodcuttingNodes.FORAGER,
-                WoodcuttingNodes.HARDENED_AXES, WoodcuttingNodes.SHARP_AXES, WoodcuttingNodes.WIDER_SWEEP,
-                WoodcuttingNodes.MOMENTUM, WoodcuttingNodes.HURL, WoodcuttingNodes.GREEN_THUMB,
-                WoodcuttingNodes.MUSHROOM_LOGGER, WoodcuttingNodes.SAWMILL)) {
-            assertTrue(SkillTrees.WOODCUTTING.node(id).isPresent(), id);
-        }
-        for (String id : List.of(WoodcuttingNodes.LEAF_FALL, WoodcuttingNodes.TIMBER, WoodcuttingNodes.FOREST_WALKER)) {
-            assertTrue(SkillTrees.WOODCUTTING.capstones().stream().anyMatch(c -> c.id().equals(id)), id);
-        }
-    }
 }

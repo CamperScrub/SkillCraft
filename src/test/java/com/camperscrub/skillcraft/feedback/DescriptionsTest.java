@@ -2,6 +2,10 @@ package com.camperscrub.skillcraft.feedback;
 
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
+import com.camperscrub.skillcraft.skill.mining.MiningNodes;
+import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
+import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
 import com.camperscrub.skillcraft.tree.Capstone;
 import com.camperscrub.skillcraft.tree.SkillTree;
 import com.camperscrub.skillcraft.tree.SkillTrees;
@@ -36,20 +40,20 @@ class DescriptionsTest {
 
     @Test
     void defaultsReadLikeTheDesignDoc() {
-        assertArrayEquals(new Object[]{"5%", "3×"}, Descriptions.node(Skill.MINING, "jackpot"));
-        assertArrayEquals(new Object[]{4, "20", 60}, Descriptions.node(Skill.MINING, "detonate"));
-        assertArrayEquals(new Object[]{"0.25", "10"}, Descriptions.node(Skill.WOODCUTTING, "momentum"));
-        assertArrayEquals(new Object[]{"0", "25%"}, Descriptions.node(Skill.MINING, "deep_dweller"));
-        assertArrayEquals(new Object[]{"50%"}, Descriptions.node(Skill.EXCAVATION, "mastery"));
-        assertArrayEquals(new Object[]{"third", "2"}, Descriptions.node(Skill.SWORDSMANSHIP, "blade_dancer"));
+        assertArrayEquals(new Object[]{"5%", "3×"}, Descriptions.node(MiningNodes.JACKPOT));
+        assertArrayEquals(new Object[]{4, "20", 60}, Descriptions.node(MiningNodes.DETONATE));
+        assertArrayEquals(new Object[]{"0.25", "10"}, Descriptions.node(WoodcuttingNodes.MOMENTUM));
+        assertArrayEquals(new Object[]{"0", "25%"}, Descriptions.node(MiningNodes.DEEP_DWELLER));
+        assertArrayEquals(new Object[]{"50%"}, Descriptions.node(ExcavationNodes.MASTERY));
+        assertArrayEquals(new Object[]{"third", "2"}, Descriptions.node(SwordsmanshipNodes.BLADE_DANCER));
         assertArrayEquals(new Object[]{"2"}, Descriptions.ability("giga_drill_breaker"));
     }
 
     @Test
     void followTheConfig() {
         Config.apply("{\"mining\": {\"detonateRadius\": 6}, \"abilities\": {\"quickRecoveryPerRank\": 0.05}}");
-        assertEquals(6, Descriptions.node(Skill.MINING, "detonate")[0]);
-        assertEquals("5%", Descriptions.node(Skill.WOODCUTTING, "quick_recovery")[0]);
+        assertEquals(6, Descriptions.node(MiningNodes.DETONATE)[0]);
+        assertEquals("5%", Descriptions.node(WoodcuttingNodes.QUICK_RECOVERY)[0]);
     }
 
     /** Every description gets exactly as many numbers as it has places for them. */
@@ -67,7 +71,7 @@ class DescriptionsTest {
                 String key = tree.translationKey(id) + ".desc";
                 assertTrue(lang.has(key), key);
                 int places = count(lang.get(key).getAsString());
-                int given = Descriptions.node(skill, id).length;
+                int given = Descriptions.node(tree.ref(id)).length;
                 if (places != given) {
                     wrong.add(key + ": " + places + " places, " + given + " numbers");
                 }

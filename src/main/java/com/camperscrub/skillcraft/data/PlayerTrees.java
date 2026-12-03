@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.data;
 
+import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.Skill;
 
 import java.util.EnumMap;
@@ -38,6 +39,11 @@ public record PlayerTrees(Map<Skill, Map<String, Integer>> ranks) {
     /** The rank owned in one node: 0 if never bought. */
     public int rank(Skill skill, String nodeId) {
         return ranks(skill).getOrDefault(nodeId, 0);
+    }
+
+    /** The rank owned in one node: 0 if never bought. */
+    public int rank(NodeRef node) {
+        return rank(node.skill(), node.id());
     }
 
     /** A copy with one node's rank replaced. Never changes this object. */

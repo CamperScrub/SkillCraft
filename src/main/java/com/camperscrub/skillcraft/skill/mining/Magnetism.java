@@ -1,7 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
 import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
@@ -38,7 +37,7 @@ public final class Magnetism {
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.isSpectator() || !player.isAlive() || !player.getMainHandItem().is(ItemTags.PICKAXES)
-                    || trees.rank(player, Skill.MINING, MiningNodes.MAGNETISM) == 0) {
+                    || trees.rank(player, MiningNodes.MAGNETISM) == 0) {
                 continue;
             }
             for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class,

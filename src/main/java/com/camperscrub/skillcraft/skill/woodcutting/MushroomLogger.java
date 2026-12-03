@@ -2,9 +2,8 @@ package com.camperscrub.skillcraft.skill.woodcutting;
 
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.perk.ChainBreaker;
-import com.camperscrub.skillcraft.skill.Skill;
-import com.camperscrub.skillcraft.world.BlockShapes;
 import com.camperscrub.skillcraft.tree.TreeService;
+import com.camperscrub.skillcraft.world.BlockShapes;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +46,7 @@ public final class MushroomLogger {
                 || !(level instanceof ServerLevel serverLevel) || player.isCreative() || player.isShiftKeyDown()
                 || !isMushroomPart(state) || !player.getMainHandItem().is(ItemTags.AXES)
                 || placedBlocks.isPlaced(level, pos)
-                || trees.rank(serverPlayer, Skill.WOODCUTTING, WoodcuttingNodes.MUSHROOM_LOGGER) == 0) {
+                || trees.rank(serverPlayer, WoodcuttingNodes.MUSHROOM_LOGGER) == 0) {
             return;
         }
         List<BlockPos> mushroom = TreeSearch.connectedLogs(pos, candidate -> candidate.equals(pos)

@@ -1,6 +1,5 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
-import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.yield.YieldSource;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +19,7 @@ public final class Timber implements YieldSource {
     @Override
     public double yieldFor(ServerPlayer player, BlockState state) {
         if (!sweep.isSweeping() || !state.is(WoodcuttingTags.WOODCUTTING_YIELD)
-                || !trees.hasCapstone(player, Skill.WOODCUTTING, WoodcuttingNodes.TIMBER)) {
+                || !trees.hasCapstone(player, WoodcuttingNodes.TIMBER)) {
             return 0;
         }
         return WoodcuttingNodes.timberYield();
