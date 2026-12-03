@@ -45,8 +45,9 @@ Conventions worth knowing before changing things:
   timers, layouts) don't touch game state, so they're covered by plain JUnit tests.
 - **Config values are read fresh** through small static accessors, so `/skillcraft reload` applies
   without rebuilding anything.
-- **Node ids are saved in worlds.** Each is spelled once, in its skill's `*Nodes` class (or
-  `SharedNodes`); never rename one after release.
+- **Nodes are `NodeRef`s.** Each node is declared once, in its skill's `*Nodes` class, as a
+  `NodeRef` that carries its skill, and code passes that around rather than a skill and an id.
+  Node ids are saved in worlds, so never rename one after release.
 - **Listener order matters** where several features use the same event (most importantly the loot
   handlers around Yield). `SkillCraft.onInitialize` documents the order and keeps it in one place.
 - **Mixins can't take constructor arguments**, so the few things a mixin needs (`BreakSpeedBoosts`,

@@ -20,7 +20,8 @@ copying the previous one**, **knowledge spelled in several places** (node ids, t
   0.166.2 and Fabric Loader 0.20.1 with the class tweaks Loom applies, using JDK 25 and
   `-Xlint:all`. The original build had one compiler warning; the result has **none**.
 - The JUnit suite was run after every commit. Before: **392 tests, all passing**. After:
-  **401 tests, all passing** (new tests for `Ticks`, `LevelSteps`, `Numbers`).
+  **408 tests, all passing** (new tests for `Ticks`, `LevelSteps`, `Numbers`, `NodeRef`,
+  `SavedCooldowns`, and the tree builder refusing another skill's node).
 - Not done: launching the game. Mixins, Loom remapping and in-game behaviour aren't exercised
   by the unit tests, so run `./gradlew build` and the smoke test at the end before releasing.
 
@@ -49,7 +50,7 @@ copying the previous one**, **knowledge spelled in several places** (node ids, t
 | Smelter's Touch and Glassblower had byte-identical smelting caches (Sawmill a crafting variant) | `drops.RecipeResults` |
 | Ball, crater, 3×3 ring, sphere scan and nearest-first sorting scattered across Mining classes, with Woodcutting and Excavation importing them from `skill.mining` | `world.BlockShapes` |
 | "Seconds × 20", "round the countdown up, show m:ss" copied into a dozen places (plus a bare `* 20L`) | `util.Ticks` |
-| Node ids typed as string literals in `SkillTrees`, `Descriptions`, `KeyActiveInfo` and `TreeAbilityTuning`, separately from the `*Nodes` constants | All use the constants (switch labels included, so the compiler checks spelling); `tree.SharedNodes` for the ids every tree shares |
+| Node ids typed as string literals in `SkillTrees`, `Descriptions`, `KeyActiveInfo` and `TreeAbilityTuning`, separately from the `*Nodes` constants | All use the constants, which are now `NodeRef`s (see below); `skill.SharedNodes` for the nodes every tree shares |
 | The max level 1000 defined in three classes (one of which then ignored its own constant) | `Skill.MAX_LEVEL` |
 | The tree screen's "why can't I buy this" tooltip re-typed the server's message switch | `TreeMessages.refusal()` used by both |
 | Respec refund computed separately by the packet handler and the command | `TreeService.respec()` returns a `RespecOutcome` with the refund |
@@ -77,6 +78,35 @@ same kind.
   `Map<String, long[]>` whose slots had to be remembered by position (now a `SavedCooldown`
   record), and a `boolean[]` smuggled into a lambda in the client entry point.
 
+## Nodes as one value: `NodeRef`
+
+A node used to be named by two separate arguments, a `Skill` and a `String` id, at about 100 call
+sites (`trees.rank(player, Skill.MINING, MiningNodes.RICH_VEINS)`), so a node could be paired with
+the wrong skill and still compile. Now `skill.NodeRef(skill, id)` is the one value for a node or
+capstone, and `MiningNodes.RICH_VEINS` carries `Skill.MINING` with it:
+
+- `TreeService.rank/isOn/hasCapstone/buy/toggle`, `PerkToggles`, the node perk helpers
+  (`NodeYield`, `NodeSpeedBoost`, `NodeDurabilitySaver`, `ActiveNodeYield`, `AbilityExtender`,
+  `AreaBreaker`), `TreasureTableSwap`, `KeyActiveInfo`, `TreeMessages` and `Descriptions` take a
+  `NodeRef`. Commands and network payloads still carry two ids and become a `NodeRef` where they
+  arrive.
+- `NodeRef` owns the names derived from a node: `key()` ("mining:rich_veins"), `translationKey()`
+  and `descriptionKey()`, instead of each caller building them.
+- What the type system can't catch is checked at start-up: the tree builder and `Descriptions`
+  refuse a node from another skill's tree, and the helpers bound to a super ability refuse a node
+  from another tree (`NodeRef.requireIn`).
+- `Descriptions` is a table keyed by `NodeRef` instead of four string switches.
+- `NodeRefTest` checks in both directions that every `*Nodes` constant is in its own tree and that
+  every tree node has a constant. It replaces three hand-written lists, and covers Mining, which
+  had none.
+
+Two places turned a node into a string where the compiler couldn't see it: `SavedCooldowns` built
+the save name by concatenation and matched it with `equals(Object)`, so after the change saved V
+perk cooldowns would silently have stopped restoring. They're now saved as
+`"active.<skill>:<node>"` (the earlier recommendation), and the older `"active.<node>"` names are
+still read, so cooldowns saved by the previous build survive the update. `PerkToggles` keeps its
+saved `"skill:node"` format, now pinned by a test.
+
 ## Dead code removed
 
 `LuckyStrikeMessages`, `SweepMessages`, `StabMessages`, `RefinedFindsMessages` (nothing registered
@@ -86,29 +116,24 @@ user). The README was still the Fabric template's and has been rewritten.
 
 ## Not changed, and recommended next steps
 
-1. **A `NodeRef(Skill, String)` value type.** About 100 call sites pass a `Skill` and a node id
-   separately (`trees.rank(player, Skill.MINING, MiningNodes.RICH_VEINS)`), so a mismatched pair
-   compiles. Worth doing, but it touches most perks and the tests, so I left it as a separate
-   decision.
-2. **`ServerPlayerGameModeMixin`** pushes onto `BlockXpBoosts`' stack at `destroyBlock` HEAD and
+1. **`ServerPlayerGameModeMixin`** pushes onto `BlockXpBoosts`' stack at `destroyBlock` HEAD and
    pops at RETURN. If `destroyBlock` throws, the pop is skipped and later XP boosts read a stale
    entry. A `@WrapMethod` with try/finally would make it airtight.
-3. **Saved V-perk cooldowns are keyed by node id only** (`active.detonate`). That's unique today,
-   but `momentum` already exists in two trees; keying by `KeyActiveInfo.key()` (reading the old
-   key as a fallback) would make it future-proof.
-4. **The static mixin bridges** (`BreakSpeedBoosts`, `BlockXpBoosts`, `DurabilitySavers`,
+2. **The static mixin bridges** (`BreakSpeedBoosts`, `BlockXpBoosts`, `DurabilitySavers`,
    `CritPerks`, `Archaeologist`) are a necessary compromise with mixins and are now documented as
    such. `CritPerks`' streak map outlives a singleplayer world; harmless but could be cleared on
    server stop.
-5. **In-game tests.** Wiring that depends on event order (Smelter's Touch → Yield → Sawmill →
+3. **In-game tests.** Wiring that depends on event order (Smelter's Touch → Yield → Sawmill →
    Lucky Strike) has no automated test. A few Fabric gametests would lock it in.
-6. Minor: the empty `skillcraft.client.mixins.json` could be removed until it's needed; the
+4. Minor: the empty `skillcraft.client.mixins.json` could be removed until it's needed; the
    composition root still uses wildcard imports; `build.gradle` still carries template comments.
 
 ## In-game smoke test before release
 
 - Each V perk (Detonate, Hurl, Ground Pound, Whirlwind): fires, shows its cooldown, a press with
-  no target costs nothing, and the cooldown survives a relog.
+  no target costs nothing, and the cooldown survives a relog. Also log out on the previous build
+  with a V perk cooling down and back in on this one: the cooldown should still be there.
+- Switch Sawmill off, relog, and check it's still off (the saved toggle format is unchanged).
 - Tunnel Bore and Wide Dig break 3×3 during their ability; Ore Sense and Dowsing outlines appear
   and clear.
 - Smelter's Touch ingots are copied by Yield; Sawmill turns Yield's extra logs into planks;
