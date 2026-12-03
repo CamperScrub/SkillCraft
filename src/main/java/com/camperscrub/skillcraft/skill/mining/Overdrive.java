@@ -1,8 +1,8 @@
 package com.camperscrub.skillcraft.skill.mining;
 
-import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.perk.AbilityExtender;
 import com.camperscrub.skillcraft.tree.TreeService;

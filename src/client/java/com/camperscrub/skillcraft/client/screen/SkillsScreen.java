@@ -1,10 +1,10 @@
 package com.camperscrub.skillcraft.client.screen;
 
-import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.client.hud.SkillIcons;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.PlayerTrees;
 import com.camperscrub.skillcraft.data.SkillAttachments;
+import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.feedback.SkillStyle;
 import com.camperscrub.skillcraft.feedback.SkillTier;

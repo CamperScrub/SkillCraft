@@ -114,19 +114,25 @@ them; `PassiveMessages` replaced them), `BuyNodePayload` and its receiver (the s
 `BuyNodesPayload`), `OreSenseScan` (moved), and `PlainProcRoller` (moved to the tests, its only
 user). The README was still the Fabric template's and has been rewritten.
 
-## Not changed, and recommended next steps
+## Follow-up fixes
 
-1. **`ServerPlayerGameModeMixin`** pushes onto `BlockXpBoosts`' stack at `destroyBlock` HEAD and
-   pops at RETURN. If `destroyBlock` throws, the pop is skipped and later XP boosts read a stale
-   entry. A `@WrapMethod` with try/finally would make it airtight.
-2. **The static mixin bridges** (`BreakSpeedBoosts`, `BlockXpBoosts`, `DurabilitySavers`,
-   `CritPerks`, `Archaeologist`) are a necessary compromise with mixins and are now documented as
-   such. `CritPerks`' streak map outlives a singleplayer world; harmless but could be cleared on
-   server stop.
-3. **In-game tests.** Wiring that depends on event order (Smelter's Touch → Yield → Sawmill →
-   Lucky Strike) has no automated test. A few Fabric gametests would lock it in.
-4. Minor: the empty `skillcraft.client.mixins.json` could be removed until it's needed; the
-   composition root still uses wildcard imports; `build.gradle` still carries template comments.
+- **`ServerPlayerGameModeMixin`** used separate HEAD and RETURN injections, so a `destroyBlock`
+  that threw left a stale entry on `BlockXpBoosts`' stack. It's now one MixinExtras
+  `@WrapMethod` with try/finally (MixinExtras ships with Fabric Loader).
+- **`CritPerks`** clears its Blade Dancer streaks when the server stops, so they don't outlive a
+  singleplayer world.
+- **Tidy-ups:** imports are ordered the same way in every file, and an `.editorconfig` keeps it
+  that way in IntelliJ and other editors. The empty client mixin config is gone, the
+  composition root has explicit imports, and `build.gradle` has lost the template's comments.
+  Tree branch names were left as text: each is spelled in one place only.
+
+## Not changed, and recommended next step
+
+**In-game tests.** Wiring that depends on event order (Smelter's Touch → Yield → Sawmill → Lucky
+Strike) has no automated test. A few Fabric gametests would lock it in; they need Gradle and a
+game server to run, so they're best written where both are available. The static mixin bridges
+(`BreakSpeedBoosts`, `BlockXpBoosts`, `DurabilitySavers`, `CritPerks`, `Archaeologist`) remain a
+deliberate compromise, since mixins can't take constructor arguments.
 
 ## In-game smoke test before release
 
@@ -140,4 +146,6 @@ user). The README was still the Fabric template's and has been rewritten.
   Lucky Strike still drops its bonus.
 - Skills screen: Overview tab text and numbers, tree tooltips for a locked node, respec message
   with the refunded points.
+- Break blocks with Super Breaker running and check the XP orbs are still boosted (the XP mixin
+  changed).
 - Keys R, V, ~ and K; `/skillcraft reload` after editing `config/skillcraft.json`.

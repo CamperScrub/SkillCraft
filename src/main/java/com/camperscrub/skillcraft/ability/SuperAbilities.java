@@ -1,11 +1,10 @@
 package com.camperscrub.skillcraft.ability;
 
+import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.GigaDrillBreaker;
 import com.camperscrub.skillcraft.skill.mining.SuperBreaker;
 import com.camperscrub.skillcraft.skill.swordsmanship.SerratedStrikes;
 import com.camperscrub.skillcraft.skill.woodcutting.LumberFrenzy;
-
-import com.camperscrub.skillcraft.skill.Skill;
 
 import java.util.List;
 

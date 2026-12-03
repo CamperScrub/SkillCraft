@@ -1,8 +1,8 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
-import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.ability.AbilityService;
 import com.camperscrub.skillcraft.ability.SuperAbility;
+import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
@@ -61,4 +61,4 @@ public final class LumberFrenzyOrbs {
             ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), xp);
         }
     }
-}
+}

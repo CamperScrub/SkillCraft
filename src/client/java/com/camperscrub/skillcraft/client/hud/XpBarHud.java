@@ -1,8 +1,8 @@
 package com.camperscrub.skillcraft.client.hud;
 
-import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.data.PlayerSkills;
 import com.camperscrub.skillcraft.data.SkillAttachments;
+import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.feedback.SkillPalette;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.xp.XpChangeTracker;

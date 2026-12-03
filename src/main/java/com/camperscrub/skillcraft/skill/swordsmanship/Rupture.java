@@ -39,4 +39,4 @@ public final class Rupture {
     public static double playerTickDamage(int level) {
         return Config.get().passives.rupturePlayerDamageBase + Config.get().passives.rupturePlayerDamagePerLevel * level;
     }
-}
+}

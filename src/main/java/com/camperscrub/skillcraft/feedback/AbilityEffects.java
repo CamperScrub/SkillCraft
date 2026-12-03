@@ -1,9 +1,9 @@
 package com.camperscrub.skillcraft.feedback;
 
-import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.ability.AbilityFeedback;
 import com.camperscrub.skillcraft.ability.AbilityTimings;
 import com.camperscrub.skillcraft.ability.SuperAbility;
+import com.camperscrub.skillcraft.util.Ticks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ColorParticleOption;

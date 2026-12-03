@@ -1,7 +1,7 @@
 package com.camperscrub.skillcraft.feedback;
 
-import com.camperscrub.skillcraft.config.SkillCraftConfig;
 import com.camperscrub.skillcraft.config.Config;
+import com.camperscrub.skillcraft.config.SkillCraftConfig;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
 import com.camperscrub.skillcraft.xp.XpAward;

@@ -1,8 +1,9 @@
 package com.camperscrub.skillcraft.xp;
 
-import java.util.function.DoubleSupplier;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.data.SpawnOrigin;
+
+import java.util.function.DoubleSupplier;
 
 import static java.lang.Math.min;
 import static java.lang.Math.round;
