@@ -10,13 +10,17 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The growing effect of a gathering ability: +5 Yield per step on the skill's Yield blocks, only
- * while the ability is active. Super Breaker uses it now; Lumber Frenzy and Giga Drill Breaker
- * can reuse it.
+ * while the ability is active. Super Breaker, Lumber Frenzy and Giga Drill Breaker each have one.
  */
 public final class AbilityYield implements YieldSource {
 
     public static double yieldPerStep() {
         return Config.get().abilities.yieldPerStep;
+    }
+
+    /** The bonus Yield while active at a skill level: {@link #yieldPerStep()} for every step. */
+    public static double yieldAtLevel(int level) {
+        return yieldPerStep() * AbilityTimings.steps(level);
     }
 
     private final SuperAbility ability;
@@ -36,6 +40,6 @@ public final class AbilityYield implements YieldSource {
         if (!state.is(blocks) || !abilities.isActive(player, ability)) {
             return 0;
         }
-        return yieldPerStep() * AbilityTimings.steps(levels.level(player, ability.skill()));
+        return yieldAtLevel(levels.level(player, ability.skill()));
     }
-}
+}

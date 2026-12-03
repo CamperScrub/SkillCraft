@@ -361,7 +361,7 @@ public final class SkillScreen extends Screen {
     }
 
     private void drawAbilityColumn(GuiGraphicsExtractor graphics, int x, int y, int width, int level, int light) {
-        SuperAbility ability = SuperAbilities.ALL.stream().filter(a -> a.skill() == skill).findFirst().orElseThrow();
+        SuperAbility ability = SuperAbilities.of(skill);
         y = heading(graphics, "skillcraft.screen.overview.ability", x, y);
         graphics.text(font, ability.name(), x, y, light);
         y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.ability_desc." + ability.id(),
@@ -424,7 +424,7 @@ public final class SkillScreen extends Screen {
             return Component.translatable("skillcraft.screen.overview.hemorrhage",
                     Numbers.percent(Hemorrhage.bonusDamage(level)), Hemorrhage.maxStacks(level));
         }
-        return Component.translatable("skillcraft.ability.bonus_yield", AbilityTimings.steps(level) * 5);
+        return SuperAbilities.of(skill).improvement(level);
     }
 
     private void drawTree(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {

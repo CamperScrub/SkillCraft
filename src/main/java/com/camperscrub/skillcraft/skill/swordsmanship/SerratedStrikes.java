@@ -4,7 +4,6 @@ import com.camperscrub.skillcraft.ability.SuperAbility;
 import com.camperscrub.skillcraft.feedback.Numbers;
 import com.camperscrub.skillcraft.skill.Skill;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -50,13 +49,5 @@ public final class SerratedStrikes implements SuperAbility {
     @Override
     public Component improvement(int level) {
         return Component.translatable("skillcraft.ability.hemorrhage", Numbers.percent(Hemorrhage.bonusDamage(level)));
-    }
-
-    @Override
-    public void start(ServerPlayer player, int level) {
-    }
-
-    @Override
-    public void end(ServerPlayer player) {
     }
 }

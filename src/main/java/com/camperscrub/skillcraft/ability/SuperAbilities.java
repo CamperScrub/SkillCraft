@@ -5,6 +5,8 @@ import com.camperscrub.skillcraft.skill.mining.SuperBreaker;
 import com.camperscrub.skillcraft.skill.swordsmanship.SerratedStrikes;
 import com.camperscrub.skillcraft.skill.woodcutting.LumberFrenzy;
 
+import com.camperscrub.skillcraft.skill.Skill;
+
 import java.util.List;
 
 /**
@@ -23,5 +25,10 @@ public final class SuperAbilities {
             List.of(SUPER_BREAKER, LUMBER_FRENZY, GIGA_DRILL_BREAKER, SERRATED_STRIKES);
 
     private SuperAbilities() {
+    }
+
+    /** The super ability of {@code skill}'s tree. Every skill has exactly one. */
+    public static SuperAbility of(Skill skill) {
+        return ALL.stream().filter(ability -> ability.skill() == skill).findFirst().orElseThrow();
     }
 }

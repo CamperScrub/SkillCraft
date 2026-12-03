@@ -9,8 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * One skill's super ability. {@link AbilityService} runs the timer and messages; an ability only
- * says which tool readies it, which blocks start it, and what happens while it's on.
- * Adding Lumber Frenzy later means adding a class like this, not editing the service.
+ * says which tool readies it, what starts it, and what happens while it's on. Adding an ability
+ * means adding a class like this (most gathering ones just extend {@link GatheringAbility}), not
+ * editing the service.
  */
 public interface SuperAbility {
 
@@ -41,20 +42,19 @@ public interface SuperAbility {
         return 1;
     }
 
+    /** What the growing effect is at {@code level}, for the "improved" message ("+10 Yield"). */
+    Component improvement(int level);
+
     /**
-     * What the growing effect is at {@code level}, for the "improved" message. The default is the
-     * gathering abilities' Yield bonus ("+10 Yield"); Swordsmanship's ability will override it.
+     * Called once when the ability starts. Most abilities work by being asked whether they're
+     * active, so the default does nothing.
      */
-    default Component improvement(int level) {
-        return Component.translatable("skillcraft.ability.bonus_yield",
-                AbilityYield.yieldPerStep() * AbilityTimings.steps(level));
+    default void start(ServerPlayer player, int level) {
     }
 
-    /** Called once when the ability starts. */
-    void start(ServerPlayer player, int level);
-
     /** Called once when it ends, to undo whatever {@link #start} did. */
-    void end(ServerPlayer player);
+    default void end(ServerPlayer player) {
+    }
 
     default Component name() {
         return Component.translatable("ability.skillcraft." + id());
