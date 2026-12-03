@@ -31,6 +31,7 @@ import com.camperscrub.skillcraft.skill.swordsmanship.*;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.woodcutting.*;
 import com.camperscrub.skillcraft.tree.SkillPointRules;
+import com.camperscrub.skillcraft.tree.SharedNodes;
 import com.camperscrub.skillcraft.tree.TreeRules;
 import com.camperscrub.skillcraft.tree.TreeService;
 import com.camperscrub.skillcraft.xp.*;
@@ -83,7 +84,7 @@ public class SkillCraft implements ModInitializer {
         TreeService trees = new TreeService(new TreeRules(pointRules), levels);
         new TreeEventHandler(trees, actionBar).register();
         AbilityService abilities = new AbilityService(superAbilities, levels, new AbilityStatusSender(),
-                new AbilityEffects((player, ability) -> trees.hasCapstone(player, ability.skill(), TreeAbilityTuning.MASTERY)),
+                new AbilityEffects((player, ability) -> trees.hasCapstone(player, ability.skill(), SharedNodes.MASTERY)),
                 new TreeAbilityTuning(trees));
         new AbilityEventHandler(abilities).register();
         BreakSpeedBoosts.register((player, state) ->

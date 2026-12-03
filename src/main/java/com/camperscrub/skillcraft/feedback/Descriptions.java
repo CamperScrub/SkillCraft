@@ -4,6 +4,11 @@ import com.camperscrub.skillcraft.util.Ticks;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.config.SkillCraftConfig;
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
+import com.camperscrub.skillcraft.skill.mining.MiningNodes;
+import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
+import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
+import com.camperscrub.skillcraft.tree.SharedNodes;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -29,13 +34,14 @@ public final class Descriptions {
         SkillCraftConfig.Abilities a = c.abilities;
         // Shared by every tree
         switch (id) {
-            case "extended_breaker", "extended_frenzy", "extended_drill", "extended_strikes" -> {
+            case MiningNodes.EXTENDED_BREAKER, WoodcuttingNodes.EXTENDED_FRENZY, ExcavationNodes.EXTENDED_DRILL,
+                 SwordsmanshipNodes.EXTENDED_STRIKES -> {
                 return args(a.extendedSecondsPerRank);
             }
-            case "quick_recovery" -> {
+            case SharedNodes.QUICK_RECOVERY -> {
                 return args(percent(a.quickRecoveryPerRank));
             }
-            case "mastery" -> {
+            case SharedNodes.MASTERY -> {
                 return args(percent(1 - a.masteryCooldownMultiplier));
             }
             default -> {
@@ -62,78 +68,78 @@ public final class Descriptions {
 
     private static Object[] mining(SkillCraftConfig.Mining m, String id) {
         return switch (id) {
-            case "vein_miner" -> args(m.veinMinerMaxOres);
-            case "jackpot" -> args(percent(m.jackpotChance), timesYield(m.jackpotYield));
-            case "rich_veins" -> args(number(m.richVeinsYieldPerRank));
-            case "gem_sense" -> args(number(m.gemSenseYieldPerRank));
-            case "magnetism" -> args(number(m.magnetismRadius));
-            case "hardened_picks" -> args(percent(m.hardenedPicksSavePerRank));
-            case "swift_strikes" -> args(percent(m.swiftStrikesSpeedPerRank));
-            case "overdrive" -> args(seconds(m.overdriveTicksPerOre), seconds(m.overdriveMaxTicks));
-            case "detonate" -> args(m.detonateRadius, number(m.detonateRange), m.detonateCooldownSeconds);
-            case "deep_sense" -> args(m.deepSenseBlocksPerRank);
-            case "deepslate_riches" -> args(number(m.deepslateRichesYieldPerRank));
-            case "spelunker" -> args(percent(m.spelunkerXpPerRank));
-            case "deep_dweller" -> args(number(m.deepDwellerBelowY), percent(1.0 / m.deepDwellerEveryTicks));
+            case MiningNodes.VEIN_MINER -> args(m.veinMinerMaxOres);
+            case MiningNodes.JACKPOT -> args(percent(m.jackpotChance), timesYield(m.jackpotYield));
+            case MiningNodes.RICH_VEINS -> args(number(m.richVeinsYieldPerRank));
+            case MiningNodes.GEM_SENSE -> args(number(m.gemSenseYieldPerRank));
+            case MiningNodes.MAGNETISM -> args(number(m.magnetismRadius));
+            case MiningNodes.HARDENED_PICKS -> args(percent(m.hardenedPicksSavePerRank));
+            case MiningNodes.SWIFT_STRIKES -> args(percent(m.swiftStrikesSpeedPerRank));
+            case MiningNodes.OVERDRIVE -> args(seconds(m.overdriveTicksPerOre), seconds(m.overdriveMaxTicks));
+            case MiningNodes.DETONATE -> args(m.detonateRadius, number(m.detonateRange), m.detonateCooldownSeconds);
+            case MiningNodes.DEEP_SENSE -> args(m.deepSenseBlocksPerRank);
+            case MiningNodes.DEEPSLATE_RICHES -> args(number(m.deepslateRichesYieldPerRank));
+            case MiningNodes.SPELUNKER -> args(percent(m.spelunkerXpPerRank));
+            case MiningNodes.DEEP_DWELLER -> args(number(m.deepDwellerBelowY), percent(1.0 / m.deepDwellerEveryTicks));
             default -> NONE;
         };
     }
 
     private static Object[] woodcutting(SkillCraftConfig.Woodcutting w, String id) {
         return switch (id) {
-            case "timber" -> args(number(w.timberYield));
-            case "forest_walker" -> args(w.forestWalkerReach);
-            case "bountiful_logs" -> args(number(w.bountifulLogsYieldPerRank));
-            case "golden_harvest" -> args(percent(w.goldenHarvestAppleChancePerRank),
+            case WoodcuttingNodes.TIMBER -> args(number(w.timberYield));
+            case WoodcuttingNodes.FOREST_WALKER -> args(w.forestWalkerReach);
+            case WoodcuttingNodes.BOUNTIFUL_LOGS -> args(number(w.bountifulLogsYieldPerRank));
+            case WoodcuttingNodes.GOLDEN_HARVEST -> args(percent(w.goldenHarvestAppleChancePerRank),
                     percent(w.goldenHarvestGoldenAppleChancePerRank));
-            case "orchardist", "forager" -> args(w.leafBonusExtraRolls + 1);
-            case "hardened_axes" -> args(percent(w.hardenedAxesSavePerRank));
-            case "sharp_axes" -> args(percent(w.sharpAxesSpeedPerRank));
-            case "wider_sweep" -> args(w.widerSweepLogsPerRank);
-            case "momentum" -> args(seconds(w.momentumTicksPerLog), seconds(w.momentumMaxTicks));
-            case "hurl" -> args(number(w.hurlRange), w.hurlCooldownSeconds);
-            case "green_thumb" -> args(w.greenThumbRadius, percent(w.greenThumbFasterPerRank));
-            case "sawmill" -> args(w.sawmillPlanksPerLog);
+            case WoodcuttingNodes.ORCHARDIST, WoodcuttingNodes.FORAGER -> args(w.leafBonusExtraRolls + 1);
+            case WoodcuttingNodes.HARDENED_AXES -> args(percent(w.hardenedAxesSavePerRank));
+            case WoodcuttingNodes.SHARP_AXES -> args(percent(w.sharpAxesSpeedPerRank));
+            case WoodcuttingNodes.WIDER_SWEEP -> args(w.widerSweepLogsPerRank);
+            case WoodcuttingNodes.MOMENTUM -> args(seconds(w.momentumTicksPerLog), seconds(w.momentumMaxTicks));
+            case WoodcuttingNodes.HURL -> args(number(w.hurlRange), w.hurlCooldownSeconds);
+            case WoodcuttingNodes.GREEN_THUMB -> args(w.greenThumbRadius, percent(w.greenThumbFasterPerRank));
+            case WoodcuttingNodes.SAWMILL -> args(w.sawmillPlanksPerLog);
             default -> NONE;
         };
     }
 
     private static Object[] excavation(SkillCraftConfig.Excavation e, String id) {
         return switch (id) {
-            case "dowsing" -> args(e.dowsingRadius);
-            case "buried_riches" -> args(timesWord(e.buriedRichesMultiplier));
-            case "treasure_sense" -> args(number(e.treasureSenseFindPerRank));
-            case "keen_eye" -> args(percent(e.keenEyeSecondFindPerRank));
-            case "gold_digger", "fossil_hunter" -> args(percent(e.treasureSwapChance));
-            case "hardened_shovels" -> args(percent(e.hardenedShovelsSavePerRank));
-            case "power_dig" -> args(number(e.powerDigYieldPerRank));
-            case "momentum" -> args(seconds(e.momentumTicksPerBlock), seconds(e.momentumMaxTicks));
-            case "ground_pound" -> args(e.groundPoundWidth, e.groundPoundDepth, number(e.groundPoundRange),
+            case ExcavationNodes.DOWSING -> args(e.dowsingRadius);
+            case ExcavationNodes.BURIED_RICHES -> args(timesWord(e.buriedRichesMultiplier));
+            case ExcavationNodes.TREASURE_SENSE -> args(number(e.treasureSenseFindPerRank));
+            case ExcavationNodes.KEEN_EYE -> args(percent(e.keenEyeSecondFindPerRank));
+            case ExcavationNodes.GOLD_DIGGER, ExcavationNodes.FOSSIL_HUNTER -> args(percent(e.treasureSwapChance));
+            case ExcavationNodes.HARDENED_SHOVELS -> args(percent(e.hardenedShovelsSavePerRank));
+            case ExcavationNodes.POWER_DIG -> args(number(e.powerDigYieldPerRank));
+            case ExcavationNodes.MOMENTUM -> args(seconds(e.momentumTicksPerBlock), seconds(e.momentumMaxTicks));
+            case ExcavationNodes.GROUND_POUND -> args(e.groundPoundWidth, e.groundPoundDepth, number(e.groundPoundRange),
                     e.groundPoundCooldownSeconds);
-            case "rich_soil" -> args(number(e.richSoilYieldPerRank));
-            case "clay_collector" -> args(e.clayCollectorBallsPerRank);
+            case ExcavationNodes.RICH_SOIL -> args(number(e.richSoilYieldPerRank));
+            case ExcavationNodes.CLAY_COLLECTOR -> args(e.clayCollectorBallsPerRank);
             default -> NONE;
         };
     }
 
     private static Object[] swordsmanship(SkillCraftConfig.Swordsmanship s, String id) {
         return switch (id) {
-            case "crippling_cuts" -> args(percent(s.cripplingCutsSlow));
-            case "blade_dancer" -> args(ordinal(s.bladeDancerEvery), number(s.bladeDancerCrit));
-            case "exsanguinate" -> args(percent(s.exsanguinateHealth));
-            case "deep_cuts" -> args(percent(s.deepCutsChancePerRank));
-            case "open_wounds" -> args(percent(s.openWoundsDamagePerRank));
-            case "lingering_wounds" -> args(percent(s.lingeringWoundsLonger));
-            case "thin_blood" -> args(percent(s.thinBloodDamage));
-            case "hardened_blades" -> args(percent(s.hardenedBladesSavePerRank));
-            case "keen_edge" -> args(percent(s.keenEdgeCritPerRank));
-            case "swift_blade" -> args(percent(s.swiftBladeSpeedPerRank));
-            case "executioner" -> args(percent(s.executionerDamagePerRank), percent(s.executionerHealth));
-            case "riposte" -> args(percent(s.riposteDamage), s.riposteWindowSeconds);
-            case "lunge" -> args(number(s.lungeDamage), percent(s.lungeHealth));
-            case "wide_spread" -> args(s.wideSpreadTargetsPerRank, number(s.wideSpreadReachPerRank));
-            case "bloodrush" -> args(seconds(s.bloodrushTicksPerHit), seconds(s.bloodrushMaxTicks));
-            case "whirlwind" -> args(number(s.whirlwindRadius), s.whirlwindCooldownSeconds);
+            case SwordsmanshipNodes.CRIPPLING_CUTS -> args(percent(s.cripplingCutsSlow));
+            case SwordsmanshipNodes.BLADE_DANCER -> args(ordinal(s.bladeDancerEvery), number(s.bladeDancerCrit));
+            case SwordsmanshipNodes.EXSANGUINATE -> args(percent(s.exsanguinateHealth));
+            case SwordsmanshipNodes.DEEP_CUTS -> args(percent(s.deepCutsChancePerRank));
+            case SwordsmanshipNodes.OPEN_WOUNDS -> args(percent(s.openWoundsDamagePerRank));
+            case SwordsmanshipNodes.LINGERING_WOUNDS -> args(percent(s.lingeringWoundsLonger));
+            case SwordsmanshipNodes.THIN_BLOOD -> args(percent(s.thinBloodDamage));
+            case SwordsmanshipNodes.HARDENED_BLADES -> args(percent(s.hardenedBladesSavePerRank));
+            case SwordsmanshipNodes.KEEN_EDGE -> args(percent(s.keenEdgeCritPerRank));
+            case SwordsmanshipNodes.SWIFT_BLADE -> args(percent(s.swiftBladeSpeedPerRank));
+            case SwordsmanshipNodes.EXECUTIONER -> args(percent(s.executionerDamagePerRank), percent(s.executionerHealth));
+            case SwordsmanshipNodes.RIPOSTE -> args(percent(s.riposteDamage), s.riposteWindowSeconds);
+            case SwordsmanshipNodes.LUNGE -> args(number(s.lungeDamage), percent(s.lungeHealth));
+            case SwordsmanshipNodes.WIDE_SPREAD -> args(s.wideSpreadTargetsPerRank, number(s.wideSpreadReachPerRank));
+            case SwordsmanshipNodes.BLOODRUSH -> args(seconds(s.bloodrushTicksPerHit), seconds(s.bloodrushMaxTicks));
+            case SwordsmanshipNodes.WHIRLWIND -> args(number(s.whirlwindRadius), s.whirlwindCooldownSeconds);
             default -> NONE;
         };
     }

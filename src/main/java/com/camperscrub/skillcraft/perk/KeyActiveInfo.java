@@ -5,6 +5,10 @@ import java.util.function.ToIntFunction;
 import com.camperscrub.skillcraft.config.SkillCraftConfig;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
+import com.camperscrub.skillcraft.skill.mining.MiningNodes;
+import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
+import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -23,13 +27,13 @@ import java.util.Optional;
  */
 public record KeyActiveInfo(Skill skill, String node, TagKey<Item> tools, ToIntFunction<SkillCraftConfig> cooldownSeconds) {
 
-    public static final KeyActiveInfo DETONATE = new KeyActiveInfo(Skill.MINING, "detonate", ItemTags.PICKAXES,
+    public static final KeyActiveInfo DETONATE = new KeyActiveInfo(Skill.MINING, MiningNodes.DETONATE, ItemTags.PICKAXES,
             config -> config.mining.detonateCooldownSeconds);
-    public static final KeyActiveInfo HURL = new KeyActiveInfo(Skill.WOODCUTTING, "hurl", ItemTags.AXES,
+    public static final KeyActiveInfo HURL = new KeyActiveInfo(Skill.WOODCUTTING, WoodcuttingNodes.HURL, ItemTags.AXES,
             config -> config.woodcutting.hurlCooldownSeconds);
-    public static final KeyActiveInfo GROUND_POUND = new KeyActiveInfo(Skill.EXCAVATION, "ground_pound",
+    public static final KeyActiveInfo GROUND_POUND = new KeyActiveInfo(Skill.EXCAVATION, ExcavationNodes.GROUND_POUND,
             ItemTags.SHOVELS, config -> config.excavation.groundPoundCooldownSeconds);
-    public static final KeyActiveInfo WHIRLWIND = new KeyActiveInfo(Skill.SWORDSMANSHIP, "whirlwind", ItemTags.SWORDS,
+    public static final KeyActiveInfo WHIRLWIND = new KeyActiveInfo(Skill.SWORDSMANSHIP, SwordsmanshipNodes.WHIRLWIND, ItemTags.SWORDS,
             config -> config.swordsmanship.whirlwindCooldownSeconds);
 
     public static final List<KeyActiveInfo> ALL = List.of(DETONATE, HURL, GROUND_POUND, WHIRLWIND);

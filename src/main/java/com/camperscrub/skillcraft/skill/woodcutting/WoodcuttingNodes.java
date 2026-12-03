@@ -23,6 +23,7 @@ public final class WoodcuttingNodes {
     // Frenzy
     public static final String HARDENED_AXES = "hardened_axes";
     public static final String SHARP_AXES = "sharp_axes";
+    public static final String EXTENDED_FRENZY = "extended_frenzy";
     public static final String WIDER_SWEEP = "wider_sweep";
     public static final String MOMENTUM = "momentum";
     public static final String HURL = "hurl";

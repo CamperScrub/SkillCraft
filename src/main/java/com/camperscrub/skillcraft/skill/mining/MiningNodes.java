@@ -22,6 +22,7 @@ public final class MiningNodes {
     // Demolition
     public static final String HARDENED_PICKS = "hardened_picks";
     public static final String SWIFT_STRIKES = "swift_strikes";
+    public static final String EXTENDED_BREAKER = "extended_breaker";
     public static final String OVERDRIVE = "overdrive";
     public static final String DETONATE = "detonate";
 

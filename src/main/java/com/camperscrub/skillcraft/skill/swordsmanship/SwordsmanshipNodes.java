@@ -29,6 +29,7 @@ public final class SwordsmanshipNodes {
     public static final String LUNGE = "lunge";
 
     // Serrated
+    public static final String EXTENDED_STRIKES = "extended_strikes";
     public static final String WIDE_SPREAD = "wide_spread";
     public static final String BLOODRUSH = "bloodrush";
     public static final String WHIRLWIND = "whirlwind";

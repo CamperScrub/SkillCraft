@@ -19,6 +19,7 @@ import com.camperscrub.skillcraft.network.RespecPayload;
 import com.camperscrub.skillcraft.network.TogglePerkPayload;
 import com.camperscrub.skillcraft.perk.KeyActiveInfo;
 import com.camperscrub.skillcraft.perk.TreeAbilityTuning;
+import com.camperscrub.skillcraft.tree.SharedNodes;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.swordsmanship.Hemorrhage;
 import com.camperscrub.skillcraft.tree.BuyResult;
@@ -373,11 +374,10 @@ public final class SkillScreen extends Screen {
             return;
         }
         Map<String, Integer> ranks = ranks();
-        int seconds = AbilityTimings.durationSeconds(level) + TreeAbilityTuning.extraSecondsPerRank()
-                * ranks.getOrDefault(TreeAbilityTuning.extendedNode(skill), 0);
-        boolean mastered = tree.capstone(TreeAbilityTuning.MASTERY).map(c -> c.unlockedAt(level)).orElse(false);
-        long cooldown = Math.round(AbilityTimings.cooldownSeconds() * TreeAbilityTuning.cooldownMultiplier(
-                ranks.getOrDefault(TreeAbilityTuning.QUICK_RECOVERY, 0), mastered));
+        int seconds = AbilityTimings.durationSeconds(level)
+                + TreeAbilityTuning.extraSeconds(ranks.getOrDefault(TreeAbilityTuning.extendedNode(skill), 0));
+        boolean mastered = tree.capstone(SharedNodes.MASTERY).map(c -> c.unlockedAt(level)).orElse(false);
+        long cooldown = TreeAbilityTuning.cooldownSeconds(ranks.getOrDefault(SharedNodes.QUICK_RECOVERY, 0), mastered);
         y = wrapped(graphics, Component.translatable("skillcraft.screen.overview.timing", seconds,
                 Ticks.minutesAndSeconds(cooldown)), x + 4, y, width - 4, WHITE);
         y = wrapped(graphics, growingEffect(level), x + 4, y, width - 4, WHITE);

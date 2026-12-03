@@ -1,6 +1,10 @@
 package com.camperscrub.skillcraft.tree;
 
 import com.camperscrub.skillcraft.skill.Skill;
+import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
+import com.camperscrub.skillcraft.skill.mining.MiningNodes;
+import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
+import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -10,86 +14,88 @@ import java.util.Map;
  * section). Shared by the server and client so both always agree. Each tree's branches cost
  * exactly 150 points; a branch reads top down, each node needing the one above it.
  *
- * <p>Node and capstone ids are saved, so never rename one after release.
+ * <p>Node and capstone ids are saved, so never rename one after release. They're defined once, in
+ * each skill's {@code *Nodes} class (and {@link SharedNodes}), so the perks that read a node and
+ * the tree that sells it can't disagree on its spelling.
  */
 public final class SkillTrees {
 
     public static final SkillTree MINING = SkillTree.builder(Skill.MINING)
-            .capstones("vein_miner", "jackpot", "tunnel_bore", "mastery")
+            .capstones(MiningNodes.VEIN_MINER, MiningNodes.JACKPOT, MiningNodes.TUNNEL_BORE, SharedNodes.MASTERY)
             .branch("prospector")
-            .node("rich_veins", 30, 5, 3)
-            .node("gem_sense", 200, 3, 5)
-            .choice("smelters_touch", "magnetism", 300, 1, 10)
+            .node(MiningNodes.RICH_VEINS, 30, 5, 3)
+            .node(MiningNodes.GEM_SENSE, 200, 3, 5)
+            .choice(MiningNodes.SMELTERS_TOUCH, MiningNodes.MAGNETISM, 300, 1, 10)
             .branch("demolition")
-            .node("hardened_picks", 30, 3, 3)
-            .node("swift_strikes", 100, 4, 4)
-            .node("extended_breaker", 150, 3, 5)
-            .node("quick_recovery", 250, 3, 4)
-            .choice("overdrive", "detonate", 400, 1, 12)
+            .node(MiningNodes.HARDENED_PICKS, 30, 3, 3)
+            .node(MiningNodes.SWIFT_STRIKES, 100, 4, 4)
+            .node(MiningNodes.EXTENDED_BREAKER, 150, 3, 5)
+            .node(SharedNodes.QUICK_RECOVERY, 250, 3, 4)
+            .choice(MiningNodes.OVERDRIVE, MiningNodes.DETONATE, 400, 1, 12)
             .branch("delver")
-            .node("deep_sense", 75, 3, 4)
-            .node("deepslate_riches", 200, 3, 4)
-            .node("spelunker", 300, 3, 4)
-            .node("deep_dweller", 600, 1, 10)
+            .node(MiningNodes.DEEP_SENSE, 75, 3, 4)
+            .node(MiningNodes.DEEPSLATE_RICHES, 200, 3, 4)
+            .node(MiningNodes.SPELUNKER, 300, 3, 4)
+            .node(MiningNodes.DEEP_DWELLER, 600, 1, 10)
             .build();
 
     public static final SkillTree WOODCUTTING = SkillTree.builder(Skill.WOODCUTTING)
-            .capstones("leaf_fall", "timber", "forest_walker", "mastery")
+            .capstones(WoodcuttingNodes.LEAF_FALL, WoodcuttingNodes.TIMBER, WoodcuttingNodes.FOREST_WALKER, SharedNodes.MASTERY)
             .branch("lumberjack")
-            .node("bountiful_logs", 30, 5, 3)
-            .switchable("replanter", 150, 1, 8)
-            .node("golden_harvest", 200, 3, 4)
-            .choice("orchardist", "forager", 300, 1, 10)
+            .node(WoodcuttingNodes.BOUNTIFUL_LOGS, 30, 5, 3)
+            .switchable(WoodcuttingNodes.REPLANTER, 150, 1, 8)
+            .node(WoodcuttingNodes.GOLDEN_HARVEST, 200, 3, 4)
+            .choice(WoodcuttingNodes.ORCHARDIST, WoodcuttingNodes.FORAGER, 300, 1, 10)
             .branch("frenzy")
-            .node("hardened_axes", 30, 3, 3)
-            .node("sharp_axes", 100, 4, 4)
-            .node("extended_frenzy", 150, 3, 5)
-            .node("quick_recovery", 250, 3, 4)
-            .node("wider_sweep", 400, 3, 4)
-            .choice("momentum", "hurl", 400, 1, 12)
+            .node(WoodcuttingNodes.HARDENED_AXES, 30, 3, 3)
+            .node(WoodcuttingNodes.SHARP_AXES, 100, 4, 4)
+            .node(WoodcuttingNodes.EXTENDED_FRENZY, 150, 3, 5)
+            .node(SharedNodes.QUICK_RECOVERY, 250, 3, 4)
+            .node(WoodcuttingNodes.WIDER_SWEEP, 400, 3, 4)
+            .choice(WoodcuttingNodes.MOMENTUM, WoodcuttingNodes.HURL, 400, 1, 12)
             .branch("forester")
-            .node("green_thumb", 75, 2, 4)
-            .node("mushroom_logger", 200, 1, 9)
-            .switchable("sawmill", 400, 1, 12)
+            .node(WoodcuttingNodes.GREEN_THUMB, 75, 2, 4)
+            .node(WoodcuttingNodes.MUSHROOM_LOGGER, 200, 1, 9)
+            .switchable(WoodcuttingNodes.SAWMILL, 400, 1, 12)
             .build();
 
     public static final SkillTree EXCAVATION = SkillTree.builder(Skill.EXCAVATION)
-            .capstones("dowsing", "buried_riches", "wide_dig", "mastery")
+            .capstones(ExcavationNodes.DOWSING, ExcavationNodes.BURIED_RICHES, ExcavationNodes.WIDE_DIG, SharedNodes.MASTERY)
             .branch("archaeology")
-            .node("treasure_sense", 30, 5, 3)
-            .choice("archaeologist", "gold_digger", 300, 1, 10)
-            .node("keen_eye", 400, 3, 5)
+            .node(ExcavationNodes.TREASURE_SENSE, 30, 5, 3)
+            .choice(ExcavationNodes.ARCHAEOLOGIST, ExcavationNodes.GOLD_DIGGER, 300, 1, 10)
+            .node(ExcavationNodes.KEEN_EYE, 400, 3, 5)
             .branch("digging")
-            .node("hardened_shovels", 30, 3, 3)
-            .node("power_dig", 100, 4, 4)
-            .node("extended_drill", 150, 3, 5)
-            .node("quick_recovery", 250, 3, 4)
-            .choice("momentum", "ground_pound", 400, 1, 12)
+            .node(ExcavationNodes.HARDENED_SHOVELS, 30, 3, 3)
+            .node(ExcavationNodes.POWER_DIG, 100, 4, 4)
+            .node(ExcavationNodes.EXTENDED_DRILL, 150, 3, 5)
+            .node(SharedNodes.QUICK_RECOVERY, 250, 3, 4)
+            .choice(ExcavationNodes.MOMENTUM, ExcavationNodes.GROUND_POUND, 400, 1, 12)
             .branch("utility")
-            .node("rich_soil", 75, 3, 4)
-            .switchable("glassblower", 150, 1, 8)
-            .node("clay_collector", 200, 2, 4)
-            .node("path_maker", 300, 1, 8)
-            .node("fossil_hunter", 600, 1, 10)
+            .node(ExcavationNodes.RICH_SOIL, 75, 3, 4)
+            .switchable(ExcavationNodes.GLASSBLOWER, 150, 1, 8)
+            .node(ExcavationNodes.CLAY_COLLECTOR, 200, 2, 4)
+            .node(ExcavationNodes.PATH_MAKER, 300, 1, 8)
+            .node(ExcavationNodes.FOSSIL_HUNTER, 600, 1, 10)
             .build();
 
     public static final SkillTree SWORDSMANSHIP = SkillTree.builder(Skill.SWORDSMANSHIP)
-            .capstones("crippling_cuts", "blade_dancer", "exsanguinate", "mastery")
+            .capstones(SwordsmanshipNodes.CRIPPLING_CUTS, SwordsmanshipNodes.BLADE_DANCER, SwordsmanshipNodes.EXSANGUINATE, SharedNodes.MASTERY)
             .branch("bleeder")
-            .node("deep_cuts", 30, 5, 3)
-            .node("open_wounds", 200, 3, 5)
-            .choice("lingering_wounds", "thin_blood", 300, 1, 10)
+            .node(SwordsmanshipNodes.DEEP_CUTS, 30, 5, 3)
+            .node(SwordsmanshipNodes.OPEN_WOUNDS, 200, 3, 5)
+            .choice(SwordsmanshipNodes.LINGERING_WOUNDS, SwordsmanshipNodes.THIN_BLOOD, 300, 1, 10)
             .branch("duelist")
-            .node("hardened_blades", 30, 3, 3)
-            .node("keen_edge", 100, 4, 4)
-            .node("swift_blade", 150, 3, 4)
-            .node("executioner", 250, 3, 4)
-            .choice("riposte", "lunge", 400, 1, 12)
+            .node(SwordsmanshipNodes.HARDENED_BLADES, 30, 3, 3)
+            .node(SwordsmanshipNodes.KEEN_EDGE, 100, 4, 4)
+            .node(SwordsmanshipNodes.SWIFT_BLADE, 150, 3, 4)
+            .node(SwordsmanshipNodes.EXECUTIONER, 250, 3, 4)
+            .choice(SwordsmanshipNodes.RIPOSTE, SwordsmanshipNodes.LUNGE, 400, 1, 12)
             .branch("serrated")
-            .node("extended_strikes", 150, 3, 5)
-            .node("quick_recovery", 250, 3, 4)
-            .node("wide_spread", 250, 2, 5)
-            .choice("bloodrush", "whirlwind", 400, 1, 12)
+            .node(SwordsmanshipNodes.EXTENDED_STRIKES, 150, 3, 5)
+            .node(SharedNodes.QUICK_RECOVERY, 250, 3, 4)
+            .node(SwordsmanshipNodes.WIDE_SPREAD, 250, 2, 5)
+            .choice(SwordsmanshipNodes.BLOODRUSH, SwordsmanshipNodes.WHIRLWIND, 400, 1, 12)
             .build();
 
     private static final Map<Skill, SkillTree> BY_SKILL = new EnumMap<>(Map.of(

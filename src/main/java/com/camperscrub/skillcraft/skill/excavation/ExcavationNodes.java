@@ -22,6 +22,7 @@ public final class ExcavationNodes {
     // Digging
     public static final String HARDENED_SHOVELS = "hardened_shovels";
     public static final String POWER_DIG = "power_dig";
+    public static final String EXTENDED_DRILL = "extended_drill";
     public static final String MOMENTUM = "momentum";
     public static final String GROUND_POUND = "ground_pound";
 
