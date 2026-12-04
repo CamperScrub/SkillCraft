@@ -8,6 +8,7 @@ import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.SharedNodes;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
+import com.camperscrub.skillcraft.skill.herbalism.HerbalismNodes;
 import com.camperscrub.skillcraft.skill.mining.MiningNodes;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
 import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
@@ -31,6 +32,7 @@ public final class TreeAbilityTuning implements AbilityTuning {
             Skill.MINING, MiningNodes.EXTENDED_BREAKER,
             Skill.WOODCUTTING, WoodcuttingNodes.EXTENDED_FRENZY,
             Skill.EXCAVATION, ExcavationNodes.EXTENDED_DRILL,
+            Skill.HERBALISM, HerbalismNodes.EXTENDED_SURGE,
             Skill.SWORDSMANSHIP, SwordsmanshipNodes.EXTENDED_STRIKES);
 
     private final TreeService trees;

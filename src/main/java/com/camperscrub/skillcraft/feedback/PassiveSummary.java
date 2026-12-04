@@ -2,6 +2,7 @@ package com.camperscrub.skillcraft.feedback;
 
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.RefinedFinds;
+import com.camperscrub.skillcraft.skill.herbalism.Regrowth;
 import com.camperscrub.skillcraft.skill.excavation.TreasureChances;
 import com.camperscrub.skillcraft.skill.mining.LuckyStrike;
 import com.camperscrub.skillcraft.skill.swordsmanship.Rupture;
@@ -64,6 +65,11 @@ public record PassiveSummary(String id, int unlockLevel, IntFunction<String> val
                     new PassiveSummary("refined_finds", RefinedFinds.UNLOCK_LEVEL,
                             level -> Numbers.percent(RefinedFinds.secondFindChance(level)) + " second find, "
                                     + Numbers.percent(RefinedFinds.upgradeChance(level)) + " upgrade"));
+            case HERBALISM -> List.of(
+                    new PassiveSummary("reap", 0, level -> "right-click harvest"),
+                    yieldPassive("abundance"),
+                    new PassiveSummary("regrowth", Regrowth.UNLOCK_LEVEL,
+                            level -> Numbers.percent(Regrowth.atLevel(level)) + " regrowth"));
             case SWORDSMANSHIP -> List.of(
                     new PassiveSummary("rupture", 0, level -> Numbers.percent(Rupture.chance(level)) + " chance, "
                             + Numbers.decimal(Rupture.mobTickDamage(level)) + " per tick"),

@@ -6,6 +6,7 @@ import com.camperscrub.skillcraft.skill.NodeRef;
 import com.camperscrub.skillcraft.skill.SharedNodes;
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
+import com.camperscrub.skillcraft.skill.herbalism.HerbalismNodes;
 import com.camperscrub.skillcraft.skill.mining.MiningNodes;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
 import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
@@ -43,6 +44,8 @@ public final class Descriptions {
             case "super_breaker" -> args(a.oreSenseRadius);
             case "lumber_frenzy" -> args(percent(a.lumberFrenzyOrbChance));
             case "giga_drill_breaker" -> args(number(1 + a.gigaDrillTreasureFind / 100));
+            case "verdant_surge" -> args(percent(Config.get().herbalism.growthPulseChance),
+                    Config.get().herbalism.growthPulseRadius);
             default -> NONE;
         };
     }
@@ -52,7 +55,7 @@ public final class Descriptions {
 
         // Shared by every tree
         for (NodeRef extended : new NodeRef[]{MiningNodes.EXTENDED_BREAKER, WoodcuttingNodes.EXTENDED_FRENZY,
-                ExcavationNodes.EXTENDED_DRILL, SwordsmanshipNodes.EXTENDED_STRIKES}) {
+                ExcavationNodes.EXTENDED_DRILL, HerbalismNodes.EXTENDED_SURGE, SwordsmanshipNodes.EXTENDED_STRIKES}) {
             t.abilities(extended, a -> args(a.extendedSecondsPerRank));
         }
         for (Skill skill : Skill.values()) {
@@ -106,6 +109,19 @@ public final class Descriptions {
         t.excavation(ExcavationNodes.RICH_SOIL, e -> args(number(e.richSoilYieldPerRank)));
         t.excavation(ExcavationNodes.CLAY_COLLECTOR, e -> args(e.clayCollectorBallsPerRank));
 
+        t.herbalism(HerbalismNodes.BUMPER_CROP, h -> args(percent(h.bumperCropChance), timesYield(h.bumperCropYield)));
+        t.herbalism(HerbalismNodes.PLUMP_CROPS, h -> args(number(h.plumpCropsYieldPerRank)));
+        t.herbalism(HerbalismNodes.MULCHER, h -> args(h.mulcherSeedsPerBoneMeal));
+        t.herbalism(HerbalismNodes.CROSS_POLLINATION, h -> args(percent(h.crossPollinationChancePerRank)));
+        t.herbalism(HerbalismNodes.ROOT_FARMER, h -> args(number(h.rootGourdFarmerYield)));
+        t.herbalism(HerbalismNodes.GOURD_FARMER, h -> args(number(h.rootGourdFarmerYield)));
+        t.herbalism(HerbalismNodes.WIDE_TILL, h -> args(h.wideTillRadiusPerRank));
+        t.herbalism(HerbalismNodes.SUNLIT_SURGE, h -> args(h.sunlitSurgeRadiusPerRank, h.growthPulseRadius));
+        t.herbalism(HerbalismNodes.WIDER_STROKES, h -> args(h.widerStrokesRadiusPerRank));
+        t.herbalism(HerbalismNodes.HARVEST_RUSH,
+                h -> args(seconds(h.harvestRushTicksPerCrop), seconds(h.harvestRushMaxTicks)));
+        t.herbalism(HerbalismNodes.THRIFTY_FERTILIZER, h -> args(percent(h.thriftyFertilizerChance)));
+
         t.swordsmanship(SwordsmanshipNodes.CRIPPLING_CUTS, s -> args(percent(s.cripplingCutsSlow)));
         t.swordsmanship(SwordsmanshipNodes.BLADE_DANCER,
                 s -> args(ordinal(s.bladeDancerEvery), number(s.bladeDancerCrit)));
@@ -152,6 +168,10 @@ public final class Descriptions {
 
         void excavation(NodeRef node, Function<SkillCraftConfig.Excavation, Object[]> args) {
             put(node.requireIn(Skill.EXCAVATION), c -> args.apply(c.excavation));
+        }
+
+        void herbalism(NodeRef node, Function<SkillCraftConfig.Herbalism, Object[]> args) {
+            put(node.requireIn(Skill.HERBALISM), c -> args.apply(c.herbalism));
         }
 
         void swordsmanship(NodeRef node, Function<SkillCraftConfig.Swordsmanship, Object[]> args) {

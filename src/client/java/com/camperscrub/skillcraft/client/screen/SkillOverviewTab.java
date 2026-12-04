@@ -153,7 +153,11 @@ final class SkillOverviewTab {
                 x + 4, y, width - 4, DARK_GREY) + 8;
 
         // The tree's V perk: what it does, and whether it's bought yet
-        KeyActiveInfo active = KeyActiveInfo.of(skill);
+        Optional<KeyActiveInfo> found = KeyActiveInfo.of(skill);
+        if (found.isEmpty()) {
+            return; // Herbalism has no V perk
+        }
+        KeyActiveInfo active = found.get();
         NodeRef node = active.node();
         boolean owned = ranks.getOrDefault(node.id(), 0) > 0;
         y = heading(graphics, "skillcraft.screen.overview.active_perk", x, y);

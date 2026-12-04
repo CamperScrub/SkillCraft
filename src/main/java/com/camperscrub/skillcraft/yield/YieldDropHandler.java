@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.yield;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.drops.NaturalBreak;
 import com.camperscrub.skillcraft.proc.ProcKey;
+import com.camperscrub.skillcraft.skill.herbalism.HerbalismTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -41,16 +42,27 @@ public final class YieldDropHandler {
         }
 
         // One counter per kind of drop, so cheap ores never build up the chance for rare ones.
-        String dropId = BuiltInRegistries.ITEM.getKey(drops.getFirst().getItem()).toString();
+        ItemStack first = drops.stream().filter(YieldDropHandler::isCopied).findFirst().orElse(null);
+        if (first == null) {
+            return;
+        }
+        String dropId = BuiltInRegistries.ITEM.getKey(first.getItem()).toString();
         int copies = roller.extraCopies(broken.player().getUUID(), new ProcKey("yield", dropId), yield);
         addCopies(drops, copies);
+    }
+
+    /** Yield copies the produce, not the seeds, so a field doesn't bury you in seeds. */
+    private static boolean isCopied(ItemStack stack) {
+        return !stack.is(HerbalismTags.SEEDS);
     }
 
     private static void addCopies(List<ItemStack> drops, int copies) {
         List<ItemStack> original = List.copyOf(drops);
         for (int i = 0; i < copies; i++) {
             for (ItemStack stack : original) {
-                drops.add(stack.copy());
+                if (isCopied(stack)) {
+                    drops.add(stack.copy());
+                }
             }
         }
     }

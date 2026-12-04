@@ -2,6 +2,7 @@ package com.camperscrub.skillcraft.event;
 
 import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
+import com.camperscrub.skillcraft.skill.herbalism.Crops;
 import com.camperscrub.skillcraft.xp.BlockXpTable;
 import com.camperscrub.skillcraft.xp.XpAward;
 import com.camperscrub.skillcraft.xp.XpService;
@@ -34,7 +35,7 @@ public final class BlockBreakXpHandler {
     }
 
     private void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
-        boolean wasPlaced = placedBlocks.isPlaced(level, pos);
+        boolean wasPlaced = !Crops.ignoresPlacedRule(state) && placedBlocks.isPlaced(level, pos);
         if (wasPlaced || player.isCreative()) {
             return;
         }

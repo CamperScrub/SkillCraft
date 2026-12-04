@@ -13,6 +13,7 @@ public record SkillPalette(int fill, int light, int track) {
             case MINING -> new SkillPalette(0x3D7EE0, 0x8CB7F5, 0x1B2A4A);
             case WOODCUTTING -> new SkillPalette(0x4FBF3A, 0xA7DF9C, 0x183911);
             case EXCAVATION -> new SkillPalette(0xE6C53A, 0xF2E29C, 0x453B11);
+            case HERBALISM -> new SkillPalette(0x3FB68B, 0xA0E0CB, 0x113B2D);
             case SWORDSMANSHIP -> new SkillPalette(0xD64545, 0xEAA2A2, 0x401515);
         };
     }

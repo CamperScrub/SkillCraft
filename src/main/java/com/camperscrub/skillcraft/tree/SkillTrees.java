@@ -2,6 +2,7 @@ package com.camperscrub.skillcraft.tree;
 
 import com.camperscrub.skillcraft.skill.Skill;
 import com.camperscrub.skillcraft.skill.excavation.ExcavationNodes;
+import com.camperscrub.skillcraft.skill.herbalism.HerbalismNodes;
 import com.camperscrub.skillcraft.skill.mining.MiningNodes;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
 import com.camperscrub.skillcraft.skill.woodcutting.WoodcuttingNodes;
@@ -10,7 +11,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The four skill trees, decided on 2 December 2026 (design doc: each skill's "Skill tree"
+ * The five skill trees, decided on 2 December 2026 (design doc: each skill's "Skill tree"
  * section). Shared by the server and client so both always agree. Each tree's branches cost
  * exactly 150 points; a branch reads top down, each node needing the one above it.
  *
@@ -82,6 +83,27 @@ public final class SkillTrees {
             .node(ExcavationNodes.FOSSIL_HUNTER, 600, 1, 10)
             .build();
 
+    public static final SkillTree HERBALISM = SkillTree.builder(Skill.HERBALISM)
+            .capstones(HerbalismNodes.GREEN_FINGERS, HerbalismNodes.BUMPER_CROP,
+                    HerbalismNodes.STEADY_PULSE, HerbalismNodes.MASTERY)
+            .branch("harvester")
+            .node(HerbalismNodes.PLUMP_CROPS, 30, 5, 3)
+            .switchable(HerbalismNodes.MULCHER, 150, 1, 8)
+            .node(HerbalismNodes.CROSS_POLLINATION, 200, 3, 4)
+            .choice(HerbalismNodes.ROOT_FARMER, HerbalismNodes.GOURD_FARMER, 300, 1, 10)
+            .branch("surge")
+            .node(HerbalismNodes.WIDE_TILL, 30, 3, 3)
+            .node(HerbalismNodes.SUNLIT_SURGE, 100, 4, 4)
+            .node(HerbalismNodes.EXTENDED_SURGE, 150, 3, 5)
+            .node(HerbalismNodes.QUICK_RECOVERY, 250, 3, 4)
+            .node(HerbalismNodes.WIDER_STROKES, 400, 3, 4)
+            .choice(HerbalismNodes.HARVEST_RUSH, HerbalismNodes.WIDE_REAP, 400, 1, 12)
+            .branch("grower")
+            .node(HerbalismNodes.LIGHT_STEP, 75, 1, 8)
+            .node(HerbalismNodes.THRIFTY_FERTILIZER, 200, 1, 9)
+            .switchable(HerbalismNodes.GATHERERS_POUCH, 400, 1, 12)
+            .build();
+
     public static final SkillTree SWORDSMANSHIP = SkillTree.builder(Skill.SWORDSMANSHIP)
             .capstones(SwordsmanshipNodes.CRIPPLING_CUTS, SwordsmanshipNodes.BLADE_DANCER,
                     SwordsmanshipNodes.EXSANGUINATE, SwordsmanshipNodes.MASTERY)
@@ -106,6 +128,7 @@ public final class SkillTrees {
             Skill.MINING, MINING,
             Skill.WOODCUTTING, WOODCUTTING,
             Skill.EXCAVATION, EXCAVATION,
+            Skill.HERBALISM, HERBALISM,
             Skill.SWORDSMANSHIP, SWORDSMANSHIP));
 
     private SkillTrees() {

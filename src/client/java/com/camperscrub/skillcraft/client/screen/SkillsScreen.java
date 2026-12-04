@@ -58,15 +58,25 @@ public final class SkillsScreen extends Screen {
         return width / 2 - CARD_WIDTH - GAP / 2;
     }
 
+    private static int rows() {
+        return (Skill.values().length + 1) / 2;
+    }
+
     private int gridTop() {
-        return height / 2 - CARD_HEIGHT - GAP / 2;
+        return height / 2 - (rows() * CARD_HEIGHT + (rows() - 1) * GAP) / 2;
+    }
+
+    /** Cards go two to a row; a lone card on the last row is centred. */
+    private int cardX(int index) {
+        boolean alone = index == Skill.values().length - 1 && index % 2 == 0;
+        return alone ? width / 2 - CARD_WIDTH / 2 : gridLeft() + (index % 2) * (CARD_WIDTH + GAP);
     }
 
     /** The card under the mouse, or null. Cards go left to right, top to bottom. */
     private Skill cardAt(double mouseX, double mouseY) {
         Skill[] all = Skill.values();
         for (int i = 0; i < all.length; i++) {
-            int x = gridLeft() + (i % 2) * (CARD_WIDTH + GAP);
+            int x = cardX(i);
             int y = gridTop() + (i / 2) * (CARD_HEIGHT + GAP);
             if (mouseX >= x && mouseX < x + CARD_WIDTH && mouseY >= y && mouseY < y + CARD_HEIGHT) {
                 return all[i];
@@ -100,11 +110,11 @@ public final class SkillsScreen extends Screen {
         Skill[] all = Skill.values();
         int totalLevel = 0;
         for (int i = 0; i < all.length; i++) {
-            int x = gridLeft() + (i % 2) * (CARD_WIDTH + GAP);
+            int x = cardX(i);
             int y = gridTop() + (i / 2) * (CARD_HEIGHT + GAP);
             totalLevel += drawCard(graphics, all[i], skills.xp(all[i]), trees, x, y, all[i] == hovered);
         }
-        int below = gridTop() + 2 * CARD_HEIGHT + GAP + 10;
+        int below = gridTop() + rows() * CARD_HEIGHT + (rows() - 1) * GAP + 10;
         graphics.centeredText(font, Component.translatable("skillcraft.screen.skills.total", totalLevel),
                 width / 2, below, GREY);
         graphics.centeredText(font, Component.translatable("skillcraft.screen.skills.hint"), width / 2, below + 12,

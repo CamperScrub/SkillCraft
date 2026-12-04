@@ -22,9 +22,12 @@ class ActiveCooldownMirrorTest {
     }
 
     @Test
-    void everySkillHasOneKeyActive() {
+    void everyKeyActiveIsInItsSkillsTree() {
         for (var skill : com.camperscrub.skillcraft.skill.Skill.values()) {
-            KeyActiveInfo info = KeyActiveInfo.of(skill);
+            if (KeyActiveInfo.of(skill).isEmpty()) {
+                continue; // Herbalism has none
+            }
+            KeyActiveInfo info = KeyActiveInfo.of(skill).get();
             assertEquals(info, KeyActiveInfo.byKey(info.key()).orElseThrow());
             assertTrue(com.camperscrub.skillcraft.tree.SkillTrees.of(skill).node(info.node().id()).isPresent(),
                     info.key());

@@ -71,6 +71,11 @@ public final class BlockXpTable {
             return add(state -> state.is(tag), xp);
         }
 
+        /** Any block the predicate accepts, such as a crop that's ripe. */
+        public Builder when(Predicate<BlockState> matches, long xp) {
+            return add(matches, xp);
+        }
+
         public Builder requiresCorrectTool() {
             this.requiresCorrectTool = true;
             return this;

@@ -20,6 +20,7 @@ final class ConfigChecks {
         if (config.mining == null) config.mining = new SkillCraftConfig.Mining();
         if (config.woodcutting == null) config.woodcutting = new SkillCraftConfig.Woodcutting();
         if (config.excavation == null) config.excavation = new SkillCraftConfig.Excavation();
+        if (config.herbalism == null) config.herbalism = new SkillCraftConfig.Herbalism();
         if (config.swordsmanship == null) config.swordsmanship = new SkillCraftConfig.Swordsmanship();
     }
 
@@ -59,6 +60,14 @@ final class ConfigChecks {
         between("woodcutting.leafBonusExtraRolls", config.woodcutting.leafBonusExtraRolls, 0, 10);
         between("swordsmanship.wideSpreadTargetsPerRank", config.swordsmanship.wideSpreadTargetsPerRank, 0, 10);
         between("swordsmanship.wideSpreadReachPerRank", config.swordsmanship.wideSpreadReachPerRank, 0, 4);
+        SkillCraftConfig.Herbalism herbalism = config.herbalism;
+        atLeast("herbalism.mulcherSeedsPerBoneMeal", herbalism.mulcherSeedsPerBoneMeal, 1);
+        atLeast("herbalism.growthPulseEveryTicks", herbalism.growthPulseEveryTicks, 1);
+        between("herbalism.growthPulseRadius", herbalism.growthPulseRadius, 1, 8);
+        between("herbalism.sunlitSurgeRadiusPerRank", herbalism.sunlitSurgeRadiusPerRank, 0, 2);
+        between("herbalism.patchRadius", herbalism.patchRadius, 0, 3);
+        between("herbalism.widerStrokesRadiusPerRank", herbalism.widerStrokesRadiusPerRank, 0, 2);
+        between("herbalism.wideTillRadiusPerRank", herbalism.wideTillRadiusPerRank, 0, 3);
         checkEveryNumber(config);
     }
 

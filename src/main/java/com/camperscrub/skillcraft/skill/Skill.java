@@ -9,6 +9,7 @@ public enum Skill {
     MINING(SkillCategory.GATHERING),
     WOODCUTTING(SkillCategory.GATHERING),
     EXCAVATION(SkillCategory.GATHERING),
+    HERBALISM(SkillCategory.GATHERING),
     SWORDSMANSHIP(SkillCategory.COMBAT);
 
     /** The highest level any skill reaches. The XP curve, points, milestones and passives are all built around it. */

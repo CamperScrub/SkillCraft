@@ -1,6 +1,7 @@
 package com.camperscrub.skillcraft.drops;
 
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
+import com.camperscrub.skillcraft.skill.herbalism.Crops;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -63,7 +64,7 @@ public record NaturalBreak(ServerPlayer player, BlockState state, BlockPos pos) 
             return Optional.empty();
         }
         BlockPos pos = BlockPos.containing(origin);
-        if (placedBlocks.isPlaced(context.getLevel(), pos)) {
+        if (!Crops.ignoresPlacedRule(state) && placedBlocks.isPlaced(context.getLevel(), pos)) {
             return Optional.empty();
         }
         return Optional.of(new NaturalBreak(player, state, pos));

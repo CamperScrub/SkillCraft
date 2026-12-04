@@ -1,7 +1,7 @@
 # SkillCraft
 
 A Fabric mod for Minecraft 26.3 that adds RuneScape-style skills — **Mining**, **Woodcutting**,
-**Excavation** and **Swordsmanship** — each levelling from 0 to 1000, with passives that grow with
+**Excavation**, **Herbalism** and **Swordsmanship** — each levelling from 0 to 1000, with passives that grow with
 level, a super ability, and a 150-point skill tree per skill.
 
 ## Building and testing
@@ -126,6 +126,8 @@ back to the defaults until it's fixed. Chances and percentages are fractions: 0.
 | `stabBase` | 1 | Stab: bonus damage at level 400, then added every 100 levels, and its share against players. |
 | `stabPerStep` | 0.5 |  |
 | `stabPlayerFactor` | 0.75 |  |
+| `regrowthBase` | 0.25 | Regrowth: how grown a replanted crop comes back at level 400, as a share of one stage per 1.0. Then added every 100 levels. |
+| `regrowthPerStep` | 0.25 |  |
 
 </details>
 
@@ -196,6 +198,29 @@ back to the defaults until it's fixed. Chances and percentages are fractions: 0.
 | `groundPoundRange` | 20 |  |
 | `groundPoundCooldownSeconds` | 60 |  |
 | `dowsingRadius` | 16 |  |
+
+</details>
+
+<details><summary><code>herbalism</code></summary>
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `plumpCropsYieldPerRank` | 5 |  |
+| `rootGourdFarmerYield` | 50 | Root Farmer and Gourd Farmer: extra Yield on their crops. |
+| `crossPollinationChancePerRank` | 0.03 |  |
+| `mulcherSeedsPerBoneMeal` | 8 | Mulcher: spare seeds that make one bone meal. |
+| `bumperCropChance` | 0.05 | Bumper Crop: chance of a big harvest. |
+| `bumperCropYield` | 400 | The extra Yield it adds (400 makes it 5×). |
+| `growthPulseEveryTicks` | 20 | Verdant Surge's growth pulse: how often (ticks). |
+| `growthPulseChance` | 0.2 | How likely a pulse is. |
+| `growthPulseRadius` | 3 | How far it reaches, in blocks. |
+| `sunlitSurgeRadiusPerRank` | 1 |  |
+| `patchRadius` | 1 | Broad Strokes and Wide Reap: blocks each side of the crop. |
+| `widerStrokesRadiusPerRank` | 1 |  |
+| `harvestRushTicksPerCrop` | 2 |  |
+| `harvestRushMaxTicks` | 200 |  |
+| `wideTillRadiusPerRank` | 1 |  |
+| `thriftyFertilizerChance` | 0.5 | Thrifty Fertilizer: chance a bone meal on a crop isn't used up. |
 
 </details>
 

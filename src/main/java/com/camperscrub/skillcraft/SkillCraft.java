@@ -93,6 +93,20 @@ import com.camperscrub.skillcraft.skill.swordsmanship.SwiftBlade;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipNodes;
 import com.camperscrub.skillcraft.skill.swordsmanship.SwordsmanshipXp;
 import com.camperscrub.skillcraft.skill.swordsmanship.Whirlwind;
+import com.camperscrub.skillcraft.skill.herbalism.BroadStrokes;
+import com.camperscrub.skillcraft.skill.herbalism.BumperCrop;
+import com.camperscrub.skillcraft.skill.herbalism.GatedYield;
+import com.camperscrub.skillcraft.skill.herbalism.GrowthPulse;
+import com.camperscrub.skillcraft.skill.herbalism.HarvestDrops;
+import com.camperscrub.skillcraft.skill.herbalism.HarvestRush;
+import com.camperscrub.skillcraft.skill.herbalism.Harvester;
+import com.camperscrub.skillcraft.skill.herbalism.HerbalismNodes;
+import com.camperscrub.skillcraft.skill.herbalism.HerbalismTags;
+import com.camperscrub.skillcraft.skill.herbalism.HerbalismXp;
+import com.camperscrub.skillcraft.skill.herbalism.LightStep;
+import com.camperscrub.skillcraft.skill.herbalism.ReapHandler;
+import com.camperscrub.skillcraft.skill.herbalism.ThriftyFertilizer;
+import com.camperscrub.skillcraft.skill.herbalism.WideTill;
 import com.camperscrub.skillcraft.skill.woodcutting.GoldenHarvest;
 import com.camperscrub.skillcraft.skill.woodcutting.GreenThumb;
 import com.camperscrub.skillcraft.skill.woodcutting.Hurl;
@@ -173,10 +187,12 @@ public class SkillCraft implements ModInitializer {
         SweepHandler sweep = new SweepHandler(core.levels(), core.trees(), core.chain(), core.placedBlocks(),
                 List.of(new Replanter(core.trees()), new GoldenHarvest(core.trees(), core.procs())));
         sweep.register();
-        registerDropHandlers(core, sweep);
+        Harvester harvester = new Harvester(core.levels());
+        registerDropHandlers(core, sweep, harvester);
         registerMiningPerks(core);
         registerWoodcuttingPerks(core);
         registerExcavationPerks(core);
+        registerHerbalismPerks(core, harvester);
         RuptureHandler rupture = registerSwordsmanshipPerks(core);
         registerKeyActives(core, sweep, rupture);
 
@@ -253,7 +269,7 @@ public class SkillCraft implements ModInitializer {
     /** Skill XP from breaking blocks and from sword fights. */
     private static void registerXpSources(Core core) {
         new BlockBreakXpHandler(core.xp(), core.placedBlocks(),
-                List.of(MiningXp.table(), WoodcuttingXp.table(), ExcavationXp.table())).register();
+                List.of(MiningXp.table(), WoodcuttingXp.table(), ExcavationXp.table(), HerbalismXp.table())).register();
 
         SpawnOriginTracker spawnOrigins = new AttachmentSpawnOriginTracker();
         MobSpawnedCallback.EVENT.register(spawnOrigins::record);
@@ -266,7 +282,7 @@ public class SkillCraft implements ModInitializer {
      * extra items first, then Yield copies the result, then Sawmill turns logs (Yield's copies
      * included) into planks, then Lucky Strike adds its bonus item, which Yield never copies.
      */
-    private static void registerDropHandlers(Core core, SweepHandler sweep) {
+    private static void registerDropHandlers(Core core, SweepHandler sweep, Harvester harvester) {
         TreeService trees = core.trees();
         AbilityService abilities = core.abilities();
         SkillLevels levels = core.levels();
@@ -292,9 +308,19 @@ public class SkillCraft implements ModInitializer {
                 new NodeYield(trees, ExcavationNodes.RICH_SOIL, ExcavationNodes::richSoilYield,
                         ExcavationTags.EXCAVATION_YIELD),
                 new ActiveNodeYield(abilities, SuperAbilities.GIGA_DRILL_BREAKER, trees, ExcavationNodes.POWER_DIG,
-                        ExcavationNodes::powerDigYield, ExcavationTags.EXCAVATION_YIELD)
+                        ExcavationNodes::powerDigYield, ExcavationTags.EXCAVATION_YIELD),
+                new GatedYield(new LevelYield(Skill.HERBALISM, HerbalismTags.YIELD, levels)), // Abundance
+                new GatedYield(new NodeYield(trees, HerbalismNodes.PLUMP_CROPS,
+                        HerbalismNodes::plumpCropsYield, HerbalismTags.YIELD)),
+                new GatedYield(new NodeYield(trees, HerbalismNodes.ROOT_FARMER,
+                        HerbalismNodes::farmerYield, HerbalismTags.ROOT_CROPS)),
+                new GatedYield(new NodeYield(trees, HerbalismNodes.GOURD_FARMER,
+                        HerbalismNodes::farmerYield, HerbalismTags.GOURDS)),
+                new GatedYield(new AbilityYield(SuperAbilities.VERDANT_SURGE, HerbalismTags.YIELD, abilities, levels)),
+                new BumperCrop(trees, core.procs(), core.actionBar())
         ), new YieldRoller(core.procs()), placedBlocks).register();
         new Sawmill(trees, placedBlocks).register();
+        new HarvestDrops(trees, harvester, core.procs(), placedBlocks).register();
         new LuckyStrikeDropHandler(
                 Stream.of("stone", "deepslate", "netherrack").map(LuckyStrikeList::of).toList(),
                 levels, core.procs(), placedBlocks).register();
@@ -361,6 +387,22 @@ public class SkillCraft implements ModInitializer {
                 ExcavationNodes::momentumMaxTicks, core.placedBlocks()).register();
         DurabilitySavers.register(new NodeDurabilitySaver(trees, ExcavationNodes.HARDENED_SHOVELS,
                 ExcavationNodes::hardenedShovelsSave, ItemTags.SHOVELS));
+    }
+
+    /**
+     * Herbalism's right-click (Reap), Verdant Surge and the tree. Mulcher, Cross-Pollination and
+     * Gatherer's Pouch are drop handlers, and the Yield nodes are Yield sources.
+     */
+    private static void registerHerbalismPerks(Core core, Harvester harvester) {
+        TreeService trees = core.trees();
+        SuperAbility surge = SuperAbilities.VERDANT_SURGE;
+        new ReapHandler(harvester, core.abilities(), surge, trees).register();
+        new BroadStrokes(core.abilities(), surge, trees, core.chain(), harvester).register();
+        new GrowthPulse(core.abilities(), surge, trees).register();
+        new HarvestRush(core.abilities(), surge, trees).register();
+        new WideTill(trees).register();
+        LightStep.install(trees);
+        ThriftyFertilizer.install(trees);
     }
 
     /**

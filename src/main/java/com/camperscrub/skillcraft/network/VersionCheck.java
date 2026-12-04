@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 public final class VersionCheck {
 
     /** Bump whenever a payload, or data synced to clients, changes shape. */
-    public static final int PROTOCOL = 1;
+    public static final int PROTOCOL = 2;
 
     private VersionCheck() {
     }

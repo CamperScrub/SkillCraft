@@ -54,11 +54,12 @@ class WoodcuttingPerksTest {
     }
 
     @Test
-    void onlyReplanterSawmillAndGlassblowerCanBeSwitched() {
+    void onlyTheSwitchableNodesCanBeSwitched() {
         for (Skill skill : Skill.values()) {
             for (TreeNode node : SkillTrees.of(skill).nodes()) {
                 boolean expected = node.id().equals("sawmill") || node.id().equals("glassblower")
-                        || node.id().equals("replanter");
+                        || node.id().equals("replanter") || node.id().equals("mulcher")
+                        || node.id().equals("gatherers_pouch");
                 assertEquals(expected, node.switchable(), node.id());
             }
         }

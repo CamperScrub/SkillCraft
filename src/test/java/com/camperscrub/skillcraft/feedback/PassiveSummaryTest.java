@@ -22,9 +22,9 @@ class PassiveSummaryTest {
     }
 
     @Test
-    void everySkillHasTwoPassives() {
+    void everySkillHasItsPassives() {
         for (Skill skill : Skill.values()) {
-            assertEquals(2, PassiveSummary.of(skill).size(), skill.id());
+            assertEquals(skill == Skill.HERBALISM ? 3 : 2, PassiveSummary.of(skill).size(), skill.id());
         }
     }
 }

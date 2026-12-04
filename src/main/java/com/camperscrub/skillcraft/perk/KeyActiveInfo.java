@@ -52,9 +52,9 @@ public record KeyActiveInfo(NodeRef node, TagKey<Item> tools, ToIntFunction<Skil
         return ALL.stream().filter(info -> info.key().equals(key)).findFirst();
     }
 
-    /** The key active of a skill's tree. */
-    public static KeyActiveInfo of(Skill skill) {
-        return ALL.stream().filter(info -> info.skill() == skill).findFirst().orElseThrow();
+    /** The key active of a skill's tree, if it has one (Herbalism has none). */
+    public static Optional<KeyActiveInfo> of(Skill skill) {
+        return ALL.stream().filter(info -> info.skill() == skill).findFirst();
     }
 
     /** The cooldown in ticks, from the config. */

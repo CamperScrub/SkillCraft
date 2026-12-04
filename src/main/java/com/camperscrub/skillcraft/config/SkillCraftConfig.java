@@ -20,6 +20,7 @@ public final class SkillCraftConfig {
     public Mining mining = new Mining();
     public Woodcutting woodcutting = new Woodcutting();
     public Excavation excavation = new Excavation();
+    public Herbalism herbalism = new Herbalism();
     public Swordsmanship swordsmanship = new Swordsmanship();
 
     public static final class General {
@@ -94,6 +95,9 @@ public final class SkillCraftConfig {
         public double stabBase = 1;
         public double stabPerStep = 0.5;
         public double stabPlayerFactor = 0.75;
+        /** Regrowth: how grown a replanted crop comes back, as a share of one stage per 100% (0.25 = 25%), at level 400 and then added every 100 levels. */
+        public double regrowthBase = 0.25;
+        public double regrowthPerStep = 0.25;
     }
 
     public static final class Mining {
@@ -156,6 +160,31 @@ public final class SkillCraftConfig {
         public double groundPoundRange = 20;
         public int groundPoundCooldownSeconds = 60;
         public int dowsingRadius = 16;
+    }
+
+    public static final class Herbalism {
+        public double plumpCropsYieldPerRank = 5;
+        /** Root Farmer and Gourd Farmer: extra Yield on their crops. */
+        public double rootGourdFarmerYield = 50;
+        public double crossPollinationChancePerRank = 0.03;
+        /** Mulcher: spare seeds that make one bone meal. */
+        public int mulcherSeedsPerBoneMeal = 8;
+        /** Bumper Crop: chance of a big harvest, and the extra Yield it adds (400 makes it 5x). */
+        public double bumperCropChance = 0.05;
+        public double bumperCropYield = 400;
+        /** Verdant Surge's growth pulse: how often (ticks), how likely, and how far (blocks). */
+        public int growthPulseEveryTicks = 20;
+        public double growthPulseChance = 0.2;
+        public int growthPulseRadius = 3;
+        public int sunlitSurgeRadiusPerRank = 1;
+        /** Broad Strokes and Wide Reap patch: blocks each side of the crop, and Wider Strokes' addition per rank. */
+        public int patchRadius = 1;
+        public int widerStrokesRadiusPerRank = 1;
+        public int harvestRushTicksPerCrop = 2;
+        public int harvestRushMaxTicks = 200;
+        public int wideTillRadiusPerRank = 1;
+        /** Thrifty Fertilizer: chance a bone meal on a crop isn't used up. */
+        public double thriftyFertilizerChance = 0.5;
     }
 
     public static final class Swordsmanship {
