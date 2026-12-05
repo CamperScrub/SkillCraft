@@ -27,7 +27,8 @@ import java.util.List;
  * Herbalism's right-click: Reap (a hoe on a ripe crop harvests and replants it), Wide Reap, Broad
  * Strokes' patch while Verdant Surge runs, Green Fingers (the top of a cane, a melon off its
  * stem), and picking berries so they earn XP and Yield. Everything else is vanilla. The client
- * does nothing here: the server's answer makes the arm swing.
+ * does nothing here, so a success is {@code SUCCESS_SERVER}: that makes the server send the arm
+ * swing (plain {@code SUCCESS} leaves the swing to the client, which never saw the harvest).
  */
 public final class ReapHandler {
 
@@ -60,17 +61,17 @@ public final class ReapHandler {
         // Berries can be picked with anything in hand (bone meal still grows them).
         boolean berries = state.is(Blocks.SWEET_BERRY_BUSH) || state.is(HerbalismTags.YIELD) && isGlowBerries(state);
         if (berries && !held.is(Items.BONE_MEAL) && !held.is(ItemTags.HOES)) {
-            return harvester.harvest(serverPlayer, serverLevel, pos) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            return harvester.harvest(serverPlayer, serverLevel, pos) ? InteractionResult.SUCCESS_SERVER : InteractionResult.PASS;
         }
         if (!held.is(ItemTags.HOES)) {
             return InteractionResult.PASS;
         }
         if (Crops.isRipeCrop(state) || berries && Crops.isHarvestable(state)) {
-            return reap(serverPlayer, serverLevel, pos, state) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            return reap(serverPlayer, serverLevel, pos, state) ? InteractionResult.SUCCESS_SERVER : InteractionResult.PASS;
         }
         if (trees.hasCapstone(serverPlayer, HerbalismNodes.GREEN_FINGERS)) {
             return greenFingers(serverPlayer, serverLevel, pos, state)
-                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                    ? InteractionResult.SUCCESS_SERVER : InteractionResult.PASS;
         }
         return InteractionResult.PASS;
     }
