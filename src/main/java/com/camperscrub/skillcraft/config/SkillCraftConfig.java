@@ -36,8 +36,8 @@ public final class SkillCraftConfig {
 
     public static final class Xp {
         /** The XP curve: XP needed for level 1, how fast it grows, and the steep tail near 1000. */
-        public long curveBase = 2000;
-        public double curveSlope = 17;
+        public long curveBase = 1000;
+        public double curveSlope = 8.5;
         public double curveTailSize = 55;
         public double curveTailDoubling = 111;
         /** Kill bonus as a share of the mob's (capped) health XP. 0 turns it off. */

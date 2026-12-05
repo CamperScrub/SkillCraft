@@ -77,8 +77,8 @@ back to the defaults until it's fixed. Chances and percentages are fractions: 0.
 
 | Option | Default | Notes |
 | --- | --- | --- |
-| `curveBase` | 2000 | The XP curve: XP needed for level 1, how fast it grows, and the steep tail near 1000. |
-| `curveSlope` | 17 |  |
+| `curveBase` | 1000 | The XP curve: XP needed for level 1, how fast it grows, and the steep tail near 1000. |
+| `curveSlope` | 8.5 |  |
 | `curveTailSize` | 55 |  |
 | `curveTailDoubling` | 111 |  |
 | `killBonusFactor` | 0.5 | Kill bonus as a share of the mob's (capped) health XP. 0 turns it off. |
