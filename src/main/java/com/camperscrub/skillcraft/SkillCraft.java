@@ -191,7 +191,7 @@ public class SkillCraft implements ModInitializer {
         Harvester harvester = new Harvester(core.levels());
         UltimineSelections ultimineSelections = new UltimineSelections();
         ultimineSelections.register();
-        Ultimine ultimine = new Ultimine(core.trees(), ultimineSelections, core.chain(), core.placedBlocks());
+        Ultimine ultimine = new Ultimine(core.trees(), ultimineSelections, core.chain());
         registerDropHandlers(core, sweep, harvester, ultimine);
         registerMiningPerks(core, ultimine);
         registerWoodcuttingPerks(core);
