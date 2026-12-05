@@ -32,8 +32,9 @@ class TreeRulesTest {
     @Test
     void firstNodeOfABranchNeedsItsGateAndOneRanksWorthOfPoints() {
         // The first nodes open at level 30, exactly when the first 3 points are there to buy them.
-        assertEquals(BuyResult.LEVEL_TOO_LOW, rules.check(mining, Map.of(), 29, "rich_veins"));
-        assertEquals(BuyResult.OK, rules.check(mining, Map.of(), 30, "rich_veins"));
+        assertEquals(BuyResult.LEVEL_TOO_LOW, rules.check(mining, Map.of(), 29, "wider_reach"));
+        assertEquals(BuyResult.OK, rules.check(mining, Map.of(), 30, "wider_reach"));
+        assertEquals(BuyResult.NEEDS_PARENT, rules.check(mining, Map.of(), 30, "rich_veins"));
     }
 
     @Test
@@ -43,8 +44,8 @@ class TreeRulesTest {
 
     @Test
     void maxRank() {
-        assertEquals(BuyResult.MAX_RANK, rules.check(mining, Map.of("rich_veins", 5), 1000, "rich_veins"));
-        assertEquals(BuyResult.OK, rules.check(mining, Map.of("rich_veins", 4), 1000, "rich_veins"));
+        assertEquals(BuyResult.MAX_RANK, rules.check(mining, Map.of("wider_reach", 7), 1000, "wider_reach"));
+        assertEquals(BuyResult.OK, rules.check(mining, Map.of("wider_reach", 6), 1000, "wider_reach"));
     }
 
     @Test
@@ -69,9 +70,9 @@ class TreeRulesTest {
 
     @Test
     void notEnoughPoints() {
-        // Level 30 earns 3 points; one rank of Rich Veins costs 3, so the second can't be bought.
-        assertEquals(BuyResult.OK, rules.check(mining, Map.of(), 30, "rich_veins"));
-        assertEquals(BuyResult.NOT_ENOUGH_POINTS, rules.check(mining, Map.of("rich_veins", 1), 30, "rich_veins"));
+        // Level 30 earns 4 points; Wider Reach costs 1 a rank, so the fifth rank can't be bought.
+        assertEquals(BuyResult.OK, rules.check(mining, Map.of("wider_reach", 3), 30, "wider_reach"));
+        assertEquals(BuyResult.NOT_ENOUGH_POINTS, rules.check(mining, Map.of("wider_reach", 4), 30, "wider_reach"));
     }
 
     @Test

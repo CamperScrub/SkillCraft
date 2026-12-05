@@ -14,13 +14,13 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Breaks extra blocks for a perk (Vein Miner, Tunnel Bore, Detonate) exactly as if the player had
+ * Breaks extra blocks for a perk (Ultimine, Tunnel Bore, Detonate) exactly as if the player had
  * mined each one: through their own game mode, so every block gives normal XP, Yield, Lucky
  * Strike and drops (Fortune and Silk Touch apply), costs tool durability, respects spawn
  * protection and fires the usual events.
  *
  * <p>One instance is shared by every perk. While it's breaking, {@link #isBreaking()} is true, so
- * the extra breaks never set off a chain of their own (a Tunnel Bore block starting a Vein Miner).
+ * the extra breaks never set off a chain of their own (a Tunnel Bore block starting an Ultimine).
  * Server thread only.
  */
 public final class ChainBreaker {

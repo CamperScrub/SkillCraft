@@ -108,7 +108,12 @@ public final class SkillCraftConfig {
         public double swiftStrikesSpeedPerRank = 0.05;
         public int deepSenseBlocksPerRank = 4;
         public double spelunkerXpPerRank = 0.20;
-        public int veinMinerMaxOres = 32;
+        /** Ultimine: blocks broken at once with no Wider Reach, and what each rank adds. */
+        public int ultimineBaseBlocks = 8;
+        public int ultimineBlocksPerRank = 8;
+        /** Motherlode: the chance an Ultimine ore drops double, at level 250 and rising evenly to level 1000. */
+        public double motherlodeChanceStart = 0.10;
+        public double motherlodeChanceEnd = 0.25;
         public double jackpotChance = 0.05;
         public double jackpotYield = 200;
         public double magnetismRadius = 6;

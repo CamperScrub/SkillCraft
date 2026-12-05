@@ -23,7 +23,11 @@
     ]
   },
   "mixins": [
-    "skillcraft.mixins.json"
+    "skillcraft.mixins.json",
+    {
+      "config": "skillcraft.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.20.1",

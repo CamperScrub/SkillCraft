@@ -142,7 +142,10 @@ back to the defaults until it's fixed. Chances and percentages are fractions: 0.
 | `swiftStrikesSpeedPerRank` | 0.05 |  |
 | `deepSenseBlocksPerRank` | 4 |  |
 | `spelunkerXpPerRank` | 0.20 |  |
-| `veinMinerMaxOres` | 32 |  |
+| `ultimineBaseBlocks` | 8 | Blocks Ultimine breaks at once with no Wider Reach |
+| `ultimineBlocksPerRank` | 8 | Added per Wider Reach rank (8 + 7×8 = 64) |
+| `motherlodeChanceStart` | 0.10 | Motherlode double-drop chance at Mining level 250 |
+| `motherlodeChanceEnd` | 0.25 | The same chance at level 1000 |
 | `jackpotChance` | 0.05 |  |
 | `jackpotYield` | 200 |  |
 | `magnetismRadius` | 6 |  |

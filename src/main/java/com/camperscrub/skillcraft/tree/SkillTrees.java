@@ -22,21 +22,22 @@ import java.util.Map;
 public final class SkillTrees {
 
     public static final SkillTree MINING = SkillTree.builder(Skill.MINING)
-            .capstones(MiningNodes.VEIN_MINER, MiningNodes.JACKPOT,
+            .capstones(MiningNodes.MOTHERLODE, MiningNodes.JACKPOT,
                     MiningNodes.TUNNEL_BORE, MiningNodes.MASTERY)
             .branch("prospector")
+            .node(MiningNodes.WIDER_REACH, 30, 7, 1)
             .node(MiningNodes.RICH_VEINS, 30, 5, 3)
             .node(MiningNodes.GEM_SENSE, 200, 3, 5)
             .choice(MiningNodes.SMELTERS_TOUCH, MiningNodes.MAGNETISM, 300, 1, 10)
             .branch("demolition")
             .node(MiningNodes.HARDENED_PICKS, 30, 3, 3)
-            .node(MiningNodes.SWIFT_STRIKES, 100, 4, 4)
+            .node(MiningNodes.SWIFT_STRIKES, 100, 4, 3)
             .node(MiningNodes.EXTENDED_BREAKER, 150, 3, 5)
             .node(MiningNodes.QUICK_RECOVERY, 250, 3, 4)
             .choice(MiningNodes.OVERDRIVE, MiningNodes.DETONATE, 400, 1, 12)
             .branch("delver")
             .node(MiningNodes.DEEP_SENSE, 75, 3, 4)
-            .node(MiningNodes.DEEPSLATE_RICHES, 200, 3, 4)
+            .node(MiningNodes.DEEPSLATE_RICHES, 200, 3, 3)
             .node(MiningNodes.SPELUNKER, 300, 3, 4)
             .node(MiningNodes.DEEP_DWELLER, 600, 1, 10)
             .build();
