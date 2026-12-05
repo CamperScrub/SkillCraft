@@ -112,6 +112,7 @@ import com.camperscrub.skillcraft.skill.woodcutting.GoldenHarvest;
 import com.camperscrub.skillcraft.skill.woodcutting.GreenThumb;
 import com.camperscrub.skillcraft.skill.woodcutting.Hurl;
 import com.camperscrub.skillcraft.skill.woodcutting.LeafBonus;
+import com.camperscrub.skillcraft.skill.woodcutting.Heartwood;
 import com.camperscrub.skillcraft.skill.woodcutting.LeafFall;
 import com.camperscrub.skillcraft.skill.woodcutting.LumberFrenzyOrbs;
 import com.camperscrub.skillcraft.skill.woodcutting.MushroomLogger;
@@ -307,6 +308,7 @@ public class SkillCraft implements ModInitializer {
                 new NodeYield(trees, WoodcuttingNodes.BOUNTIFUL_LOGS,
                         WoodcuttingNodes::bountifulLogsYield, WoodcuttingTags.WOODCUTTING_YIELD),
                 new Timber(trees, sweep),
+                new Heartwood(trees, sweep, core.procs(), core.actionBar()),
                 new AbilityYield(SuperAbilities.SUPER_BREAKER, MiningTags.MINING_YIELD, abilities, levels),
                 new AbilityYield(SuperAbilities.LUMBER_FRENZY, WoodcuttingTags.WOODCUTTING_YIELD, abilities, levels),
                 new AbilityYield(SuperAbilities.GIGA_DRILL_BREAKER, ExcavationTags.EXCAVATION_YIELD, abilities, levels),
@@ -361,7 +363,7 @@ public class SkillCraft implements ModInitializer {
         TreeService trees = core.trees();
         PlacedBlockTracker placedBlocks = core.placedBlocks();
         new LumberFrenzyOrbs(core.abilities(), SuperAbilities.LUMBER_FRENZY, placedBlocks, core.procs()).register();
-        new LeafFall(trees, placedBlocks).register();
+        new LeafFall(placedBlocks).register();
         new LeafBonus(trees, placedBlocks).register();
         new MushroomLogger(trees, core.chain(), placedBlocks).register();
         new GreenThumb(trees).register();

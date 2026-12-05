@@ -43,7 +43,7 @@ public final class SkillTrees {
             .build();
 
     public static final SkillTree WOODCUTTING = SkillTree.builder(Skill.WOODCUTTING)
-            .capstones(WoodcuttingNodes.LEAF_FALL, WoodcuttingNodes.TIMBER,
+            .capstones(WoodcuttingNodes.HEARTWOOD, WoodcuttingNodes.TIMBER,
                     WoodcuttingNodes.FOREST_WALKER, WoodcuttingNodes.MASTERY)
             .branch("lumberjack")
             .node(WoodcuttingNodes.BOUNTIFUL_LOGS, 30, 5, 3)

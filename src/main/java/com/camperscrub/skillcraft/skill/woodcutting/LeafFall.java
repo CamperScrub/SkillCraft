@@ -1,7 +1,7 @@
 package com.camperscrub.skillcraft.skill.woodcutting;
 
 import com.camperscrub.skillcraft.data.PlacedBlockTracker;
-import com.camperscrub.skillcraft.tree.TreeService;
+import com.camperscrub.skillcraft.util.Players;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Woodcutting's level 250 capstone. When a player chops a natural log, the natural leaves around
+ * Woodcutting's free passive, on from level 0. When a player chops a natural log, the natural leaves around
  * it that lose their support fall within about 2 seconds, with their normal drops. They count as
  * leaves the player broke (with the tool in their hand), so Orchardist and Forager apply.
  *
@@ -53,13 +53,11 @@ public final class LeafFall {
     private record Pending(Spot spot, UUID player, long dueTick) {
     }
 
-    private final TreeService trees;
     private final PlacedBlockTracker placedBlocks;
     private final List<Pending> pending = new ArrayList<>(); // server thread only
     private final Set<Spot> queued = new HashSet<>();
 
-    public LeafFall(TreeService trees, PlacedBlockTracker placedBlocks) {
-        this.trees = trees;
+    public LeafFall(PlacedBlockTracker placedBlocks) {
         this.placedBlocks = placedBlocks;
     }
 
@@ -72,8 +70,7 @@ public final class LeafFall {
     private void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
         if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)
                 || player.isCreative() || !state.is(WoodcuttingTags.WOODCUTTING_YIELD)
-                || placedBlocks.isPlaced(level, pos)
-                || !trees.hasCapstone(serverPlayer, WoodcuttingNodes.LEAF_FALL)) {
+                || placedBlocks.isPlaced(level, pos) || Players.isFake(serverPlayer)) {
             return;
         }
         long now = serverLevel.getServer().getTickCount();

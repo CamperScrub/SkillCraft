@@ -79,6 +79,7 @@ public final class Descriptions {
         t.mining(MiningNodes.DEEP_DWELLER,
                 m -> args(number(m.deepDwellerBelowY), percent(1.0 / m.deepDwellerEveryTicks)));
 
+        t.woodcutting(WoodcuttingNodes.HEARTWOOD, w -> args(percent(w.heartwoodChanceStart), percent(w.heartwoodChanceEnd)));
         t.woodcutting(WoodcuttingNodes.TIMBER, w -> args(number(w.timberYield)));
         t.woodcutting(WoodcuttingNodes.FOREST_WALKER, w -> args(w.forestWalkerReach));
         t.woodcutting(WoodcuttingNodes.BOUNTIFUL_LOGS, w -> args(number(w.bountifulLogsYieldPerRank)));

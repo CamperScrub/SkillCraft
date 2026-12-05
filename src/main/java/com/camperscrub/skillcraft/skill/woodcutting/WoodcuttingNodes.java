@@ -12,7 +12,7 @@ import com.camperscrub.skillcraft.skill.Skill;
 public final class WoodcuttingNodes {
 
     // Milestone track (Mastery, at level 1000, is the same in every tree)
-    public static final NodeRef LEAF_FALL = node("leaf_fall");
+    public static final NodeRef HEARTWOOD = node("heartwood");
     public static final NodeRef TIMBER = node("timber");
     public static final NodeRef FOREST_WALKER = node("forest_walker");
     public static final NodeRef MASTERY = SharedNodes.mastery(Skill.WOODCUTTING);

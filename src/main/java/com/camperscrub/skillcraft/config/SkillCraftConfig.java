@@ -130,6 +130,9 @@ public final class SkillCraftConfig {
     public static final class Woodcutting {
         public double bountifulLogsYieldPerRank = 5;
         public double timberYield = 50;
+        /** Heartwood: the chance a log that Sweep breaks drops double, at level 250 and rising evenly to level 1000. */
+        public double heartwoodChanceStart = 0.10;
+        public double heartwoodChanceEnd = 0.25;
         public double hardenedAxesSavePerRank = 0.15;
         public double sharpAxesSpeedPerRank = 0.05;
         public int widerSweepLogsPerRank = 10;

@@ -1,5 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
+import com.camperscrub.skillcraft.proc.LevelChance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
@@ -111,10 +112,10 @@ class UltimineTest {
 
     @Test
     void motherlodeChanceRisesEvenlyFromTenToTwentyFivePercent() {
-        assertEquals(0.10, Motherlode.chance(250, 250, 1000, 0.10, 0.25), 1e-9);
-        assertEquals(0.175, Motherlode.chance(625, 250, 1000, 0.10, 0.25), 1e-9);
-        assertEquals(0.25, Motherlode.chance(1000, 250, 1000, 0.10, 0.25), 1e-9);
-        assertEquals(0.10, Motherlode.chance(100, 250, 1000, 0.10, 0.25), 1e-9, "never below the start");
+        assertEquals(0.10, LevelChance.between(250, 250, 1000, 0.10, 0.25), 1e-9);
+        assertEquals(0.175, LevelChance.between(625, 250, 1000, 0.10, 0.25), 1e-9);
+        assertEquals(0.25, LevelChance.between(1000, 250, 1000, 0.10, 0.25), 1e-9);
+        assertEquals(0.10, LevelChance.between(100, 250, 1000, 0.10, 0.25), 1e-9, "never below the start");
     }
 
     @Test

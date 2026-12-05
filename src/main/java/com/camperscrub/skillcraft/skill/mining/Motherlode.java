@@ -3,6 +3,7 @@ package com.camperscrub.skillcraft.skill.mining;
 import com.camperscrub.skillcraft.config.Config;
 import com.camperscrub.skillcraft.feedback.ActionBar;
 import com.camperscrub.skillcraft.feedback.PlayerEffects;
+import com.camperscrub.skillcraft.proc.LevelChance;
 import com.camperscrub.skillcraft.proc.ProcKey;
 import com.camperscrub.skillcraft.proc.ProcRoller;
 import com.camperscrub.skillcraft.skill.Skill;
@@ -21,15 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * that one break, rolled with the same counter as every other proc.
  */
 public final class Motherlode implements YieldSource {
-
-    /** The chance for a Mining level: the start value at the unlock level, the end value at 1000. */
-    public static double chance(int level, int unlockLevel, int maxLevel, double start, double end) {
-        if (maxLevel <= unlockLevel) {
-            return end;
-        }
-        double progress = Math.clamp((double) (level - unlockLevel) / (maxLevel - unlockLevel), 0.0, 1.0);
-        return start + (end - start) * progress;
-    }
 
     public static double yieldAmount() {
         return 100;
@@ -59,7 +51,7 @@ public final class Motherlode implements YieldSource {
         var mining = Config.get().mining;
         int unlock = SkillTrees.MINING.capstone(MiningNodes.MOTHERLODE.id())
                 .map(found -> found.level()).orElse(250);
-        double chance = chance(trees.level(player, Skill.MINING), unlock, MAX_LEVEL,
+        double chance = LevelChance.between(trees.level(player, Skill.MINING), unlock, MAX_LEVEL,
                 mining.motherlodeChanceStart, mining.motherlodeChanceEnd);
         if (!procs.roll(player.getUUID(), KEY, chance)) {
             return 0;
