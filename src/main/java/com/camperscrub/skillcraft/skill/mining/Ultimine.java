@@ -1,7 +1,6 @@
 package com.camperscrub.skillcraft.skill.mining;
 
 import com.camperscrub.skillcraft.config.Config;
-import com.camperscrub.skillcraft.data.PlacedBlockTracker;
 import com.camperscrub.skillcraft.perk.ChainBreaker;
 import com.camperscrub.skillcraft.tree.TreeService;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -36,14 +35,12 @@ public final class Ultimine {
     private final TreeService trees;
     private final UltimineSelections selections;
     private final ChainBreaker chain;
-    private final PlacedBlockTracker placedBlocks;
     private boolean breaking;
 
-    public Ultimine(TreeService trees, UltimineSelections selections, ChainBreaker chain, PlacedBlockTracker placedBlocks) {
+    public Ultimine(TreeService trees, UltimineSelections selections, ChainBreaker chain) {
         this.trees = trees;
         this.selections = selections;
         this.chain = chain;
-        this.placedBlocks = placedBlocks;
     }
 
     /** True while Ultimine is breaking the extra blocks (not the one the player mined). */
@@ -59,9 +56,7 @@ public final class Ultimine {
         if (chain.isBreaking() || !(player instanceof ServerPlayer serverPlayer)
                 || !(level instanceof ServerLevel serverLevel) || serverPlayer.isCreative()
                 || !serverPlayer.getMainHandItem().is(ItemTags.PICKAXES)
-                || !state.is(BlockTags.MINEABLE_WITH_PICKAXE)
-                // The mark is still there: PlacedBlockCleanup forgets it at the end of the tick.
-                || placedBlocks.isPlaced(level, pos)) {
+                || !state.is(BlockTags.MINEABLE_WITH_PICKAXE)) {
             return;
         }
         Optional<UltimineSelections.Selection> selection = selections.of(serverPlayer);
@@ -82,11 +77,10 @@ public final class Ultimine {
         }
     }
 
-    /** A block Ultimine may take: natural, pickaxe-mineable, breakable, and one this pickaxe drops items from. */
+    /** A block Ultimine may take: pickaxe-mineable, breakable, and one this pickaxe drops items from. */
     private boolean canBreak(ServerLevel level, ServerPlayer player, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return !state.isAir() && state.is(BlockTags.MINEABLE_WITH_PICKAXE) && !state.hasBlockEntity()
-                && state.getDestroySpeed(level, pos) >= 0 && player.getMainHandItem().isCorrectToolForDrops(state)
-                && !placedBlocks.isPlaced(level, pos);
+                && state.getDestroySpeed(level, pos) >= 0 && player.getMainHandItem().isCorrectToolForDrops(state);
     }
 }

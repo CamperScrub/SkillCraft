@@ -121,7 +121,7 @@ public final class UltimineClient {
         edges = VeinOutline.edges(Set.copyOf(preview));
     }
 
-    /** Mirrors the server's rule, minus placed blocks, which only the server knows about. */
+    /** The same rule the server uses, so the outline matches what breaks. */
     private static boolean canBreak(Level level, ItemStack tool, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return !state.isAir() && state.is(BlockTags.MINEABLE_WITH_PICKAXE) && !state.hasBlockEntity()
