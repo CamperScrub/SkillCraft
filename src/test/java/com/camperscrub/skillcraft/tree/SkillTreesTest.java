@@ -30,9 +30,9 @@ class SkillTreesTest {
 
     @Test
     void branchCostsMatchTheDesignDoc() {
-        assertEquals(40, branchCost(SkillTrees.MINING, "prospector"));
-        assertEquals(64, branchCost(SkillTrees.MINING, "demolition"));
-        assertEquals(46, branchCost(SkillTrees.MINING, "delver"));
+        assertEquals(47, branchCost(SkillTrees.MINING, "prospector"));
+        assertEquals(60, branchCost(SkillTrees.MINING, "demolition"));
+        assertEquals(43, branchCost(SkillTrees.MINING, "delver"));
         assertEquals(45, branchCost(SkillTrees.WOODCUTTING, "lumberjack"));
         assertEquals(76, branchCost(SkillTrees.WOODCUTTING, "frenzy"));
         assertEquals(29, branchCost(SkillTrees.WOODCUTTING, "forester"));

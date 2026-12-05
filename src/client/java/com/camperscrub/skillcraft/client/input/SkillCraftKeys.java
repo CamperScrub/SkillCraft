@@ -3,7 +3,7 @@ package com.camperscrub.skillcraft.client.input;
 import com.camperscrub.skillcraft.SkillCraft;
 import com.camperscrub.skillcraft.network.ReadyAbilityPayload;
 import com.camperscrub.skillcraft.network.UseActivePayload;
-import com.camperscrub.skillcraft.network.VeinMinerKeyPayload;
+import com.camperscrub.skillcraft.client.UltimineClient;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -19,20 +19,20 @@ public final class SkillCraftKeys {
 
     private final KeyMapping openSkills;
     private final KeyMapping readyAbility;
-    private final KeyMapping veinMiner;
+    private final KeyMapping ultimineKey;
     private final KeyMapping useActive;
     private final Runnable openSkillsScreen;
-    /** The Vein Miner key state last sent to the server. */
-    private boolean veinMinerHeld;
+    private final UltimineClient ultimine;
 
     /** @param openSkillsScreen opens the skills screen when its key is pressed */
-    public SkillCraftKeys(Runnable openSkillsScreen) {
+    public SkillCraftKeys(Runnable openSkillsScreen, UltimineClient ultimine) {
         KeyMapping.Category category = KeyMapping.Category.register(SkillCraft.id("main"));
         this.openSkills = register("key.skillcraft.open_skills", SDLScancode.SDL_SCANCODE_K, category);
         this.readyAbility = register("key.skillcraft.ready_ability", SDLScancode.SDL_SCANCODE_R, category);
-        this.veinMiner = register("key.skillcraft.vein_miner", SDLScancode.SDL_SCANCODE_GRAVE, category);
+        this.ultimineKey = register("key.skillcraft.ultimine", SDLScancode.SDL_SCANCODE_GRAVE, category);
         this.useActive = register("key.skillcraft.use_active", SDLScancode.SDL_SCANCODE_V, category);
         this.openSkillsScreen = openSkillsScreen;
+        this.ultimine = ultimine;
     }
 
     private static KeyMapping register(String name, int key, KeyMapping.Category category) {
@@ -52,7 +52,7 @@ public final class SkillCraftKeys {
     /** Call every client tick. */
     public void tick(Minecraft client) {
         if (client.player == null) {
-            veinMinerHeld = false; // left the world: the server forgets it too
+            ultimine.tick(client, false); // left the world: the server forgets the key too
             return;
         }
         while (openSkills.consumeClick()) {
@@ -64,11 +64,7 @@ public final class SkillCraftKeys {
         while (useActive.consumeClick()) {
             ClientPlayNetworking.send(UseActivePayload.INSTANCE);
         }
-        // Vein Miner is held, not pressed: tell the server only when that changes.
-        boolean held = veinMiner.isDown();
-        if (held != veinMinerHeld) {
-            veinMinerHeld = held;
-            ClientPlayNetworking.send(new VeinMinerKeyPayload(held));
-        }
+        // Ultimine is held, not pressed: it tells the server only when something changes.
+        ultimine.tick(client, ultimineKey.isDown());
     }
 }

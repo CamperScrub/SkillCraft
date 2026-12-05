@@ -43,7 +43,8 @@ final class ConfigChecks {
         between("abilities.quickRecoveryPerRank", abilities.quickRecoveryPerRank, 0, 0.3);
         // Big areas are expensive: keep the active perks and searches to sane sizes.
         between("mining.detonateRadius", config.mining.detonateRadius, 1, 8);
-        between("mining.veinMinerMaxOres", config.mining.veinMinerMaxOres, 1, 256);
+        between("mining.ultimineBaseBlocks", config.mining.ultimineBaseBlocks, 1, 256);
+        between("mining.ultimineBlocksPerRank", config.mining.ultimineBlocksPerRank, 0, 64);
         between("excavation.groundPoundWidth", config.excavation.groundPoundWidth, 1, 10);
         between("excavation.groundPoundDepth", config.excavation.groundPoundDepth, 1, 8);
         between("excavation.dowsingRadius", config.excavation.dowsingRadius, 1, 32);

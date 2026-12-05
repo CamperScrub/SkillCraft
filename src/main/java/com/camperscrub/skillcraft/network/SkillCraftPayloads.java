@@ -20,7 +20,7 @@ public final class SkillCraftPayloads {
         PayloadTypeRegistry.serverboundPlay().register(HelloPayload.TYPE, HelloPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ReadyAbilityPayload.TYPE, ReadyAbilityPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UseActivePayload.TYPE, UseActivePayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(VeinMinerKeyPayload.TYPE, VeinMinerKeyPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(UltimineStatePayload.TYPE, UltimineStatePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(BuyNodesPayload.TYPE, BuyNodesPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(RespecPayload.TYPE, RespecPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(TogglePerkPayload.TYPE, TogglePerkPayload.CODEC);

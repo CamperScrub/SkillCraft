@@ -47,8 +47,10 @@ public class SkillCraftClient implements ClientModInitializer {
         TreeRules treeRules = new TreeRules(pointRules);
         XpChangeTracker tracker = new XpChangeTracker();
         LevelUpToasts levelUpToasts = new LevelUpToasts(curve, pointRules);
+        UltimineClient ultimine = new UltimineClient();
+        ultimine.register();
         SkillCraftKeys keys = new SkillCraftKeys(
-                () -> Minecraft.getInstance().gui.setScreen(new SkillsScreen(curve, treeRules)));
+                () -> Minecraft.getInstance().gui.setScreen(new SkillsScreen(curve, treeRules)), ultimine);
 
         // Super abilities: client copy of the server's ability phases, and the break speed boost
         AbilityMirror abilityMirror = new AbilityMirror();
@@ -93,6 +95,7 @@ public class SkillCraftClient implements ClientModInitializer {
         AbilityHud abilityHud = new AbilityHud(SuperAbilities.ALL, abilityMirror, curve, keys.readyAbility(),
                 activeCooldowns, keys.useActive());
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, SkillCraft.id("ability"), abilityHud);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, SkillCraft.id("ultimine"), ultimine::extractRenderState);
         HudElementRegistry.replaceElement(VanillaHudElements.CHAT, original -> shifted(original, () -> -abilityHud.chatOffset()));
     }
 

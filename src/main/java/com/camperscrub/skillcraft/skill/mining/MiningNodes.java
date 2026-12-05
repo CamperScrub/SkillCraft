@@ -12,12 +12,13 @@ import com.camperscrub.skillcraft.skill.Skill;
 public final class MiningNodes {
 
     // Milestone track (Mastery, at level 1000, is the same in every tree)
-    public static final NodeRef VEIN_MINER = node("vein_miner");
+    public static final NodeRef MOTHERLODE = node("motherlode");
     public static final NodeRef JACKPOT = node("jackpot");
     public static final NodeRef TUNNEL_BORE = node("tunnel_bore");
     public static final NodeRef MASTERY = SharedNodes.mastery(Skill.MINING);
 
     // Prospector
+    public static final NodeRef WIDER_REACH = node("wider_reach");
     public static final NodeRef RICH_VEINS = node("rich_veins");
     public static final NodeRef GEM_SENSE = node("gem_sense");
     public static final NodeRef SMELTERS_TOUCH = node("smelters_touch");

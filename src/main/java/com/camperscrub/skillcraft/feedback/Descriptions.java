@@ -63,7 +63,8 @@ public final class Descriptions {
             t.abilities(SharedNodes.mastery(skill), a -> args(percent(1 - a.masteryCooldownMultiplier)));
         }
 
-        t.mining(MiningNodes.VEIN_MINER, m -> args(m.veinMinerMaxOres));
+        t.mining(MiningNodes.WIDER_REACH, m -> args(m.ultimineBlocksPerRank, m.ultimineBaseBlocks));
+        t.mining(MiningNodes.MOTHERLODE, m -> args(percent(m.motherlodeChanceStart), percent(m.motherlodeChanceEnd)));
         t.mining(MiningNodes.JACKPOT, m -> args(percent(m.jackpotChance), timesYield(m.jackpotYield)));
         t.mining(MiningNodes.RICH_VEINS, m -> args(number(m.richVeinsYieldPerRank)));
         t.mining(MiningNodes.GEM_SENSE, m -> args(number(m.gemSenseYieldPerRank)));

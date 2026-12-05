@@ -82,8 +82,9 @@ import com.camperscrub.skillcraft.skill.mining.Overdrive;
 import com.camperscrub.skillcraft.skill.mining.SmeltersTouch;
 import com.camperscrub.skillcraft.skill.mining.Spelunker;
 import com.camperscrub.skillcraft.skill.mining.TunnelBore;
-import com.camperscrub.skillcraft.skill.mining.VeinMiner;
-import com.camperscrub.skillcraft.skill.mining.VeinMinerKeys;
+import com.camperscrub.skillcraft.skill.mining.Motherlode;
+import com.camperscrub.skillcraft.skill.mining.Ultimine;
+import com.camperscrub.skillcraft.skill.mining.UltimineSelections;
 import com.camperscrub.skillcraft.skill.swordsmanship.Bloodrush;
 import com.camperscrub.skillcraft.skill.swordsmanship.CritPerks;
 import com.camperscrub.skillcraft.skill.swordsmanship.DuelistPerks;
@@ -188,8 +189,11 @@ public class SkillCraft implements ModInitializer {
                 List.of(new Replanter(core.trees()), new GoldenHarvest(core.trees(), core.procs())));
         sweep.register();
         Harvester harvester = new Harvester(core.levels());
-        registerDropHandlers(core, sweep, harvester);
-        registerMiningPerks(core);
+        UltimineSelections ultimineSelections = new UltimineSelections();
+        ultimineSelections.register();
+        Ultimine ultimine = new Ultimine(core.trees(), ultimineSelections, core.chain(), core.placedBlocks());
+        registerDropHandlers(core, sweep, harvester, ultimine);
+        registerMiningPerks(core, ultimine);
         registerWoodcuttingPerks(core);
         registerExcavationPerks(core);
         registerHerbalismPerks(core, harvester);
@@ -282,7 +286,7 @@ public class SkillCraft implements ModInitializer {
      * extra items first, then Yield copies the result, then Sawmill turns logs (Yield's copies
      * included) into planks, then Lucky Strike adds its bonus item, which Yield never copies.
      */
-    private static void registerDropHandlers(Core core, SweepHandler sweep, Harvester harvester) {
+    private static void registerDropHandlers(Core core, SweepHandler sweep, Harvester harvester, Ultimine ultimine) {
         TreeService trees = core.trees();
         AbilityService abilities = core.abilities();
         SkillLevels levels = core.levels();
@@ -298,6 +302,7 @@ public class SkillCraft implements ModInitializer {
                 new NodeYield(trees, MiningNodes.DEEPSLATE_RICHES, MiningNodes::deepslateRichesYield,
                         MiningTags.DEEPSLATE_ORES),
                 new Jackpot(trees, core.procs(), core.actionBar()),
+                new Motherlode(trees, ultimine, core.procs(), core.actionBar()),
                 new LevelYield(Skill.WOODCUTTING, WoodcuttingTags.WOODCUTTING_YIELD, levels), // Timber Yield
                 new NodeYield(trees, WoodcuttingNodes.BOUNTIFUL_LOGS,
                         WoodcuttingNodes::bountifulLogsYield, WoodcuttingTags.WOODCUTTING_YIELD),
@@ -326,8 +331,8 @@ public class SkillCraft implements ModInitializer {
                 levels, core.procs(), placedBlocks).register();
     }
 
-    /** Ore Sense and the Mining tree (its Yield nodes, Jackpot and Smelter's Touch are drop handlers). */
-    private static void registerMiningPerks(Core core) {
+    /** Ultimine, Ore Sense and the Mining tree (its Yield nodes, Jackpot, Motherlode and Smelter's Touch are drop handlers). */
+    private static void registerMiningPerks(Core core, Ultimine ultimine) {
         TreeService trees = core.trees();
         AbilityService abilities = core.abilities();
         SuperAbility superBreaker = SuperAbilities.SUPER_BREAKER;
@@ -335,9 +340,7 @@ public class SkillCraft implements ModInitializer {
                 (player, ores) -> SkillCraftPayloads.send(player, new OreSensePayload(ores)),
                 player -> trees.rank(player, MiningNodes.DEEP_SENSE) * MiningNodes.deepSenseBlocks())
                 .register();
-        VeinMinerKeys veinMinerKeys = new VeinMinerKeys();
-        veinMinerKeys.register();
-        new VeinMiner(trees, veinMinerKeys, core.chain(), core.placedBlocks()).register();
+        ultimine.register();
         TunnelBore.create(abilities, superBreaker, trees, core.chain(), core.placedBlocks()).register();
         Overdrive.create(abilities, superBreaker, trees, core.placedBlocks()).register();
         new Magnetism(trees).register();
